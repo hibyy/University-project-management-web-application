@@ -15,7 +15,8 @@ export function FooterElement({text1,text2}){
                         <a href="#">{text1}</a>
                          <a href="#">{text2}</a>
                     </div>
-    )   }
+          )   
+}
 
 export default function Footer() {
     return(

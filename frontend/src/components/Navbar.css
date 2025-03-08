@@ -5,6 +5,8 @@
     display: flex;
     background-color: #FFFFFF4D;
     height: 10vh;
+    backdrop-filter: blur(20px);
+    z-index: 1000;
     box-shadow: 0px 8px 8px rgba(0, 0, 0, 0.11);
   
 
@@ -51,6 +53,9 @@
 .navelements li a{
     text-decoration: none;
     color: #205375;
+}
+.navelements li a:hover{
+    color: #FF6600;
 }
 .linecontainer{
     width: 1%;
