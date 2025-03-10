@@ -3,7 +3,7 @@ import Navbar from './Navbar';
 import home2 from '../images/Home2.png';
 import home3 from '../images/Home3.png';
 import home4 from '../images/Home4.png';
-import homeimage from '../images/Home.png';
+import homeimage from '../images/Home1.jpg';
 import Footer from './Footer';
 export function Usernumber({user,number}){
     return(
@@ -60,14 +60,12 @@ export default function Homepage() {
         <div className="homecontent">
         <img src={homeimage} alt="home" />
          <div className="description">
-            <h1>Manage All Your <br />Academic Projects</h1>
-            <p> Whether you are a student,</p>
-            <p> supervisor, or company , our </p>
-            <p>solution simplifies the tracking</p>
-            <p>and management of final year projects</p>
-            <p> and multidisciplinary projects</p>
-            <HomeVector/>
+            <h1><b> Manage Academic Projects</b></h1>
+            <p>Track and manage final year and multidisciplinary projects</p>
+            <p> whether you're a student, supervisor, or company.</p>
+            <div className="readme">
             <button>Read More</button>
+            </div>
          </div>
         </div>
         <div className="nemberusers">

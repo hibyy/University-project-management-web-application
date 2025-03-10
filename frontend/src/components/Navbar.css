@@ -53,6 +53,7 @@
 .navelements li a{
     text-decoration: none;
     color: #205375;
+    transition: 0.3s ease;
 }
 .navelements li a:hover{
     color: #FF6600;
@@ -76,18 +77,22 @@
     justify-content: center;
 }
 .homeloginbtn{
-    width: 60%;
-    height: 5vh;
-    border-radius: 10px;
+    width: 75%;
+    height: 6vh;
+    border-radius: 50px;
     cursor: pointer;
     font-size: 20px;
     font-family:"Inria Sans", serif ;
     background-color: transparent;
-     color: #205375;
+     color: #EFEFEF;
+     background-color: #112B3C;
      box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.405);
-    border: 1px solid rgba(0, 0, 0, 0.405);
+    border: 1px solid #112B3C;
+    transition: 0.3s ease;
 }
 .homeloginbtn:hover{
     background-color: #FF6600;
     color: white;
+    border: 1px solid #FF6600;
+
 }
