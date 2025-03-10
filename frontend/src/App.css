@@ -12,4 +12,8 @@ html, body {
   body::-webkit-scrollbar {
     display: none; /* Chrome, Safari, Edge */
   }
+  html {
+    scroll-behavior: smooth;
+  }
+  
   

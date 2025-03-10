@@ -1,5 +1,6 @@
 import './Homepage.css';
 import Navbar from './Navbar';
+import React from "react";
 import home2 from '../images/Home2.png';
 import home3 from '../images/Home3.png';
 import home4 from '../images/Home4.png';
@@ -21,13 +22,7 @@ export function Orangeline() {
     </div>
     )
 }
-export function HomeVector(){
-    return(
-        <svg width="100" height="120" viewBox="0 0 124 287" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M34.6223 3.00001C70.5944 56.7836 122.805 170.614 51.1562 209.669C2.2386 236.335 -19.5332 173.947 35.1166 146.848C89.7665 119.748 164.802 192.376 87.805 283.58M87.805 283.58L82.2924 260.083M87.805 283.58L118.913 275.409" stroke="#FF6600" stroke-width="5" stroke-linecap="round"/>
-</svg>
 
-    )}
 export function Vector(){
     return(
         <svg width="68" height="21" viewBox="0 0 68 21" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -57,7 +52,7 @@ export default function Homepage() {
     return(
        <>
         <Navbar/>
-        <div className="homecontent">
+        <div id="home" className="homecontent">
         <img src={homeimage} alt="home" />
          <div className="description">
             <h1><b> Manage Academic Projects</b></h1>
@@ -68,7 +63,7 @@ export default function Homepage() {
             </div>
          </div>
         </div>
-        <div className="nemberusers">
+        <div id="about" className="nemberusers">
             <Usernumber user={"Students"} number={1500}/>
             <Usernumber user={"Professors"} number={36}/>
             <Usernumber user={"Companies"} number={10}/>

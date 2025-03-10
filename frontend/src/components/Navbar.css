@@ -96,3 +96,11 @@
     border: 1px solid #FF6600;
 
 }
+.loginspace a{
+    width: 100%;
+    height: 100%;
+    display: flex;  
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+}

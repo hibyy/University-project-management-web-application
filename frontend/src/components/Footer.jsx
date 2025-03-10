@@ -20,7 +20,7 @@ export function FooterElement({text1,text2}){
 
 export default function Footer() {
     return(
-        <div className="footercontainer">
+        <div id="contact" className="footercontainer">
             <div className="footer">
                 <div className="footerelements">
                     <FooterElement text1={"Feedback"} text2={"Community"}/>
