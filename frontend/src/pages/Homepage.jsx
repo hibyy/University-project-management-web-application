@@ -1,11 +1,11 @@
 import './Homepage.css';
-import Navbar from './Navbar';
+import Navbar from '../components/Navbar';
 import React from "react";
 import home2 from '../images/Home2.png';
 import home3 from '../images/Home3.png';
 import home4 from '../images/Home4.png';
 import homeimage from '../images/Home1.jpg';
-import Footer from './Footer';
+import Footer from '../components/Footer';
 export function Usernumber({user,number}){
     return(
         <div className="usernumber">

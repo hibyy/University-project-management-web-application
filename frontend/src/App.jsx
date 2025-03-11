@@ -2,9 +2,8 @@
 import './App.css';
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-//import Homepage from './components/Homepage';
-import Pagelogin from './components/Pagelogin';
-import Homepage from './components/Homepage';
+import Pagelogin from './pages/Pagelogin';
+import Homepage from './pages/Homepage';
 //import Footer from './components/Footer';
 //import Navbar from './components/Navbar';
 
