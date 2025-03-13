@@ -12,7 +12,11 @@ module.exports.protect = (req, res, next) => {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     //console.log("Token decoded:", decoded);
-    req.userId = decoded.userId;
+    req.user = {
+      userId: decoded.userId, // ID de l'utilisateur
+      role: decoded.role,     // Rôle de l'utilisateur (admin, entreprise, enseignant, étudiant)
+      email: decoded.email    // Email de l'utilisateur
+    };
     next(); // Autorise l'accès
   } catch (err) {
     console.log("Token verification failed:", err.message);

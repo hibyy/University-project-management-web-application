@@ -1,29 +1,12 @@
-const {
-  listeEtudiants,
-  listeEnseignants,
-  login,
-  logout,
-  changePassword,
-  forgotPassword,
-  resetPassword,
-  createEntreprise,
-} = require("../controllers/authController");
-const { protect } = require("../controllers/protect");
-const router = require("express").Router();
-const multer = require("multer");
-const upload = multer({ dest: "uploads/" });
+const express = require('express');
+const router = express.Router();
+const authController = require('../controllers/authController');
 
-router.post("/liste-etudiants", protect, upload.single("file"), listeEtudiants);
-router.post(
-  "/liste-enseignants",
-  protect,
-  upload.single("file"),
-  listeEnseignants
-);
-router.post("/login", login);
-router.get("/logout", logout);
-router.put("/change-password", protect, changePassword);
-router.post("/forgot-password", forgotPassword);
-router.put("/reset-password/:token", resetPassword);
-router.post("/creer-entreprise", protect, createEntreprise);
+router.post('/login', authController.login);
+router.post('/logout', authController.logout);
+router.post('/change-password', authController.changePassword);
+router.post('/forgot-password', authController.forgotPassword);
+router.post('/reset-password/:token', authController.resetPassword);
+router.post('/create-entreprise', authController.createEntreprise);
+
 module.exports = router;

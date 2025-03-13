@@ -1,10 +1,30 @@
-const express = require("express");
+
+const express = require('express');
 const app = express();
-const cookieParser = require("cookie-parser");
-//app.use(express.urlencoded({ extended: true }));
+require('dotenv').config();
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
+
+const authRoutes = require('./routes/authRoute');
+const sujetRoutes = require('./routes/sujetRoutes');
+
 app.use(express.json());
-app.use(cookieParser());
 
-app.listen(3000, () => console.log("Listening on port 3000"));
+app.use('/', authRoutes);
+app.use('/api/sujets', sujetRoutes);
+async function testConnection() {
+    try {
+        await prisma.$connect();
+        console.log('Successfully connected to the database');
+    } catch (error) {
+        console.error('Failed to connect to the database:', error);
+    } finally {
+        await prisma.$disconnect();
+    }
+}
 
-app.use("/", require("./routes/authRoute"));
+testConnection();
+const PORT = 3000;
+app.listen(PORT, () => {
+    console.log(`Serveur en écoute sur http://localhost:${PORT}`);
+});

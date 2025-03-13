@@ -11,56 +11,45 @@ const sendEmail = require("../outilles/email");
 
 const upload = multer({ dest: "uploads/" });
 
-//LISTE DES ETUDIANTS
-
+// LISTE DES ETUDIANTS
 exports.listeEtudiants = async (req, res) => {
   try {
-    if (req.file?.filename == null || req.file?.filename == "undefind") {
-      res.status(400).json({ error: "no file found" });
-    } else {
-      var filePath = "uploads/" + req.file.filename;
-      const excelData = excelToJson({
-        sourceFile: filePath,
-        header: {
-          rows: 0,
-        },
-        columnToKey: {
-          A: "nom",
-          B: "prenom",
-          C: "email",
-          D: "password",
-          E: "equipeId",
-          F: "chefEquipe",
-          G: "niveau",
-          H: "specialite",
-        },
-      });
-      const feuille = Object.keys(excelData)[0];
-      const etudiants = excelData[feuille] || [];
-      // console.log("excelData:", excelData);
-      // console.log("etudiants:", etudiants);
+    if (!req.file?.filename) {
+      return res.status(400).json({ error: "No file found" });
+    }
 
-      // Insertion
-      if (Array.isArray(etudiants)) {
-        for (const etudiant of etudiants) {
-          await prisma.etudiant.create({
-            data: {
-              nom: etudiant.nom,
-              prenom: etudiant.prenom,
-              email: etudiant.email,
-              password: bcrypt.hashSync(etudiant.password, 10),
-              equipeId: etudiant.equipeId ? parseInt(etudiant.equipeId) : null,
-              chefEquipe: etudiant.chefEquipe === "false",
-              niveau: parseInt(etudiant.niveau),
-              specialite: etudiant.specialite || "none",
-            },
-          });
-        }
+    const filePath = "uploads/" + req.file.filename;
+    const excelData = excelToJson({
+      sourceFile: filePath,
+      header: { rows: 0 },
+      columnToKey: {
+        A: "nom", B: "prenom", C: "email", D: "password",
+        E: "equipeId", F: "chefEquipe", G: "niveau", H: "specialite"
+      },
+    });
 
-        res.status(200).json({ message: "Etudiants enregistrés avec succès" });
-      } else {
-        throw new Error("Le format des données Excel n'est pas valide");
+    const feuille = Object.keys(excelData)[0];
+    const etudiants = excelData[feuille] || [];
+
+    if (Array.isArray(etudiants)) {
+      for (const etudiant of etudiants) {
+        await prisma.etudiant.create({
+          data: {
+            nom: etudiant.nom,
+            prenom: etudiant.prenom,
+            email: etudiant.email,
+            password: bcrypt.hashSync(etudiant.password, 10),
+            equipeId: etudiant.equipeId ? parseInt(etudiant.equipeId) : null,
+            chefEquipe: etudiant.chefEquipe === "false",
+            niveau: parseInt(etudiant.niveau),
+            specialite: etudiant.specialite || "none",
+          },
+        });
       }
+
+      res.status(200).json({ message: "Etudiants enregistrés avec succès" });
+    } else {
+      throw new Error("Le format des données Excel n'est pas valide");
     }
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -71,50 +60,40 @@ exports.listeEtudiants = async (req, res) => {
   }
 };
 
-//LISTE DES ENSEIGNANTS
-
+// LISTE DES ENSEIGNANTS
 exports.listeEnseignants = async (req, res) => {
   try {
-    if (req.file?.filename == null || req.file?.filename == "undefind") {
-      res.status(400).json({ error: "no file found" });
-    } else {
-      var filePath = "uploads/" + req.file.filename;
-      const excelData = excelToJson({
-        sourceFile: filePath,
-        header: {
-          rows: 0,
-        },
-        columnToKey: {
-          A: "nom",
-          B: "prenom",
-          C: "email",
-          D: "password",
-        },
-      });
-      const Feuille = Object.keys(excelData)[0];
-      const enseignants = excelData[Feuille] || [];
-      // console.log("excelData:", excelData);
-      // console.log("etudiants:", enseignants);
+    if (!req.file?.filename) {
+      return res.status(400).json({ error: "No file found" });
+    }
 
-      // Insertion
-      if (Array.isArray(enseignants)) {
-        for (const enseignant of enseignants) {
-          await prisma.enseignant.create({
-            data: {
-              nom: enseignant.nom,
-              prenom: enseignant.prenom,
-              email: enseignant.email,
-              password: bcrypt.hashSync(enseignant.password, 10),
-            },
-          });
-        }
+    const filePath = "uploads/" + req.file.filename;
+    const excelData = excelToJson({
+      sourceFile: filePath,
+      header: { rows: 0 },
+      columnToKey: {
+        A: "nom", B: "prenom", C: "email", D: "password"
+      },
+    });
 
-        res
-          .status(200)
-          .json({ message: "Enseignants enregistrés avec succès" });
-      } else {
-        throw new Error("Le format des données Excel n'est pas valide");
+    const Feuille = Object.keys(excelData)[0];
+    const enseignants = excelData[Feuille] || [];
+
+    if (Array.isArray(enseignants)) {
+      for (const enseignant of enseignants) {
+        await prisma.enseignant.create({
+          data: {
+            nom: enseignant.nom,
+            prenom: enseignant.prenom,
+            email: enseignant.email,
+            password: bcrypt.hashSync(enseignant.password, 10),
+          },
+        });
       }
+
+      res.status(200).json({ message: "Enseignants enregistrés avec succès" });
+    } else {
+      throw new Error("Le format des données Excel n'est pas valide");
     }
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -125,8 +104,7 @@ exports.listeEnseignants = async (req, res) => {
   }
 };
 
-//CONNEXION
-
+// CONNEXION
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -138,73 +116,47 @@ exports.login = async (req, res) => {
       prisma.etudiant.findFirst({ where: { email } }),
     ]);
 
-    let user = null;
-    let redirectionMessage = "";
-
-    if (admin) {
-      user = admin;
-      redirectionMessage = "Redirection vers la page admin";
-    } else if (entreprise) {
-      user = entreprise;
-      redirectionMessage = "Redirection vers la page entreprise";
-    } else if (enseignant) {
-      user = enseignant;
-      redirectionMessage = "Redirection vers la page enseignant";
-    } else if (etudiant) {
-      user = etudiant;
-      redirectionMessage = "Redirection vers la page etudiant";
-    }
-
+    let user = admin || entreprise || enseignant || etudiant;
     if (!user) {
       return res.status(404).json({ error: "Informations incorrectes" });
     }
 
     const isPasswordValid = bcrypt.compareSync(password, user.password);
-
-    if (isPasswordValid) {
-      //create token
-      const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
-        expiresIn: "2h",
-      });
-      console.log(token);
-      //cookie
-      const cookieOptions = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production", // HTTPS only
-        expires: new Date(Date.now() + JWT_COOKIE_EXPIRES_IN * 60 * 1000), //  60 minutes
-        sameSite: "strict",
-      };
-
-      res.cookie("jwt", token, cookieOptions);
-
-      //reponse
-      return res.status(200).json({
-        message: redirectionMessage,
-        user: user.nom,
-        token,
-      });
-    } else {
+    if (!isPasswordValid) {
       return res.status(401).json({ error: "Informations incorrectes" });
     }
+
+    const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "48h" });
+    const cookieOptions = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      expires: new Date(Date.now() + JWT_COOKIE_EXPIRES_IN * 60 * 1000),
+      sameSite: "strict",
+    };
+
+    res.cookie("jwt", token, cookieOptions);
+    res.status(200).json({
+      message: `Redirection vers la page ${user.role}`,
+      user: user.nom,
+      token,
+    });
   } catch (error) {
     console.error("Erreur de connexion:", error);
-    return res.status(500).json({ error: "Erreur serveur" });
+    res.status(500).json({ error: "Erreur serveur" });
   }
 };
 
-//DECONNEXION
-
+// DECONNEXION
 exports.logout = (req, res) => {
   res.cookie("jwt", "", {
     httpOnly: true,
     expires: new Date(0),
   });
 
-  return res.status(200).json({ message: "Déconnexion réussie" });
+  res.status(200).json({ message: "Déconnexion réussie" });
 };
 
-//CHANGE PASSWORD
-
+// CHANGE PASSWORD
 exports.changePassword = async (req, res) => {
   try {
     const userId = req.userId;
@@ -218,14 +170,6 @@ exports.changePassword = async (req, res) => {
     ]);
 
     let user = admin || entreprise || enseignant || etudiant;
-    let userType = admin
-      ? "admin"
-      : entreprise
-      ? "entreprise"
-      : enseignant
-      ? "enseignant"
-      : "etudiant";
-
     if (!user) {
       return res.status(404).json({ error: "Utilisateur introuvable" });
     }
@@ -236,21 +180,18 @@ exports.changePassword = async (req, res) => {
     }
 
     const hashedPassword = bcrypt.hashSync(newPassword, 10);
-    await prisma[userType].update({
+    await prisma[user.role.toLowerCase()].update({
       where: { id: userId },
       data: { password: hashedPassword },
     });
 
-    return res
-      .status(200)
-      .json({ message: "Mot de passe modifié avec succès" });
+    res.status(200).json({ message: "Mot de passe modifié avec succès" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
 
-//MOT DE PASSE OUBLIE
-
+// MOT DE PASSE OUBLIE
 exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
@@ -258,33 +199,29 @@ exports.forgotPassword = async (req, res) => {
     if (!user) {
       return res.status(404).json({ error: "Utilisateur introuvable" });
     }
-    const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
-      expiresIn: "10m",
-    });
 
+    const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "10m" });
     const resetUrl = `http://localhost:3000/reset-password/${token}`;
-    console.log(resetUrl);
-    //envoyer email
+
     await sendEmail({
       email: user.email,
       subject: "Mot de passe oublié ?",
       message: `Suivez ce lien pour réinitialiser votre mot de passe : ${resetUrl} (valide pendant 10 minutes seulement)`,
     });
-    return res.status(200).json({ message: "Email envoyé" });
+
+    res.status(200).json({ message: "Email envoyé" });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 };
 
-//RESET PASSWORD (et connexion directement)
-
+// RESET PASSWORD
 exports.resetPassword = async (req, res, next) => {
   try {
     const { token } = req.params;
     const { password } = req.body;
 
     const decoded = jwt.verify(token, JWT_SECRET);
-
     const hashedPassword = bcrypt.hashSync(password, 10);
 
     const user = await prisma.etudiant.update({
@@ -293,18 +230,16 @@ exports.resetPassword = async (req, res, next) => {
     });
 
     req.body.email = user.email;
-    req.body.password = password; //nhtajouh f login
+    req.body.password = password;
 
     res.locals.resetSuccess = true;
-
-    // login
     return this.login(req, res, next);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 };
 
-//envoie et creation des donnees de l'entreprise pour sa cnx
+// CREATION ENTREPRISE
 exports.createEntreprise = async (req, res) => {
   try {
     const { nom, email, password } = req.body;
@@ -315,18 +250,17 @@ exports.createEntreprise = async (req, res) => {
         password: bcrypt.hashSync(password, 10),
       },
     });
-    //envoyer email
+
     await sendEmail({
       email: email,
       subject: "Compte E-project",
-      message: ` L'école superieur en informatique de Sidi Bel Abbes vous souhaite la bienvenue et vous donne la possibilité de déposer des sujets de projet de fin d'études sur sa plateforme E-project.
-Veuillez vous connectez grace aux coordonnées ci-dessous et CHANGER VOTRE MOT DE PASSE. 
-      Email : ${email}
-      Mot de passe : ${password}`,
+      message: `L'école supérieure en informatique de Sidi Bel Abbes vous souhaite la bienvenue et vous donne la possibilité de déposer des sujets de projet de fin d'études sur sa plateforme E-project.
+Veuillez vous connecter grâce aux coordonnées ci-dessous et CHANGER VOTRE MOT DE PASSE.
+Email : ${email}
+Mot de passe : ${password}`,
     });
-    return res
-      .status(200)
-      .json({ message: "Entreprise crée et email envoyé " });
+
+    res.status(200).json({ message: "Entreprise créée et email envoyé" });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
