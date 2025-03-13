@@ -6,7 +6,7 @@ export default function Navbar(){
       <>
        <div className="navbar">
           <div className="homelogo">
-          <Logo/>
+          <Logo theme={'dark'}/>
 
           </div>
           <ul className='navelements'>

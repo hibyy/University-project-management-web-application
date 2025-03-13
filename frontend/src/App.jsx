@@ -4,6 +4,7 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Pagelogin from './pages/Pagelogin';
 import Homepage from './pages/Homepage';
+import Admin from './pages/Admin';
 //import Footer from './components/Footer';
 //import Navbar from './components/Navbar';
 
@@ -14,6 +15,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Homepage />} />
         <Route path="/login" element={<Pagelogin />} />
+        <Route path="/Admin" element={<Admin />} />
       </Routes>
     </Router>
   );

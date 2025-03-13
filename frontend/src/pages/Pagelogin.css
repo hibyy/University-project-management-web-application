@@ -1,6 +1,6 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inria+Sans:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap');
-.wrapper{
+.logwrapper{
     display: flex;
     align-items: center;
     justify-content: center;
@@ -45,8 +45,6 @@
  align-items: center;
  border-radius:32px;
  border: 1px solid rgba(0, 0, 0, 0.405);
- box-shadow: inset 8px -8px 30px rgba(0, 0, 0, 0.26), 
-                inset -8px -8px 16px rgba(255, 255, 255, 0.7), 0px 0px 20px rgba(0, 0, 0, 0.266);
 }
 
 .loginfrom{
@@ -108,7 +106,7 @@ transition: .5s;
     position: absolute;
 }
 .inputformat input{
-    background-color:transparent;
+    background-color:transparent !important;
     width: 89%;
     height: 100%;
     margin-left: 50px;
@@ -122,6 +120,10 @@ transition: .5s;
 
     
 }
+.inputformat input:-webkit-autofill {
+    background-clip: text !important;
+    -webkit-background-clip: text !important;
+  }
 
 .inputformat input:focus~label,.inputformat input:valid~label,
 .inputformat input:not(:placeholder-shown) ~ label{

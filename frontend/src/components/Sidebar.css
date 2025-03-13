@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Inria+Sans:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap');
+
+.sidebar{
+    background-color: #112B3C;
+    width: 17vw;
+    height: 100vh;
+    position: fixed;
+}
+.center{
+    height: 58vh;
+    width: 100%;
+}
+.sidebarlistup{
+    width: 100%;
+    padding: 0px;
+    color: #EFEFEF;
+    font-family:"Inria Sans", serif ;
+    font-size: 28px;
+    margin: 0px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    list-style: none;
+}
+.sidebarlistup li{
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    padding-left:20px ;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+.sidebarlistup li:hover{
+    background-color: #516776;
+    border-radius: 8px;
+}
+.sidebarlistup li svg{
+    width: 30px;
+    padding: 10px;
+}
+.linediv{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 30px;
+}

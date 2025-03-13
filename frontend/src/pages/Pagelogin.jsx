@@ -1,16 +1,16 @@
 import './Pagelogin.css'
 import Logo from '../components/Logo';
 import React from "react";
-
+import { Link } from 'react-router-dom';
 export default function Pagelogin(){
     return(
         <>
         <div className="sidelogo"><Logo/></div>
-        <div className="wrapper">
+        <div className="logwrapper">
           
         <div className="loginwrapper">
             <form className="loginfrom">
-                <Logo/>
+                <Logo theme={'dark'}/>
            <p className="welcomeback">Welcome back ! log in your account</p>
            <div className="inputformat">
            <i className='bx bxs-envelope'></i>
@@ -33,7 +33,7 @@ export default function Pagelogin(){
            </div>
             <a href="#">Forgot Password</a>
            </div>
-           <button className="loginbtn">Log in</button>
+           <Link to="/Admin"><button className="loginbtn">Log in</button></Link>
             </form>
         </div>
         <div className="bottomright">
