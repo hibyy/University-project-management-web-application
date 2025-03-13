@@ -210,22 +210,37 @@ exports.changePassword = async (req, res) => {
     const userId = req.userId;
     const { oldPassword, newPassword } = req.body;
 
-    const user = await prisma.etudiant.findFirst({ where: { id: userId } });
+    const [admin, entreprise, enseignant, etudiant] = await Promise.all([
+      prisma.admin.findFirst({ where: { id: userId } }),
+      prisma.entreprise.findFirst({ where: { id: userId } }),
+      prisma.enseignant.findFirst({ where: { id: userId } }),
+      prisma.etudiant.findFirst({ where: { id: userId } }),
+    ]);
+
+    let user = admin || entreprise || enseignant || etudiant;
+    let userType = admin
+      ? "admin"
+      : entreprise
+      ? "entreprise"
+      : enseignant
+      ? "enseignant"
+      : "etudiant";
+
     if (!user) {
       return res.status(404).json({ error: "Utilisateur introuvable" });
     }
-    console.log("Mot de passe stocké :", user.password);
 
     const oldIsCorrect = bcrypt.compareSync(oldPassword, user.password);
-    console.log("Old password check:", oldIsCorrect);
     if (!oldIsCorrect) {
       return res.status(401).json({ error: "Ancien mot de passe incorrect" });
     }
+
     const hashedPassword = bcrypt.hashSync(newPassword, 10);
-    await prisma.etudiant.update({
+    await prisma[userType].update({
       where: { id: userId },
       data: { password: hashedPassword },
     });
+
     return res
       .status(200)
       .json({ message: "Mot de passe modifié avec succès" });
