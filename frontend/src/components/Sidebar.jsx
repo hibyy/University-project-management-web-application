@@ -1,5 +1,6 @@
 import Logo from './Logo';
 import './Sidebar.css';
+import { Link } from 'react-router-dom';
 function DashboardIcon(){
     return(
         <svg width="35" height="30" viewBox="0 0 35 30" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -67,17 +68,16 @@ export default function Sidebar(){
          <Logo theme={'light'}/>
         <div className="center">
         <ul className="sidebarlistup">
-            <li><DashboardIcon/>Dashboard</li>
-            <li><AccountsIcon/>Accounts</li>
-            <li><ProjectsIcon/> Projects</li>
-         </ul>
+            <Link to="/Admin"><li><DashboardIcon/>Dashboard</li></Link>
+           <Link to="/Admin/Accounts"> <li><AccountsIcon/>Accounts</li></Link>
+            <Link to="/Admin/Projects"><li><ProjectsIcon/> Projects</li></Link>         </ul>
         </div>
         <div className="linediv">
         <Whiteline/>
         </div>
         <ul className="sidebarlistup">
-            <li><SettingsIcon/>Settings</li>
-            <li><LogoutIcon/>Log out</li>
+            <Link to="/Admin/Settings"><li><SettingsIcon/>Settings</li></Link>
+           <Link to="/login"> <li><LogoutIcon/>Log out</li></Link>
          </ul>
         </div>
     );

@@ -12,7 +12,7 @@
     align-items: center;
     justify-content: center;
     height: 100%;
-    width: 83vw;
+    width: 84vw;
     right: 0;
     position: fixed;
 }
@@ -21,7 +21,40 @@
     height: 91vh;
     padding: 3vh 2vw;
     width: 93%;
-    border-radius: 48px;
+    border-radius: 30px;
+    display: flex;
+    flex-direction: column;
+    scrollbar-color: #112b3c #ddd; /* Thumb color, Track color */
+    scrollbar-width: thin;
+  /* Enable scrolling when content overflows */
+  overflow-y: auto;
+  scrollbar-width: thin; /* For Firefox */
+  -ms-overflow-style: none; /* Hide scrollbar for IE/Edge */
+}
+
+.adminwrapper .adwrapper::-webkit-scrollbar {
+  display: none; /* Hide scrollbar for Chrome/Safari */
+}
+/* Scrollbar Styling for Webkit Browsers (Chrome, Safari) */
+.adminwrapper .adwrapper::-webkit-scrollbar {
+    width: 6px; /* Thin scrollbar */
+}
+
+/* Scrollbar Track */
+.adminwrapper .adwrapper::-webkit-scrollbar-track {
+    background: #ddd; /* Light grey background */
+    border-radius: 10px;
+}
+
+/* Scrollbar Thumb (the draggable part) */
+.adminwrapper .adwrapper::-webkit-scrollbar-thumb {
+    background: #112b3c; /* Dark blue thumb */
+    border-radius: 10px;
+}
+
+/* Scrollbar Thumb on Hover */
+.adminwrapper .adwrapper::-webkit-scrollbar-thumb:hover {
+    background: #0d1e2a; /* Darker blue for hover effect */
 }
 .adminwrapper .adwrapper span{
     color: #112b3c;

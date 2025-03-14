@@ -2,7 +2,7 @@
 
 .sidebar{
     background-color: #112B3C;
-    width: 17vw;
+    width: 16vw;
     height: 100vh;
     position: fixed;
 }
@@ -21,6 +21,10 @@
     flex-direction: column;
     justify-content: center;
     list-style: none;
+}
+.sidebarlistup a{
+    text-decoration: none;
+    color: #EFEFEF;
 }
 .sidebarlistup li{
     display: flex;
