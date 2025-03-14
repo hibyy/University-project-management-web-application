@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const sujetController = require('../controllers/sujetController');
 const authenticateToken = require('../middleware/protect'); 
-router.post('/deposer-sujet', authenticateToken, sujetController.deposerSujet);
+router.post('/deposer-sujet',  sujetController.deposerSujet);
 router.delete('/sujets/:id', authenticateToken, sujetController.deleteSujet);
 router.put('/sujets/:id', authenticateToken, sujetController.updateSujet);
 router.get('/sujets', sujetController.getSujets);

@@ -14,7 +14,7 @@ module.exports.protect = (req, res, next) => {
     //console.log("Token decoded:", decoded);
     req.user = {
       userId: decoded.userId, // ID de l'utilisateur
-      role: decoded.role,     // Rôle de l'utilisateur (admin, entreprise, enseignant, étudiant)
+      role: decoded.userType ,     // Rôle de l'utilisateur (admin, entreprise, enseignant, étudiant)
       email: decoded.email    // Email de l'utilisateur
     };
     next(); // Autorise l'accès
