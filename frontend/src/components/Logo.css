@@ -13,15 +13,18 @@
 .logo span{
      position: absolute;
      font-family:"Inria Sans", serif ;
-     font-size: 38px;
      padding-bottom: 10px;
      transform: translateX(82px);
 }
 .logo .dark{
-    color: #112B3C;;
+    color: #112B3C;
+    font-size: 38px;
+
 }
 .logo .light{
     color: #EFEFEF;
+    font-size: 32px;
+    
 }
 .cercle{
     background-color: #FF6600;
@@ -30,6 +33,13 @@
     border-radius: 50%;
     transform: translateX(132px);
 
+}
+.cerclelight{
+    background-color: #FF6600;
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+    transform: translateX(112px);
 }
 @media (max-width:480px){
     .logo{

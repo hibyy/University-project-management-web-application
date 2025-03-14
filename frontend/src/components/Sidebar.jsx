@@ -57,7 +57,7 @@ function LogoutIcon(){
 }
 function Whiteline(){
     return(
-        <svg width="228" height="1" viewBox="0 0 228 1" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="200" height="1" viewBox="0 0 228 1" fill="none" xmlns="http://www.w3.org/2000/svg">
 <line x1="-0.00439453" y1="0.509277" x2="228.004" y2="0.509277" stroke="white"/>
 </svg>
     );

@@ -6,8 +6,6 @@ import Pagelogin from './pages/Pagelogin';
 import Homepage from './pages/Homepage';
 import Admin from './pages/Admin';
 import AdminProjects from './pages/AdminProjects';
-//import Footer from './components/Footer';
-//import Navbar from './components/Navbar';
 
 
 function App() {

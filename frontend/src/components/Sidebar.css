@@ -15,7 +15,7 @@
     padding: 0px;
     color: #EFEFEF;
     font-family:"Inria Sans", serif ;
-    font-size: 28px;
+    font-size: 24px;
     margin: 0px;
     display: flex;
     flex-direction: column;
@@ -29,8 +29,9 @@
 .sidebarlistup li{
     display: flex;
     align-items: center;
-    padding: 10px;
-    padding-left:20px ;
+    padding: 8px;
+    padding-left:20px;
+    margin-left: 1vw;
     cursor: pointer;
     transition: 0.3s ease;
 }
@@ -40,7 +41,7 @@
 }
 .sidebarlistup li svg{
     width: 30px;
-    padding: 10px;
+    padding: 8px;
 }
 .linediv{
     display: flex;
