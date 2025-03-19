@@ -1,3 +1,4 @@
+
 const { PrismaClient } = require("@prisma/client");
 require("dotenv").config({ path: __dirname + "/.env" });
 const { JWT_SECRET, JWT_COOKIE_EXPIRES_IN } = process.env;
@@ -130,17 +131,14 @@ exports.listeEnseignants = async (req, res) => {
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
-
     const [admin, entreprise, enseignant, etudiant] = await Promise.all([
       prisma.admin.findFirst({ where: { email } }),
       prisma.entreprise.findFirst({ where: { email } }),
       prisma.enseignant.findFirst({ where: { email } }),
       prisma.etudiant.findFirst({ where: { email } }),
     ]);
-
     let user = null;
     let redirectionMessage = "";
-
     if (admin) {
       user = admin;
       redirectionMessage = "Redirection vers la page admin";
@@ -154,38 +152,36 @@ exports.login = async (req, res) => {
       user = etudiant;
       redirectionMessage = "Redirection vers la page etudiant";
     }
-
     if (!user) {
-      return res.status(404).json({ error: "Informations incorrectes" });
+      return res.status(404).json({ error: "Email incorrect" }); 
     }
-
     const isPasswordValid = bcrypt.compareSync(password, user.password);
-
-    if (isPasswordValid) {
-      //create token
-      const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
-        expiresIn: "2h",
-      });
-      console.log(token);
-      //cookie
-      const cookieOptions = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production", // HTTPS only
-        expires: new Date(Date.now() + JWT_COOKIE_EXPIRES_IN * 60 * 1000), //  60 minutes
-        sameSite: "strict",
-      };
-
-      res.cookie("jwt", token, cookieOptions);
-
-      //reponse
-      return res.status(200).json({
-        message: redirectionMessage,
-        user: user.nom,
-        token,
-      });
-    } else {
-      return res.status(401).json({ error: "Informations incorrectes" });
+    if (!isPasswordValid) {
+      return res.status(401).json({ error: "Mot de passe incorrect" }); 
     }
+   // modification by sarahr
+    let role = admin ? "admin" : entreprise ? "entreprise" : enseignant ? "enseignant" : "etudiant";
+    // Créer un token JWT avec le rôle inclus (ZEDT HNA LE ROLE sarahr)
+    const token = jwt.sign({ userId: user.id, role }, JWT_SECRET, {
+      expiresIn: "2h",
+    });
+    const cookieOptions = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production", 
+      expires: new Date(Date.now() + JWT_COOKIE_EXPIRES_IN * 60 * 1000), 
+      sameSite: "strict",
+    };
+    res.cookie("jwt", token, cookieOptions);
+    return res.status(200).json({
+      message: redirectionMessage, 
+      user: {
+        id: user.id,
+        nom: user.nom,
+        email: user.email,
+        role, 
+      },
+      token,
+    });
   } catch (error) {
     console.error("Erreur de connexion:", error);
     return res.status(500).json({ error: "Erreur serveur" });
@@ -210,37 +206,22 @@ exports.changePassword = async (req, res) => {
     const userId = req.userId;
     const { oldPassword, newPassword } = req.body;
 
-    const [admin, entreprise, enseignant, etudiant] = await Promise.all([
-      prisma.admin.findFirst({ where: { id: userId } }),
-      prisma.entreprise.findFirst({ where: { id: userId } }),
-      prisma.enseignant.findFirst({ where: { id: userId } }),
-      prisma.etudiant.findFirst({ where: { id: userId } }),
-    ]);
-
-    let user = admin || entreprise || enseignant || etudiant;
-    let userType = admin
-      ? "admin"
-      : entreprise
-      ? "entreprise"
-      : enseignant
-      ? "enseignant"
-      : "etudiant";
-
+    const user = await prisma.etudiant.findFirst({ where: { id: userId } });
     if (!user) {
       return res.status(404).json({ error: "Utilisateur introuvable" });
     }
+    console.log("Mot de passe stocké :", user.password);
 
     const oldIsCorrect = bcrypt.compareSync(oldPassword, user.password);
+    console.log("Old password check:", oldIsCorrect);
     if (!oldIsCorrect) {
       return res.status(401).json({ error: "Ancien mot de passe incorrect" });
     }
-
     const hashedPassword = bcrypt.hashSync(newPassword, 10);
-    await prisma[userType].update({
+    await prisma.etudiant.update({
       where: { id: userId },
       data: { password: hashedPassword },
     });
-
     return res
       .status(200)
       .json({ message: "Mot de passe modifié avec succès" });

@@ -4,6 +4,7 @@ const app = express();
 require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
+const cookieParser = require('cookie-parser');
 
 const authRoutes = require('./routes/authRoute');
 const sujetRoutes = require('./routes/sujetRoutes');
@@ -11,7 +12,8 @@ const sujetRoutes = require('./routes/sujetRoutes');
 app.use(express.json());
 
 app.use('/', authRoutes);
-app.use('/api/sujets', sujetRoutes);
+app.use('/', sujetRoutes);
+
 async function testConnection() {
     try {
         await prisma.$connect();
