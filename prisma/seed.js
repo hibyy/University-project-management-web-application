@@ -40,7 +40,8 @@ async function main() {
       { nom: 'Leroy', prenom: 'Sophie', email: 'sophie.leroy@example.com', password: 'password123' },
       { nom: 'Moreau', prenom: 'Pierre', email: 'pierre.moreau@example.com', password: 'password123' },
       { nom: 'Petit', prenom: 'Nathalie', email: 'nathalie.petit@example.com', password: 'password123' },
-    ],
+      { nom: 'Sara', prenom: 'Houari', email: 'S.houari@esi-sba.dz', password: 'sara123' },
+    ]
   });
   const enseignantsList = await prisma.enseignant.findMany();
   console.log(enseignantsList.map(e => e.id)); // Vérifie les IDs des enseignants
@@ -67,6 +68,7 @@ async function main() {
         specialite: 'Informatique', 
         document: 'https://example.com/documents/sujet1.pdf',
         encadrants: equipeEncadrantsList[0].id,
+        status:'validate',
       },
       { 
         titre: 'Sujet 2', 
@@ -75,6 +77,7 @@ async function main() {
         specialite: 'Mathématiques', 
         document: 'https://example.com/documents/sujet2.pdf',
         encadrants: equipeEncadrantsList[1].id,
+        status:'validate',
       },
       { 
         titre: 'Sujet 3', 
@@ -83,6 +86,7 @@ async function main() {
         specialite: 'Physique', 
         document: 'https://example.com/documents/sujet3.pdf',
         encadrants: equipeEncadrantsList[2].id,
+        status:'validate',
       },
     ],
   });
@@ -141,6 +145,7 @@ async function main() {
       { nom: 'Entreprise A', email: 'entrepriseA@example.com', password: 'entreprise123' },
       { nom: 'Entreprise B', email: 'entrepriseB@example.com', password: 'entreprise123' },
       { nom: 'Entreprise C', email: 'entrepriseC@example.com', password: 'entreprise123' },
+ 
     ],
   });
 

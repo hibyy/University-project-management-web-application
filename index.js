@@ -8,9 +8,9 @@ const cookieParser = require('cookie-parser');
 
 const authRoutes = require('./routes/authRoute');
 const sujetRoutes = require('./routes/sujetRoutes');
-
+const adminRoutes = require('./routes/AdminRoute');
 app.use(express.json());
-
+app.use('/', adminRoutes);
 app.use('/', authRoutes);
 app.use('/', sujetRoutes);
 
