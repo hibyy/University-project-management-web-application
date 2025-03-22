@@ -1,42 +1,120 @@
 @import url('https://fonts.googleapis.com/css2?family=Inria+Sans:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap');
 
-.adheader{
+.doyouwant {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.16); /* Semi-transparent background */
     width: 100%;
-    height: 8vh;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-.profile{
-    width: 18%;
     height: 100%;
     display: flex;
-    justify-content: center;
     align-items: center;
+    font-family:"Inria Sans", serif ;
+    justify-content: center;
+    z-index: 1000;
 }
-.profile img{
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
+
+.doyouwantwrapper {
+    background: #EFEFEF;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    width: 310px;
 }
-.profile .userinfo{
-    margin: 5px;
-    height: 90%;
-    width: 70%;
+
+.doyouwant p {
+    font-size: 18px;
+    margin-bottom: 20px;
+    columns: #112b3c;
+    color: #112b3c;
+}
+
+.yesno {
+    display: flex;
+    justify-content: space-around;
+}
+
+.yes, .cancel {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.yes {
+    background-color: #ff6000;
+    color: #EFEFEF;
+}
+
+.cancel {
+    background-color: #EFEFEF;
+    color: #ff6000;
+    border: 1px solid #ff6000;
+}
+.filterbox {
+    background: #EFEFEF;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    width: 310px;
     display: flex;
     flex-direction: column;
 }
-.profile .userrole{
-  color: #ff6000;
-  font-family:"Inria Sans", serif ;
-
-  margin: 0px;
-  font-size: 18px;
+.filterbox label{
+    color: #225375;
+    margin: 10px 0;
 }
-.profile .username{
-  color: #112b3c;
-  font-size: 20px;
-  margin: 0px;
-  font-family:"Inria Sans", serif ;
-  
-}
+.filterbox input {
+        width: 85%;
+        height: 40px;
+        line-height: 28px;
+        padding: 0 1rem;
+        padding-left: 1.5rem;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        outline: none;
+        font-family:"Inria Sans", serif ;
+        margin-bottom: 10px;
+        background-color: #E7E8EB;
+        color: #112b3c;
+        transition: .3s ease;
+       }
+       
+       .filterbox input::placeholder {
+        color: #9e9ea7;
+       }
+       
+      .filterbox  input:focus,.filterbox input:hover {
+        outline: none;
+        border-color: rgba(255, 96, 0, 0.4);
+        box-shadow: 0 0 0 4px rgba(255, 96, 0, 0.1);
+       }
+       .filterbox select{
+         width: 100%;
+        height: 40px;
+        line-height: 28px;
+        padding: 0 1rem;
+        padding-left: 1.5rem;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        outline: none;
+        font-family:"Inria Sans", serif ;
+        margin-bottom: 10px;
+        background-color: #E7E8EB;
+        color: #112b3c;
+        cursor: pointer;
+        appearance: none;
+        transition: .3s ease;
+       }
+       .filterbox  select:focus,.filterbox select:hover {
+        outline: none;
+        border-color: rgba(255, 96, 0, 0.4);
+        box-shadow: 0 0 0 4px rgba(255, 96, 0, 0.1);
+       }
+    .filterbox .yesno{
+        margin-top: 10px;
+    }
+    

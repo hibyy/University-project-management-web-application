@@ -69,7 +69,7 @@ height: auto;
     cursor: pointer;
 
 }
-button:hover{
+.loginbtn:hover{
 transform: scale(1.03);
 }
 

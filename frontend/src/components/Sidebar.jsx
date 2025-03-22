@@ -70,7 +70,7 @@ export default function Sidebar(){
         <ul className="sidebarlistup">
             <Link to="/Admin"><li><DashboardIcon/>Dashboard</li></Link>
            <Link to="/Admin/Accounts"> <li><AccountsIcon/>Accounts</li></Link>
-            <Link to="/Admin/Projects"><li><ProjectsIcon/> Projects</li></Link>         </ul>
+            <Link to="/Admin/Projects" ><li><ProjectsIcon/> Projects</li></Link>         </ul>
         </div>
         <div className="linediv">
         <Whiteline/>

@@ -18,8 +18,8 @@
 }
 .adminwrapper .adwrapper{
     background-color: #EFEFEF;
-    height: 91vh;
-    padding: 3vh 2vw;
+    height: 93vh;
+    padding: 2vh 2vw;
     width: 93%;
     border-radius: 30px;
     display: flex;
@@ -56,7 +56,7 @@
 .adminwrapper .adwrapper::-webkit-scrollbar-thumb:hover {
     background: #0d1e2a; /* Darker blue for hover effect */
 }
-.adminwrapper .adwrapper span{
+.adminwrapper .adwrapper .pagename{
     color: #112b3c;
     font-size: 32px;
     font-family:"Inria Sans", serif ;

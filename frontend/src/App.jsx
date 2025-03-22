@@ -6,7 +6,8 @@ import Pagelogin from './pages/Pagelogin';
 import Homepage from './pages/Homepage';
 import Admin from './pages/Admin';
 import AdminProjects from './pages/AdminProjects';
-
+import SubEnseignant from './pages/SubmissionEnseignant';
+import SubEntreprise from './pages/SubEntreprise'
 
 function App() {
   return (
@@ -17,8 +18,8 @@ function App() {
         <Route path="/Admin" element={<Admin />} />
         <Route path="/login" element={<Pagelogin />} />
         <Route path="/Admin/Projects" element={<AdminProjects />} />
-
-
+        <Route path="/sub-enseignant" element={<SubEnseignant />} />
+        <Route path="/sub-entreprise" element={<SubEntreprise />} />
       </Routes>
     </Router>
   );

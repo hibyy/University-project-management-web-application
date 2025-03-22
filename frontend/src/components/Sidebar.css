@@ -7,10 +7,12 @@
     position: fixed;
 }
 .center{
+    background-color: #112B3C;
     height: 58vh;
     width: 100%;
 }
 .sidebarlistup{
+    background-color: #112B3C;
     width: 100%;
     padding: 0px;
     color: #EFEFEF;
@@ -24,21 +26,32 @@
 }
 .sidebarlistup a{
     text-decoration: none;
-    color: #EFEFEF;
-}
-.sidebarlistup li{
-    display: flex;
-    align-items: center;
     padding: 8px;
     padding-left:20px;
     margin-left: 1vw;
-    cursor: pointer;
+    background-color: #112B3C;
+    color: #EFEFEF;
     transition: 0.3s ease;
+    border: 2px solid #112B3C;
+
 }
-.sidebarlistup li:hover{
+
+.sidebarlistup a:hover{
     background-color: #516776;
     border-radius: 8px;
+
 }
+
+
+.sidebarlistup li{
+    display: flex;
+    align-items: center;   
+    cursor: pointer;
+
+}
+
+
+
 .sidebarlistup li svg{
     width: 30px;
     padding: 8px;
