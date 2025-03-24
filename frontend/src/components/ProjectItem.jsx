@@ -390,7 +390,7 @@ export default function ProjectItem({isZoomed,setIsZoomed,isValidated}){
                   <span>Project File:</span>
                   <button><ProjectFileIcon /><b>Project File</b></button>
               </div>
-              <div className="buttons">
+              <div className="buttonss">
                  {buttonscontent}
               </div>
               <div className="bywho">

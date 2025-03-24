@@ -62,7 +62,7 @@
 .projectlistitemcontainer .projectlistitem .projectfile{
     display: none;
 }
-.projectlistitemcontainer .projectlistitem .buttons{
+.projectlistitemcontainer .projectlistitem .buttonss{
     height: 90%;
     width: 28%;
     display: flex;
@@ -70,8 +70,8 @@
     align-items:center;
 }
 
-.projectlistitemcontainer .projectlistitem .buttons 
-.validated,.projectlistitemcontainer .projectlistitem .buttons 
+.projectlistitemcontainer .projectlistitem .buttonss 
+.validated,.projectlistitemcontainer .projectlistitem .buttonss 
 .refused  {
     height: 100%;
     width: 100%;
@@ -79,7 +79,7 @@
     justify-content: center;
     align-items:center;
 }
-.projectlistitemcontainer .projectlistitem .buttons 
+.projectlistitemcontainer .projectlistitem .buttonss 
 .validated button{
     height: 80%;
     border: 1px solid #ff6000;
@@ -96,7 +96,7 @@
     align-items:center;
 }
 
-.projectlistitemcontainer .projectlistitem .buttons 
+.projectlistitemcontainer .projectlistitem .buttonss 
 .refused button{
     height: 80%;
     border: 1px solid #ff6000;
@@ -113,8 +113,8 @@
     align-items:center;
 }
 
-.projectlistitemcontainer .projectlistitem .buttons 
-.validated svg,.projectlistitemcontainer .projectlistitem .buttons 
+.projectlistitemcontainer .projectlistitem .buttonss 
+.validated svg,.projectlistitemcontainer .projectlistitem .buttonss 
 .refused svg{
    margin-right: 1rem;
 }
@@ -251,7 +251,7 @@ display: flex;
    font-size: 1rem;
 
 }
-.bigprojectlistitemcontainer .projectlistitem .buttons{
+.bigprojectlistitemcontainer .projectlistitem .buttonss{
     height: 8vh;
     width: 22%;
     margin-left: 1rem;
@@ -317,8 +317,8 @@ display: flex;
    font-family:"Inria Sans", serif ;
     
 }
-.bigprojectlistitemcontainer .projectlistitem .buttons 
-.validated,.bigprojectlistitemcontainer .projectlistitem .buttons 
+.bigprojectlistitemcontainer .projectlistitem .buttonss 
+.validated,.bigprojectlistitemcontainer .projectlistitem .buttonss 
 .refused  {
     height: 100%;
     width: 100%;
@@ -326,7 +326,7 @@ display: flex;
     justify-content: center;
     align-items:center;
 }
-.bigprojectlistitemcontainer .projectlistitem .buttons 
+.bigprojectlistitemcontainer .projectlistitem .buttonss 
 .validated button{
     height: 80%;
     border: 1px solid #ff6000;
@@ -343,7 +343,7 @@ display: flex;
     align-items:center;
 }
 
-.bigprojectlistitemcontainer .projectlistitem .buttons 
+.bigprojectlistitemcontainer .projectlistitem .buttonsss 
 .refused button{
     height: 80%;
     border: 1px solid #ff6000;
@@ -360,8 +360,8 @@ display: flex;
     align-items:center;
 }
 
-.bigprojectlistitemcontainer .projectlistitem .buttons 
-.validated svg,.bigprojectlistitemcontainer .projectlistitem .buttons 
+.bigprojectlistitemcontainer .projectlistitem .buttonss 
+.validated svg,.bigprojectlistitemcontainer .projectlistitem .buttonss 
 .refused svg{
    margin-right: 1rem;
 }

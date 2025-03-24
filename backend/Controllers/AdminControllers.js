@@ -6,8 +6,8 @@ const nodemailer = require('nodemailer');
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
+    user: process.env.EMAIL_USERNAME,
+    pass: process.env.EMAIL_PASSWORD,
   },
 });
 
@@ -34,7 +34,7 @@ const validateSujet = asyncHandler(async (req, res) => {
 
   // Send notification email
   await transporter.sendMail({
-    from: process.env.EMAIL_USER,
+    from: process.env.EMAIL_USERNAME,
     to: enseignant.email,
     subject: `Sujet ${status}`,
     text: `Your sujet has been ${status}.${reason ? ' Reason: ' + reason : ''}`,

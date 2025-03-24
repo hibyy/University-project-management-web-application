@@ -1,4 +1,3 @@
-
 const { PrismaClient } = require("@prisma/client");
 require("dotenv").config({ path: __dirname + "/.env" });
 const { JWT_SECRET, JWT_COOKIE_EXPIRES_IN } = process.env;
@@ -11,6 +10,8 @@ const jwt = require("jsonwebtoken");
 const sendEmail = require("../outilles/email");
 
 const upload = multer({ dest: "uploads/" });
+
+//console.log(bcrypt.hashSync("admin", 10));
 
 //LISTE DES ETUDIANTS
 
@@ -153,32 +154,38 @@ exports.login = async (req, res) => {
       redirectionMessage = "Redirection vers la page etudiant";
     }
     if (!user) {
-      return res.status(404).json({ error: "Email incorrect" }); 
+      return res.status(404).json({ error: "Email incorrect" });
     }
     const isPasswordValid = bcrypt.compareSync(password, user.password);
     if (!isPasswordValid) {
-      return res.status(401).json({ error: "Mot de passe incorrect" }); 
+      return res.status(401).json({ error: "Mot de passe incorrect" });
     }
-   // modification by sarahr
-    let role = admin ? "admin" : entreprise ? "entreprise" : enseignant ? "enseignant" : "etudiant";
+    // modification by sarahr
+    let role = admin
+      ? "admin"
+      : entreprise
+      ? "entreprise"
+      : enseignant
+      ? "enseignant"
+      : "etudiant";
     // Créer un token JWT avec le rôle inclus (ZEDT HNA LE ROLE sarahr)
     const token = jwt.sign({ userId: user.id, role }, JWT_SECRET, {
       expiresIn: "2h",
     });
     const cookieOptions = {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production", 
-      expires: new Date(Date.now() + JWT_COOKIE_EXPIRES_IN * 60 * 1000), 
+      secure: process.env.NODE_ENV === "production",
+      expires: new Date(Date.now() + JWT_COOKIE_EXPIRES_IN * 60 * 1000),
       sameSite: "strict",
     };
     res.cookie("jwt", token, cookieOptions);
     return res.status(200).json({
-      message: redirectionMessage, 
+      message: redirectionMessage,
       user: {
         id: user.id,
         nom: user.nom,
         email: user.email,
-        role, 
+        role,
       },
       token,
     });
@@ -279,21 +286,36 @@ exports.resetPassword = async (req, res, next) => {
     res.locals.resetSuccess = true;
 
     // login
-    return this.login(req, res, next);
+    //return this.login(req, res, next);
+    return exports.login(req, res);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
+};
+//generer mot de passe aleatoire
+exports.generateRandomPassword = () => {
+  const characters =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let password = "";
+  for (let i = 0; i < 8; i++) {
+    const randomIndex = Math.floor(Math.random() * characters.length);
+    password += characters.charAt(randomIndex);
+  }
+  return password;
 };
 
 //envoie et creation des donnees de l'entreprise pour sa cnx
 exports.createEntreprise = async (req, res) => {
   try {
-    const { nom, email, password } = req.body;
+    const { nom, email } = req.body;
+
+    const generatedPassword = exports.generateRandomPassword();
+
     const entreprise = await prisma.entreprise.create({
       data: {
         nom,
         email,
-        password: bcrypt.hashSync(password, 10),
+        password: bcrypt.hashSync(generatedPassword, 10),
       },
     });
     //envoyer email
@@ -303,7 +325,7 @@ exports.createEntreprise = async (req, res) => {
       message: ` L'école superieur en informatique de Sidi Bel Abbes vous souhaite la bienvenue et vous donne la possibilité de déposer des sujets de projet de fin d'études sur sa plateforme E-project.
 Veuillez vous connectez grace aux coordonnées ci-dessous et CHANGER VOTRE MOT DE PASSE. 
       Email : ${email}
-      Mot de passe : ${password}`,
+      Mot de passe : ${generatedPassword}`,
     });
     return res
       .status(200)

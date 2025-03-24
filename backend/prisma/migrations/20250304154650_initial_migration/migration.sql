@@ -150,5 +150,3 @@ ALTER TABLE "_JuryToProjet" ADD CONSTRAINT "_JuryToProjet_A_fkey" FOREIGN KEY ("
 
 -- AddForeignKey
 ALTER TABLE "_JuryToProjet" ADD CONSTRAINT "_JuryToProjet_B_fkey" FOREIGN KEY ("B") REFERENCES "Projet"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
-ALTER TABLE "Sujet" ADD COLUMN "status" TEXT DEFAULT 'pending';
