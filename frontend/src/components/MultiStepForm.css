@@ -1,6 +1,6 @@
 .form-wrapper {
   max-width: 1000px;
-  margin: 9%;
+  margin: 9% 9%;
   padding: 2rem;
   font-family: 'Inria Sans', sans-serif;
   background: #ffffff;
@@ -68,7 +68,7 @@
   font-weight: 600;
 }
 
-.content input, textarea, select {
+.form-content input, textarea, select {
   font-family: 'Inria Sans', sans-serif;
   font-size: 16px;
   border: 1px solid #edeeee;
@@ -90,7 +90,7 @@ select {
   padding: 0.6rem;
 }
 
-.content input:focus, textarea:focus, select:focus {
+.form-content input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: #FF6600;
   box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
@@ -340,207 +340,6 @@ select {
 }
 
 @media (max-width: 768px) {
-    max-width: 1000px;
-    margin: 9%;
-    padding: 2rem;
-    font-family: 'Inria Sans', sans-serif;
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  }
-  
-  .stepper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 2rem;
-  }
-  
-  .step {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: #ccc;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: bold;
-  }
-  
-  .step.active {
-    background: #FF6600;
-  }
-  
-  .line {
-    width: 300px;
-    height: 2px;
-    background: #E7E8EB;
-  }
-  
-  .line.active {
-    background: #FF6600;
-  }
-  
-  .form-content {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  
-  .form-content h2 {
-    color: #FF6600;
-    margin-bottom: -2rem;
-    font-size: 14px;
-  }
-  
-  .form-content p {
-    color: #112B3C;
-    font-size: 20px;
-    margin-bottom: -0.2rem;
-  }
-  
-  .form-content label {
-    display: block;
-    margin-top: 0.5rem;
-    margin-bottom: 0.3rem;
-    color: #205375;
-    font-weight: 600;
-  }
-  
- .content input, textarea, select {
-    font-family: 'Inria Sans', sans-serif;
-    font-size: 16px;
-    border: 1px solid #edeeee;
-    border-radius: 8px;
-    background: #edeeee;
-    padding-left: 15px;
-    min-height: 40px;
-    resize: none;
-  }
-  
-  textarea {
-    padding-top: 10px;
-    min-height: 70px;
-    resize: vertical;
-  }
-  
-  select {
-    width: 100%;
-    padding: 0.6rem;
-  }
-  
-  .content input:focus, textarea:focus, select:focus {
-    outline: none;
-    border-color: #FF6600;
-    box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
-  }
-  
-  .btn-primary, .btn-outline {
-    padding: 0.8rem 2rem;
-    border: none;
-    border-radius: 32px;
-    cursor: pointer;
-    margin-top: 1rem;
-    font-size: 14px;
-    font-weight: 600;
-    transition: background 0.3s ease, color 0.3s ease;
-  }
-  
-  .btn-primary {
-    background: #FF6600;
-    color: white;
-  }
-  
-  .btn-primary:hover {
-    background: #FF6600;
-  }
-  
-  .btn-outline {
-    border: 2px solid #FF6600;
-    color: #f97316;
-    background: white;
-  }
-  
-  .btn-outline:hover {
-    background: #FF6600;
-    color: white;
-  }
-  
-  .form-success {
-    text-align: center;
-    margin-top: 4rem;
-  }
-  
-  .form-success h2 {
-    color: #f97316;
-    font-size: 1.5rem;
-    margin-top: 1rem;
-  }
-  
-  .team-arborescence {
-    position: relative;
-    margin-left: 40px;
-    margin-top: 20px;
-  }
-  
-  .member-node {
-    position: relative;
-    margin-bottom: 20px;
-  }
-  
-  .member-line {
-    position: absolute;
-    top: 65%;
-    left: -20px;
-    width: 40px;
-    height: 2px;
-    background: #FF6600;
-  }
-  
-  .member-line::after {
-    content: "";
-    position: absolute;
-    top: -4400%;
-    left: 0;
-    width: 2px;
-    height: 90px;
-    background: #FF6600;
-    transform: translateX(0px);
-  }
-  
-  .top-circle {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #FF6600;
-    position: absolute;
-    top: -38px;
-    left: -2.3%;
-    transform: translateX(-50%);
-  }
-  
-  .member-node::before {
-    content: "";
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #FF6600;
-    position: absolute;
-    top: 66%;
-    left: 10.5px;
-    transform: translateY(-50%);
-  }
-  
-  .member-input {
-    margin-left: 20px;
-  }
-  
-  .member-input label {
-    font-weight: bold;
-  }
-  
   .member-email-input {
     width: 100%;
   }
