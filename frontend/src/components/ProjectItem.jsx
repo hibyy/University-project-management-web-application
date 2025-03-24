@@ -253,7 +253,7 @@ function CheckPhoto() {
   }
   
  
-export default function ProjectItem({isZoomed,setIsZoomed,isValidated}){
+export default function ProjectItem({role,isZoomed,setIsZoomed,isValidated}){
     
     const [ProjectItemClass,setProjectItemClass]=useState("projectlistitemcontainer");
     const [validated,setValidated]=useState(false);
@@ -263,7 +263,12 @@ export default function ProjectItem({isZoomed,setIsZoomed,isValidated}){
     const [showSucces,setShowSuccess]=useState(false);
     const [showValidateSucces,setShowValidateSuccess]=useState(false);
     const [showRefuseSuccess,setShowRefuseSucces]=useState(false);
-    const hidecondition=!(isZoomed && ProjectItemClass ==="projectlistitemcontainer");
+    const [showDeleteSuccess,setShowDeleteSuccess]=useState(false);
+    const [deleted,setDeleted]=useState(false);
+    const hidecondition=!(isZoomed && ProjectItemClass ==="projectlistitemcontainer") && !deleted;
+    const [showDelete,setShowDelete]=useState(false);
+    const [showModify,setShowModify]=useState(false);
+
 
      function handleRefuse(){
         setRefused(true);
@@ -275,6 +280,19 @@ export default function ProjectItem({isZoomed,setIsZoomed,isValidated}){
         setShowSuccess(false);// Revert back after 3 seconds
          }, 3000); // Change time here if needed
 
+     }
+     function handleDelete(){
+         if (!isZoomed){setDeleted(true);} else {
+            setTimeout(() => {
+                setIsZoomed(false);
+                 }, 3000); // Change time here if needed
+         }
+           setShowDelete(false);
+           setShowSuccess(true);
+           setShowDeleteSuccess(true);
+           setTimeout(() => {
+            setDeleted(true);
+             }, 3000); // Change time here if needed
      }
      function handleValidate(){
      setValidated(true);
@@ -293,27 +311,51 @@ export default function ProjectItem({isZoomed,setIsZoomed,isValidated}){
     function showRefusePopUp(){
         setShowRefuse(true);
     }
-    if (isValidated==="validated" || validated) {
-        buttonscontent=( <div className="validated">
-            <button><CheckIcon/>Validated</button>
-        </div>);
-    } else if (isValidated==="refused" || refused){
-       buttonscontent=( <div className="refused">
-        <button><XIcon/>Refused</button>
-    </div>);
-    } else {
-        buttonscontent = (
+    function showDeletePopUp(){
+        setShowDelete(true);
+    }
+    function hideDelete(){
+        setShowDelete(false);
+    }
+    function showmodifyPopUp(){
+        setShowModify(true);
+    }
+    function hideModify(){
+        setShowModify(false);
+    }
+    if (role==='professor' || role==='company'){
+        buttonscontent=(
             <>
                 <div id='btn1' className="button">
-                    <button className="modify" onClick={(e) => { e.stopPropagation(); showRefusePopUp(); }}>Refuse</button>
+                    <button className="modify" onClick={(e) => { e.stopPropagation(); showmodifyPopUp(); }}>Modify</button>
                 </div>
                 <div className="button">
-                    <button className="delete" onClick={(e) => { e.stopPropagation(); showValidatePopUp(); }}>Validate</button>
+                    <button className="delete" onClick={(e) => { e.stopPropagation(); showDeletePopUp(); }}>Delete</button>
                 </div>
-            </>
+            </>  
         );
-    }
-    
+    } else if (role==='admin') {
+        if (isValidated==="validated" || validated) {
+            buttonscontent=( <div className="validated">
+                <button><CheckIcon/>Validated</button>
+            </div>);
+        } else if (isValidated==="refused" || refused){
+           buttonscontent=( <div className="refused">
+            <button><XIcon/>Refused</button>
+        </div>);
+        } else {
+            buttonscontent = (
+                <>
+                    <div id='btn1' className="button">
+                        <button className="modify" onClick={(e) => { e.stopPropagation(); showRefusePopUp(); }}>Refuse</button>
+                    </div>
+                    <div className="button">
+                        <button className="delete" onClick={(e) => { e.stopPropagation(); showValidatePopUp(); }}>Validate</button>
+                    </div>
+                </>
+            );
+        }
+    }  
     function handleProjectItemCLick(){
        if (!isZoomed){ 
             setProjectItemClass("bigprojectlistitemcontainer");
@@ -331,6 +373,15 @@ export default function ProjectItem({isZoomed,setIsZoomed,isValidated}){
         setShowDoYouWant(false);
         setShowRefuse(false);
     }
+    function triggerFileInput() {
+        // Trigger the hidden file input when the paperclip icon is clicked
+        document.getElementById('file-upload').click();
+    }
+    const [year, setYear] = useState('All');
+
+    const handleYearChange = (event) => {
+      setYear(event.target.value);
+    };
     return( 
         hidecondition && (
             <>
@@ -353,6 +404,59 @@ export default function ProjectItem({isZoomed,setIsZoomed,isValidated}){
                 </div>
             </div>
             </div>}
+            {showDelete && <div className="doyouwant">
+            <div className="doyouwantwrapper">
+                <p>Do you want to delete this project?</p>
+                <div className="yesno">
+                    <button className="cancel" onClick={hideDelete}>Cancel</button>
+                    <button className="yes" onClick={handleDelete}>Yes</button>
+                </div>
+            </div>
+            </div>}
+            {showModify &&  <div className="doyouwant">
+           
+               <div className="filterbox">
+               <label >Title:</label>
+                <input type="text" />
+                <label >Desription:</label>
+                <textarea name="description" id="description"></textarea>
+                <label>Year:</label>
+      <select name="Year" id="Year" value={year} onChange={handleYearChange}>
+        <option value="All">All</option>
+        <option value="2nd">2nd</option>
+        <option value="3rd">3rd</option>
+        <option value="4th">4th</option>
+        <option value="5th">5th</option>
+      </select>
+
+      {year === '4th' || year === '5th' ? (
+        <>
+          <label>Field:</label>
+          <select name="Field" id="Field">
+            <option value="All">All</option>
+            <option value="SIW">SIW</option>
+            <option value="ISI">ISI</option>
+            <option value="AI">AI</option>
+          </select>
+        </>
+      ) : null}
+                <label >Project file:</label>
+                <div class="file-upload-container">
+    <label for="file-upload">
+        <span>Project File</span>
+        <i class="fas fa-file-alt"></i>
+    </label>
+    <input type="file" id="file-upload"/>
+    <i class="fas fa-paperclip icon" onclick={triggerFileInput}></i>
+</div>
+                <div className="yesno">
+                    <button className="cancel" onClick={hideModify}>Cancel</button>
+                    <button className="yes" onClick={handleDelete}>Modify</button>
+                </div>
+               
+            </div>
+            </div>
+            }
             <div className={ProjectItemClass} onClick={handleProjectItemCLick}>
                 <div className="projectlistitem">
                    {(showSucces && ProjectItemClass==="bigprojectlistitemcontainer") ? 
@@ -365,7 +469,11 @@ export default function ProjectItem({isZoomed,setIsZoomed,isValidated}){
                    <RefusePhoto/>
                    <h1>This Ptoject Has Been Refused</h1>
                    </div>}
-                   {}
+                   {showDeleteSuccess && <div className="validatesuccess">
+                   <RefusePhoto/>
+                   <h1>This Ptoject Has Been Deleted</h1>
+                   </div>
+                   }
                    </>
                    : 
                    <> <div className="year">

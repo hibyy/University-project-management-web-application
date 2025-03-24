@@ -2,6 +2,7 @@ import React from 'react';
 import SidebarByUser from '../components/SidebarByUser.jsx';
 import MultiStepForm from '../components/MultiStepForm.jsx';
 import './Admin.css'; 
+import Header from '../components/Header.jsx';
 
 const SubEnseignant = () => {
   return (
@@ -9,8 +10,8 @@ const SubEnseignant = () => {
       <SidebarByUser role="enseignant" />
       <div className="adminwrapper">
         <div className="adwrapper">
-          <span className='pagename'><b>Submission</b></span>
-
+                            <Header page="Projects" userrole="Admin" username="Imane Meksali"/>       
+        
           <MultiStepForm />
         </div>
       </div>

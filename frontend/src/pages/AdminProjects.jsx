@@ -8,12 +8,18 @@ import ProjectItem from "../components/ProjectItem";
 import ProjectListHeader from "../components/ProjectListHeader";
 
 export default function AdminProjects() {
+    const role="admin";
     const [isZoomed,setIsZoomed]=useState(false);
     const [showFilter,setShowFilter]=useState(false);
     
     function hideFilter() {
         setShowFilter(false);
     }
+    const [year, setYear] = useState('All');
+
+    const handleYearChange = (event) => {
+      setYear(event.target.value);
+    };
     return (
         <>
             <div className="admincontainer">
@@ -24,11 +30,11 @@ export default function AdminProjects() {
                     <Search page="Projects" setShowFilter={setShowFilter}/>
                     {!isZoomed &&  <ProjectListHeader/>}   
                      
-                    <ProjectItem isZoomed={isZoomed} setIsZoomed={setIsZoomed} isValidated={"validated"}/>
-                    <ProjectItem isZoomed={isZoomed} setIsZoomed={setIsZoomed} isValidated={"refused"}/>
-                    <ProjectItem isZoomed={isZoomed} setIsZoomed={setIsZoomed} />
-                    <ProjectItem isZoomed={isZoomed} setIsZoomed={setIsZoomed} />
-                    <ProjectItem isZoomed={isZoomed} setIsZoomed={setIsZoomed} />
+                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} isValidated={"validated"}/>
+                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} isValidated={"refused"}/>
+                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} />
+                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} />
+                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} />
                       
                     </div>
                 </div> 
@@ -51,20 +57,25 @@ export default function AdminProjects() {
 
                 </select>
                 <label>Year:</label>
-                <select name="Year" id="Year">
-                    <option value="All">All</option>
-                    <option value="2nd">2nd</option>
-                    <option value="3rd">3rd</option>
-                    <option value="4th">4th</option>
-                    <option value="5th">5th</option>
-                </select>
-                <label>Feild:</label>
-                <select name="Feild" id="Feild">
-                    <option value="All">All</option>
-                    <option value="SIW">SIW</option>
-                    <option value="ISI">ISI</option>
-                    <option value="AI">AI</option>
-                </select>
+      <select name="Year" id="Year" value={year} onChange={handleYearChange}>
+        <option value="All">All</option>
+        <option value="2nd">2nd</option>
+        <option value="3rd">3rd</option>
+        <option value="4th">4th</option>
+        <option value="5th">5th</option>
+      </select>
+
+      {year === '4th' || year === '5th' ? (
+        <>
+          <label>Field:</label>
+          <select name="Field" id="Field">
+            <option value="All">All</option>
+            <option value="SIW">SIW</option>
+            <option value="ISI">ISI</option>
+            <option value="AI">AI</option>
+          </select>
+        </>
+      ) : null}
                 <div className="yesno">
                     <button className="cancel" onClick={hideFilter}>Cancel</button>
                     <button className="yes"> Filter </button>

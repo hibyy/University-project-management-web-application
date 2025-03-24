@@ -378,3 +378,6 @@ display: flex;
    font-family:"Inria Sans", serif ;
 
 }
+.desc{
+    height: 100px;
+}

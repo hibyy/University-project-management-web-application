@@ -117,4 +117,45 @@
     .filterbox .yesno{
         margin-top: 10px;
     }
+    .filterbox textarea{
+        background-color: #E7E8EB;
+    }
+    .file-upload-container {
+        width: 85%;
+        height: 40px;
+        line-height: 28px;
+        padding: 0 1rem;
+        padding-left: 1.5rem;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        outline: none;
+        font-family:"Inria Sans", serif ;
+        margin-bottom: 10px;
+        background-color: #E7E8EB;
+        color: #112b3c;
+        transition: .3s ease;
+        display: flex;
+        align-items: center;
+    }
+    
+    .file-upload-container label {
+        flex-grow: 1;
+        color: #999;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .file-upload-container input[type="file"] {
+        display: none;
+    }
+    
+    .file-upload-container .icon {
+        font-size: 18px;
+        color: #336699;
+        cursor: pointer;
+    }
+    
+    
     

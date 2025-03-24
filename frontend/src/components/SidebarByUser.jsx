@@ -92,9 +92,9 @@ function SidebarByUser({ role }) {
       break;
     case 'enseignant':
       sidebarItems = [
-        { path: "/enseignant", icon: <DashboardIcon />, label: "Dashboard" },
-        { path: "/enseignant/Submission", icon: <SubmissionsIcon />, label: "Submission" },
-        { path: "/enseignant/Projects", icon: <ProjectsIcon />, label: "Projects" },
+        { path: "/Professor", icon: <DashboardIcon />, label: "Dashboard" },
+        { path: "/Professor/Submission", icon: <SubmissionsIcon />, label: "Submission" },
+        { path: "/Professor/Projects", icon: <ProjectsIcon />, label: "Projects" },
       ];
       break;
     case 'etudiant':
