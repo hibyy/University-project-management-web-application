@@ -6,6 +6,7 @@ import Search from '../components/Search';
 import AccountsListHeader from '../components/AccountsListHeader';
 import Account from '../components/Account';
 import { motion } from "framer-motion";
+import axios from "axios";
 import SidebarByUser from '../components/SidebarByUser';
 
 function CheckPhoto() {
@@ -207,14 +208,38 @@ export default function Admin() {
     function hideFilter() {
         setShowFilter(false);
     }
-    function handleAddClick(){
-        setShowFirst(false);
-        setTimeout(() => {
-            setShowFirst(true); // Revert back after 3 seconds
-          }, 3000); // Change time here if needed
-    }
+    const [companyName, setCompanyName] = useState("");
+    const [companyEmail, setCompanyEmail] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    const handleAddClick = async () => {
+        setLoading(true);
+        setError(""); // Clear any previous errors
+
+        try {
+            const response = await axios.post("http://localhost:3000/create-entreprise", {
+                nom: companyName, // Match API expected keys
+                email: companyEmail,
+            });
+
+            if (response.status === 200) {
+                console.log("Success:", response.data);
+                setShowFirst(false);
+                setTimeout(() => {
+                    setShowFirst(true);
+                }, 3000);
+            }
+        } catch (error) {
+            console.error("Error:", error);
+            setError(error.response?.data?.error || "An error occurred. Please try again.");
+        } finally {
+            setLoading(false);
+        }
+    };
     function handlegoback(){
         setAddcompanypage(false);
+        setError("");
     }
     let content;
     if (addcompanypage){
@@ -222,29 +247,44 @@ export default function Admin() {
         <>
         <Header page="Add Company Account" userrole="Admin" username="Imane Meksali"/>
         <div className="addfromcontainer">
-          {showFirst ?  <div className='form'>
-            <StepLine/>
-            <div className="companyinfo">
-               <span>Company info:</span> 
-               <p>Enter Company account informations</p>
-               <label>Company Name</label>
-               <input type="text" placeholder='Company Name' />
-               <label>Company Email</label>
-               <input type="email" placeholder='Company Email' />
-
-            </div>
-            <div className="btns">
-                <button className='goback' onClick={handlegoback}>Go Back</button>
-                <button className='add' onClick={handleAddClick}>Add</button>
-            </div>
-            </div> : 
-            <div className="addedsuccesfuly">
-               <EndStepLine/>
-               <CheckPhoto/>
-               <h1>Account Added Successfully</h1>
-            </div>
-            }
+            {showFirst ? (
+                <div className="form">
+                    <StepLine />
+                    <div className="companyinfo">
+                        <span>Company info:</span>
+                        <p>Enter Company account information</p>
+                        <label>Company Name</label>
+                        <input
+                            type="text"
+                            placeholder="Company Name"
+                            value={companyName}
+                            onChange={(e) => setCompanyName(e.target.value)}
+                        />
+                        <label>Company Email</label>
+                        <input
+                            type="email"
+                            placeholder="Company Email"
+                            value={companyEmail}
+                            onChange={(e) => setCompanyEmail(e.target.value)}
+                        />
+                    </div>
+                    {error && <div className="error">{error}</div>}
+                    <div className="btns">
+                        <button className="goback" onClick={handlegoback} disabled={loading}>Go Back</button>
+                        <button className="add" onClick={handleAddClick} disabled={loading}>
+                            {loading ? "Adding..." : "Add"}
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                <div className="addedsuccesfuly">
+                    <EndStepLine />
+                    <CheckPhoto />
+                    <h1>Account Added Successfully</h1>
+                </div>
+            )}
         </div>
+    
         </>
       );  
     } else { 
