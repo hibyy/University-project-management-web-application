@@ -38,9 +38,9 @@ export default function Pagelogin() {
       } else if (user.role === "etudiant") {
         navigate("/etudiant");
       } else if (user.role === "enseignant") {
-        navigate("/sub-enseignant");
+        navigate("/Professor");
       } else if (user.role === "entreprise") {
-        navigate("/sub-entreprise");
+        navigate("/Company");
       } else {
         navigate("/");
       }

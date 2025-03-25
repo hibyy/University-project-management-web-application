@@ -68,7 +68,7 @@
     font-weight: 600;
   }
   
- .content input, textarea, select {
+ .form-content input, textarea, select {
     font-family: 'Inria Sans', sans-serif;
     font-size: 16px;
     border: 1px solid #edeeee;
@@ -90,7 +90,7 @@
     padding: 0.6rem;
   }
   
-  .content input:focus, textarea:focus, select:focus {
+  .form-content input:focus, textarea:focus, select:focus {
     outline: none;
         border-color: rgba(255, 96, 0, 0.4);
         box-shadow: 0 0 0 4px rgba(255, 96, 0, 0.1);

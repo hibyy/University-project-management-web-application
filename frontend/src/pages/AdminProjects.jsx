@@ -6,6 +6,7 @@ import Header from "../components/Header";
 import Search from "../components/Search";
 import ProjectItem from "../components/ProjectItem";
 import ProjectListHeader from "../components/ProjectListHeader";
+import SidebarByUser from "../components/SidebarByUser";
 
 export default function AdminProjects() {
     const role="admin";
@@ -23,7 +24,7 @@ export default function AdminProjects() {
     return (
         <>
             <div className="admincontainer">
-                <Sidebar />
+                <SidebarByUser role="admin" />
                 <div className="adminwrapper">
                     <div className="adwrapper" >
                     <Header page="Projects" userrole="Admin" username="Imane Meksali"/>       

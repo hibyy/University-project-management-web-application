@@ -64,7 +64,7 @@
     align-items: center;
     justify-content: center;
 }
-.line{
+.linecontainer .linee{
     width: 2px;
     height: 5vh;
     background-color: #205375;

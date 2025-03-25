@@ -17,7 +17,7 @@ export default function Navbar(){
 
           </ul>
           <div className="linecontainer">
-          <div className="line"></div>
+          <div className="linee"></div>
            
           </div>
           <div className="loginspace">

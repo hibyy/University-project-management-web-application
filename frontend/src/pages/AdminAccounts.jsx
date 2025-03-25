@@ -6,6 +6,7 @@ import Search from '../components/Search';
 import AccountsListHeader from '../components/AccountsListHeader';
 import Account from '../components/Account';
 import { motion } from "framer-motion";
+import SidebarByUser from '../components/SidebarByUser';
 
 function CheckPhoto() {
   return (
@@ -262,7 +263,7 @@ export default function Admin() {
     return(
    <>
     <div className="admincontainer">
-        <Sidebar/>
+        <SidebarByUser role="admin"/>
        <div className="adminwrapper">
         <div className="adwrapper">
            {content} 

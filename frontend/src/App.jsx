@@ -11,6 +11,8 @@ import SubEnseignant from './pages/SubmissionEnseignant';
 import Professor from './pages/Professor';
 import ProfessorProjects from './pages/ProfesorProjects';
 import SubEntreprise from './pages/SubEntreprise'
+import Company from './pages/Company';
+import CompanyProjects from './pages/CompanyProjects';
 
 function App() {
   return (
@@ -25,7 +27,10 @@ function App() {
         <Route path="/Admin/Projects" element={<AdminProjects />} />
         <Route path="/Professor/Submission" element={<SubEnseignant />} />
         <Route path="/Professor/Projects" element={<ProfessorProjects />} />
-        <Route path="/sub-entreprise" element={<SubEntreprise />} />
+        <Route path="/Company" element={<Company/>}/>
+        <Route path="/Company/Submission" element={<SubEntreprise />} />
+        <Route path="/Company/Projects" element={<CompanyProjects />} />
+
       </Routes>
     </Router>
   );

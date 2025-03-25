@@ -105,8 +105,9 @@ function SidebarByUser({ role }) {
       break;
     case 'entreprise':
       sidebarItems = [
-        { path: "/Entreprise", icon: <DashboardIcon />, label: "Dashboard" },
-        { path: "/Entreprise/Projects", icon: <ProjectsIcon />, label: "Projects" },
+        { path: "/Company", icon: <DashboardIcon />, label: "Dashboard" },
+        { path: "/Company/Submission", icon: <SubmissionsIcon />, label: "Submission" },
+        { path: "/Company/Projects", icon: <ProjectsIcon />, label: "Projects" },
       ];
       break;
     default:

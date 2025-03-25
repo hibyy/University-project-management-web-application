@@ -1,7 +1,7 @@
 import './Professor.css';
 import Header from '../components/Header';
 import SidebarByUser from '../components/SidebarByUser';
-export default function Admin() {
+export default function Professor() {
     return(
     <div className="admincontainer">
         <SidebarByUser role="enseignant"/>

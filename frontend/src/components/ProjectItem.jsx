@@ -451,7 +451,7 @@ export default function ProjectItem({role,isZoomed,setIsZoomed,isValidated}){
 </div>
                 <div className="yesno">
                     <button className="cancel" onClick={hideModify}>Cancel</button>
-                    <button className="yes" onClick={handleDelete}>Modify</button>
+                    <button className="yes">Modify</button>
                 </div>
                
             </div>
