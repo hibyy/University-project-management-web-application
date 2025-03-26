@@ -218,34 +218,56 @@ exports.getSujetById = async (req, res) => {
 exports.updateSujet = async (req, res) => {
   const { id } = req.params;
   const { titre, description, niveau, specialite, encadrantsEmails } = req.body;
-  const documentPath = req.file ? req.file.path : null; // Récupérer le chemin du fichier uploadé
+  const documentPath = req.file ? req.file.path : null;
 
   try {
+    // Convertir encadrantsEmails en tableau si nécessaire
+    let emails = [];
+    if (encadrantsEmails) {
+      try {
+        emails = typeof encadrantsEmails === 'string' 
+          ? JSON.parse(encadrantsEmails) 
+          : encadrantsEmails;
+      } catch (error) {
+        return res.status(400).json({
+          error: "Le champ 'encadrantsEmails' doit être un tableau JSON valide.",
+        });
+      }
+    }
+
+    // Convertir le niveau en nombre
+    const niveauNumber = parseInt(niveau);
+    if (isNaN(niveauNumber)) {
+      return res.status(400).json({ 
+        error: "Le champ 'niveau' doit être un nombre valide." 
+      });
+    }
+
     // Mettre à jour les informations du sujet
     const sujet = await prisma.sujet.update({
       where: { id: parseInt(id) },
       data: {
         titre,
         description,
-        niveau,
+        niveau: niveauNumber, // Utiliser le nombre converti
         specialite,
-        document: documentPath, // Mettre à jour le chemin du document
+        document: documentPath,
       },
       include: {
-        equipeEncadrants: true, // Inclure l'équipe d'encadrants dans la réponse
+        equipeEncadrants: true,
       },
     });
 
     // Mettre à jour les encadrants si des emails sont fournis
-    if (encadrantsEmails && encadrantsEmails.length > 0) {
-      // Récupérer les IDs des encadrants à partir de leurs emails
+    if (emails && emails.length > 0) {
+      // Récupérer les IDs des encadrants
       const encadrants = await prisma.enseignant.findMany({
-        where: { email: { in: encadrantsEmails } },
+        where: { email: { in: emails } },
         select: { id: true },
       });
 
-      // Vérifier que tous les emails correspondent à des enseignants existants
-      if (encadrants.length !== encadrantsEmails.length) {
+      // Vérifier la correspondance des emails
+      if (encadrants.length !== emails.length) {
         return res.status(404).json({
           error: "Un ou plusieurs emails ne correspondent à aucun enseignant.",
         });
@@ -253,7 +275,7 @@ exports.updateSujet = async (req, res) => {
 
       // Mettre à jour l'équipe d'encadrants
       await prisma.equipeEncadrants.update({
-        where: { id: sujet.equipeEncadrants.id },
+        where: { id: sujet.equipeEncadrants?.id },
         data: {
           Enseignants: {
             set: encadrants.map((encadrant) => ({ id: encadrant.id })),
@@ -265,10 +287,11 @@ exports.updateSujet = async (req, res) => {
     res.status(200).json({
       message: "Sujet mis à jour avec succès",
       sujet,
-      encadrantsEmails,
     });
   } catch (error) {
     console.error("Erreur lors de la mise à jour du sujet :", error);
-    res.status(500).json({ error: "Erreur serveur" });
+    res.status(500).json({ 
+      error: error.message || "Erreur serveur" 
+    });
   }
 };
