@@ -184,6 +184,7 @@ exports.login = async (req, res) => {
       user: {
         id: user.id,
         nom: user.nom,
+        prenom: user.prenom,
         email: user.email,
         role,
       },
@@ -305,7 +306,6 @@ exports.generateRandomPassword = () => {
 };
 
 //envoie et creation des donnees de l'entreprise pour sa cnx
-// Sending and creating company data for login
 exports.createEntreprise = async (req, res) => {
   try {
     const { nom, email } = req.body;
