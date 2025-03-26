@@ -184,6 +184,7 @@ exports.login = async (req, res) => {
       user: {
         id: user.id,
         nom: user.nom,
+        prenom: user.prenom,
         email: user.email,
         role,
       },
@@ -305,32 +306,61 @@ exports.generateRandomPassword = () => {
 };
 
 //envoie et creation des donnees de l'entreprise pour sa cnx
+// Sending and creating company data for login
 exports.createEntreprise = async (req, res) => {
   try {
     const { nom, email } = req.body;
 
+    // Check if fields are empty
+    if (!nom || !email) {
+      return res.status(400).json({ error: "Please fill in all fields." });
+    }
+
+    // Check if email already exists
+    const existingEntreprise = await prisma.entreprise.findUnique({
+      where: { email },
+    });
+// message
+    if (existingEntreprise) {
+      return res.status(400).json({ error: "An account with this email already exists." });
+    }
+
+    // Generate a random password
     const generatedPassword = exports.generateRandomPassword();
 
+    // Create the company
     const entreprise = await prisma.entreprise.create({
       data: {
-        nom,
+        nom, // Keep "nom" instead of "name"
         email,
         password: bcrypt.hashSync(generatedPassword, 10),
       },
     });
-    //envoyer email
+
+    // Send email
     await sendEmail({
       email: email,
-      subject: "Compte E-project",
-      message: ` L'école superieur en informatique de Sidi Bel Abbes vous souhaite la bienvenue et vous donne la possibilité de déposer des sujets de projet de fin d'études sur sa plateforme E-project.
-Veuillez vous connectez grace aux coordonnées ci-dessous et CHANGER VOTRE MOT DE PASSE. 
-      Email : ${email}
-      Mot de passe : ${generatedPassword}`,
+      subject: "E-project Account",
+      message: `The Higher School of Computer Science of Sidi Bel Abbès welcomes you to the E-project platform.
+
+You can submit final project topics using the following login details:
+
+📧 Email: ${email}  
+🔑 Password: ${generatedPassword}
+
+⚠️ Please log in and change your password as soon as possible.
+
+Best regards,  
+The E-project Team`,
     });
-    return res
-      .status(200)
-      .json({ message: "Entreprise crée et email envoyé " });
+
+    return res.status(200).json({ message: "Company successfully created, and email sent." });
+
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("Error while creating company:", error);
+    return res.status(500).json({
+      error: "An internal error occurred. Please try again later.",
+    });
   }
 };
+

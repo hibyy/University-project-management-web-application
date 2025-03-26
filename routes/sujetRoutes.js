@@ -15,7 +15,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 router.post(
-  "/",
+  "/deposerSujet",
   upload.single("document"),
   authenticateToken,
   sujetController.deposerSujet
