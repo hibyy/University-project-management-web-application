@@ -26,7 +26,7 @@
     border: 1px solid #2053757b;
 }
 .projectlistitemcontainer .projectlistitem .title{
-    width: 20%;
+    width: 28%;
     height: 90%;
     display: flex;
     align-items: center;
@@ -37,6 +37,7 @@
 .projectlistitemcontainer .projectlistitem .title h2{
     color: #112b3c;
     margin-left: 1.5rem;
+    font-size: 20px;
     font-family:"Inria Sans", serif ;
 
     
@@ -44,7 +45,8 @@
 .projectlistitemcontainer .projectlistitem .projectdescription{
     display: flex;
     align-items: center;
-    width: 52%;
+    padding-right: 1rem;
+    width: 42%;
     height: 90%;
 }
 .projectlistitemcontainer .projectlistitem .projectdescription span{
@@ -155,7 +157,7 @@
     display: none;
 }
 .bigprojectlistitemcontainer{
-    height: 70vh;
+    height: auto;
     width: 100%;
     margin: 10px 0px;
     display: flex;
@@ -164,8 +166,10 @@
 }
 .bigprojectlistitemcontainer .projectlistitem{
     width: 98%;
+    min-height: 70vh;
+
     border-radius: 8px;
-    height: 70vh;
+    height: auto;
     display: flex;
     flex-direction: column;
     background-color: #E7E8EB;
@@ -212,24 +216,24 @@ display: flex;
     display: block;
     margin-left: 2rem;
 }
-.bigprojectlistitemcontainer .projectlistitem .projectsupervisors ul{
+.bigprojectlistitemcontainer .projectlistitem .projectsupervisors ul,.bigprojectlistitemcontainer .projectlistitem .feild ul{
     color: #225375;
    
 }
-.bigprojectlistitemcontainer .projectlistitem .projectsupervisors ul li::marker {
+.bigprojectlistitemcontainer .projectlistitem .projectsupervisors ul li::marker ,.bigprojectlistitemcontainer .projectlistitem .feild ul li::marker{
     color:#ff6000; 
     font-size: 18px; 
   }
   .bigprojectlistitemcontainer .projectlistitem .projectfile{
     display: block;
-    height: 14vh;
+    height: auto;
     width: 22%;
     margin-left: 2rem;
 }
 .bigprojectlistitemcontainer .projectlistitem .projectfile button{
    border: 1px solid #ff6000;
    border-radius: 8px;
-   height: 43%;
+   height: 45px;
    width: 60%;
    margin: 15px 10px;
    display: flex;
@@ -311,10 +315,8 @@ display: flex;
     display: block;
     color: #112b3c;
     font-size: 18px;
-    position: absolute;
-    bottom: 2rem;
-    margin-left:2rem ;
-   font-family:"Inria Sans", serif ;
+    margin-left:2.5rem ;
+    font-family:"Inria Sans", serif ;
     
 }
 .bigprojectlistitemcontainer .projectlistitem .buttonss 
@@ -343,7 +345,7 @@ display: flex;
     align-items:center;
 }
 
-.bigprojectlistitemcontainer .projectlistitem .buttonsss 
+.bigprojectlistitemcontainer .projectlistitem .buttonss
 .refused button{
     height: 80%;
     border: 1px solid #ff6000;
@@ -378,3 +380,13 @@ display: flex;
    font-family:"Inria Sans", serif ;
 
 }
+.projectlistitemcontainer .projectlistitem .feild{
+display: none;
+}
+.bigprojectlistitemcontainer .projectlistitem .feild{
+    display: flex;
+    flex-direction: column;
+    width: 60%;
+    height: auto;
+    margin-left: 2rem;
+    }
