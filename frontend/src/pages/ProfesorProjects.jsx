@@ -29,12 +29,7 @@ export default function ProfessorProjects() {
                     <Search page="Projects" setShowFilter={setShowFilter}/>
                     {!isZoomed &&  <ProjectListHeader/>}   
                      
-                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} isValidated={"validated"}/>
-                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} isValidated={"refused"}/>
-                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} />
-                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} />
-                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} />
-                      
+                    
                     </div>
                 </div> 
             </div>

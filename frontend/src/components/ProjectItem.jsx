@@ -253,7 +253,7 @@ function CheckPhoto() {
   }
   
  
-export default function ProjectItem({role,isZoomed,setIsZoomed,isValidated}){
+export default function ProjectItem({title,description,encadrants,document,niveau,feild,role,isZoomed,setIsZoomed,isValidated}){
     
     const [ProjectItemClass,setProjectItemClass]=useState("projectlistitemcontainer");
     const [validated,setValidated]=useState(false);
@@ -268,8 +268,28 @@ export default function ProjectItem({role,isZoomed,setIsZoomed,isValidated}){
     const hidecondition=!(isZoomed && ProjectItemClass ==="projectlistitemcontainer") && !deleted;
     const [showDelete,setShowDelete]=useState(false);
     const [showModify,setShowModify]=useState(false);
+    
 
-
+      let annee;
+     switch(niveau){
+      case 1:
+        annee="1st";
+        break;
+        case 2:
+        annee="2nd";
+        break;
+        case 3:
+        annee="3rd";
+        break;
+        case 4:
+        annee="4th";
+        break;
+        case 5:
+        annee="5th";
+        break;
+        default:
+          annee="3rd";
+     }
      function handleRefuse(){
         setRefused(true);
         setShowRefuse(false);
@@ -335,7 +355,7 @@ export default function ProjectItem({role,isZoomed,setIsZoomed,isValidated}){
             </>  
         );
     } else if (role==='admin') {
-        if (isValidated==="validated" || validated) {
+        if (isValidated==="validate" || validated) {
             buttonscontent=( <div className="validated">
                 <button><CheckIcon/>Validated</button>
             </div>);
@@ -476,34 +496,47 @@ export default function ProjectItem({role,isZoomed,setIsZoomed,isValidated}){
                    }
                    </>
                    : 
-                   <> <div className="year">
-                  <p>3rd<br/>Year</p>
-                  <HatIcon/>
-              </div>
+                   <>
               <div className="title">
-                  <h2>Projet PFE</h2>
+                 {isZoomed? <h2>{title}</h2>: <h2>{title.length > 30 ? title.slice(0, 30) + "..." : title}</h2>}
                   <GoBackIcon handleGoBackCLick={handleGoBackCLick} />
               </div>
               <div className="projectdescription">
                   <span>Description:</span>
-                  <p>Le but de ce projet est de concevoir et réaliser une application pour la gestion des projets ... </p>
+                  {isZoomed ? <p>{description}</p>:<p>{description.length > 136 ? description.slice(0, 136) + "..." : description}</p>}
               </div>
               <div className="projectsupervisors">
                   <span>Supervior(s):</span>
                   <ul>
-                      <li>Mme.Nemdili</li>
+                      {encadrants.map((encadrant)=>
+                      (
+                        <li key={encadrant.id}>
+                          {encadrant.nom } {encadrant.prenom}
+                        </li>
+                      ))}
                   </ul>
               </div>
+              {(niveau===4 || niveau===5) && <div className="feild">
+                <span>feild</span>
+                <ul>
+                  <li>{feild}</li>
+                </ul>
+              </div>}
               <div className="projectfile">
-                  <span>Project File:</span>
-                  <button><ProjectFileIcon /><b>Project File</b></button>
+                  <button onClick={() => window.open(document, "_blank")}><ProjectFileIcon /><b>Project File</b></button>
               </div>
+             
               <div className="buttonss">
                  {buttonscontent}
               </div>
               <div className="bywho">
                   <p><b>By:Mr.Bensaber</b></p>
-              </div></>
+              </div>
+              <div className="year">
+                  <p>{annee}<br/>Year</p>
+                  <HatIcon/>
+              </div>
+              </>
                    }
                 </div>
             </div>

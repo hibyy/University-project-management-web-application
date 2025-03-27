@@ -17,35 +17,39 @@ export default function Pagelogin() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setError(""); // Reset error message before request
+    setError("");
   
     try {
-      const response = await axios.post("http://localhost:3000/login", {
+      const response = await api.post("/login", {
         email,
         password,
-      }, { withCredentials: true });
+      });
   
-      console.log("Login Successful:", response.data);
+      console.log("Login successful:", response.data);
+      
+      // Extract user data from response (token is in HTTP-only cookie)
+      const { user } = response.data;
   
-      const { user, token } = response.data;
-  
-      // Store the token securely in localStorage
-      localStorage.setItem("token", token);
-      localStorage.setItem("userRole", user.role);
-  
-      if (user.role === "admin") {
-        navigate("/Admin");
-      } else if (user.role === "etudiant") {
-        navigate("/etudiant");
-      } else if (user.role === "enseignant") {
-        navigate("/Professor");
-      } else if (user.role === "entreprise") {
-        navigate("/Company");
-      } else {
-        navigate("/");
+      // Handle navigation based on role
+      switch(user.role) {
+        case "admin":
+          navigate("/Admin");
+          break;
+        case "etudiant":
+          navigate("/etudiant");
+          break;
+        case "enseignant":
+          navigate("/Professor");
+          break;
+        case "entreprise":
+          navigate("/Company");
+          break;
+        default:
+          navigate("/");
       }
+  
     } catch (error) {
-      console.error("Login Error:", error.response ? error.response.data : error.message);
+      console.error("Login error:", error.response?.data || error.message);
       setError(error.response?.data?.error || "Login failed. Please try again.");
     }
   };

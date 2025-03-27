@@ -1,5 +1,4 @@
 import './AdminAccounts.css';
-import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import { useState } from 'react';
 import Search from '../components/Search';

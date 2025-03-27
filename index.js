@@ -5,10 +5,10 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 const cookieParser = require("cookie-parser");
 
-const authRoutes = require("./routes/authRoute");
-const sujetRoutes = require("./routes/sujetRoutes");
-const adminRoutes = require("./routes/AdminRoute");
-const dataRoutes = require("./routes/dataRoute");
+const authRoutes = require("./backend/routes/authRoute");
+const sujetRoutes = require("./backend/routes/sujetRoutes");
+const adminRoutes = require("./backend/routes/AdminRoute");
+const dataRoutes = require("./backend/routes/dataRoute");
 app.use(express.json());
 app.use("/", adminRoutes);
 app.use("/", authRoutes);

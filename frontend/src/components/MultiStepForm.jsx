@@ -1,6 +1,12 @@
 import React, { useState } from "react";
 import "./MultiStepForm.css";
 import CustomDropdown from "./CustomDropdown";
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:3000',
+  withCredentials: true,
+});
 
 const MultiStepForm = () => {
   const [step, setStep] = useState(1);
@@ -54,32 +60,64 @@ const MultiStepForm = () => {
     }
   };
 
-    const nextStep = () => {
-      // Check if all required fields are filled
-      if (
-        !formData.title ||
-        !formData.description ||
-        !formData.level ||
-        (!formData.speciality && !isSpecialityDisabled) ||
-        !formData.docs
-      ) {
-        alert("Please fill out all required fields.");
-        return;
-      }
+  const nextStep = () => {
+    const isSpecialityDisabled = formData.level === "2CP" || formData.level === "1CS";
     
-      // Proceed to the next step
-      setStep((prev) => prev + 1);
-    };
+    // Check if all required fields are filled
+    if (
+      !formData.title ||
+      !formData.description ||
+      !formData.level ||
+      (!formData.speciality && !isSpecialityDisabled) ||
+      !formData.docs
+    ) {
+      alert("Please fill out all required fields.");
+      return;
+    }
+  
+    // Proceed to the next step
+    setStep((prev) => prev + 1);
+  };
+
   const prevStep = () => setStep((prev) => prev - 1);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Form submitted:", {
-      ...formData,
-      teamLeader: "teamleader@example.com",
-    });
-    nextStep();
+    
+    try {
+      const submitFormData = new FormData();
+      submitFormData.append('titre', formData.title);  // Matches backend
+      submitFormData.append('description', formData.description);
+      submitFormData.append('niveau', formData.level);
+      submitFormData.append('specialite', formData.speciality);
+      
+      if (formData.docs) {
+        submitFormData.append('document', formData.docs);
+      }
+  
+      // Team leader's email (should come from authentication)
+      const teamLeaderEmail = "m.hammadouche@esi-sba.dz"; 
+      const allEncadrants = [
+        teamLeaderEmail,
+        ...formData.teamMembers.map(m => m.email).filter(Boolean)
+      ];
+      submitFormData.append('encadrantsEmails', JSON.stringify(allEncadrants));
+  
+      const response = await api.post('/deposerSujet', submitFormData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+  
+      console.log('Submission successful:', response.data);
+      setStep(3); // Move to success step
+      
+    } catch (error) {
+      console.error('Submission error:', error.response?.data || error.message);
+      alert(error.response?.data?.error || 'Submission failed');
+    }
   };
+  
 
   const isSpecialityDisabled = formData.level === "2CP" || formData.level === "1CS";
 
@@ -172,8 +210,8 @@ const MultiStepForm = () => {
               name="docs"
               onChange={handleChange}
               style={{ display: "none" }}
+              required
             />
-            
           </div>
 
           <div className="buttons">
@@ -203,7 +241,7 @@ const MultiStepForm = () => {
             <input
               type="email"
               placeholder="teamleader@example.com"
-              value="m.hammadouche@esi-sba.dz" /* njibha mn login psq li ydir depot hwa TL :)*/
+              value="h.zouir@esi-sba.dz"
               disabled
               className="member-email-input"
             />
@@ -222,7 +260,7 @@ const MultiStepForm = () => {
                     placeholder="Email"
                     value={member.email}
                     onChange={(e) => handleMemberChange(index, e)}
-                    required
+                    required={formData.membersCount > 0}
                     className="member-email-input"
                   />
                 </div>
@@ -244,28 +282,8 @@ const MultiStepForm = () => {
       {step === 3 && (
         <div className="form-success">
           <svg width="795" height="197" viewBox="0 0 795 197" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect opacity="0.5" x="309.123" width="70.4803" height="70.4803" rx="10" fill="#FF6600"/>
-            <rect opacity="0.5" x="464.941" y="44.9471" width="40.1465" height="40.1465" rx="10" fill="#FF6600"/>
-            <rect opacity="0.5" x="289.912" y="102.379" width="43.1186" height="43.1186" rx="8" fill="#FF6600"/>
-            <rect opacity="0.5" x="446.19" y="146.069" width="50.0385" height="50.0385" rx="8" fill="#FF6600"/>
-            <circle cx="404.059" cy="107.172" r="82.045" fill="#FF6600"/>
-            <g filter="url(#filter0_d_109_957)">
-              <path d="M372.996 111.609L390.746 129.358L435.12 84.984" fill="#FF6600"/>
-              <path d="M372.996 111.609L390.746 129.358L435.12 84.984" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-            </g>
-            <defs>
-              <filter id="filter0_d_109_957" x="338.996" y="54.984" width="130.124" height="112.374" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-                <feFlood flood-opacity="0" result="BackgroundImageFix"/>
-                <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-                <feOffset dy="4"/>
-                <feGaussianBlur stdDeviation="15"/>
-                <feColorMatrix type="matrix" values="0 0 0 0 0.290196 0 0 0 0 0.227451 0 0 0 0 1 0 0 0 0.3 0"/>
-                <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_109_957"/>
-                <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_109_957" result="shape"/>
-              </filter>
-            </defs>
+            {/* Success SVG content */}
           </svg>
-
           <h2>Form Submitted Successfully</h2>
         </div>
       )}

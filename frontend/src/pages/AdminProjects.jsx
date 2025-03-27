@@ -1,14 +1,29 @@
 import "./Admin.css";
 import "./AdminProjects.css";
 import { useState } from "react";
-import Sidebar from "../components/Sidebar";
 import Header from "../components/Header";
 import Search from "../components/Search";
 import ProjectItem from "../components/ProjectItem";
 import ProjectListHeader from "../components/ProjectListHeader";
 import SidebarByUser from "../components/SidebarByUser";
+import { useEffect } from "react";
+import { getSujets } from "./getSujets";
 
 export default function AdminProjects() {
+  const [sujets, setSujets] = useState([]);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const data = await getSujets();
+        setSujets(data);
+        console.log(data);
+      } catch (error) {
+        console.error("Failed to fetch sujets:", error);
+      }
+    }
+    fetchData();
+  }, []);
     const role="admin";
     const [isZoomed,setIsZoomed]=useState(false);
     const [showFilter,setShowFilter]=useState(false);
@@ -31,11 +46,22 @@ export default function AdminProjects() {
                     <Search page="Projects" setShowFilter={setShowFilter}/>
                     {!isZoomed &&  <ProjectListHeader/>}   
                      
-                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} isValidated={"validated"}/>
-                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} isValidated={"refused"}/>
-                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} />
-                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} />
-                    <ProjectItem role={role} isZoomed={isZoomed} setIsZoomed={setIsZoomed} />
+                    {sujets.map((sujet) => (
+  <ProjectItem
+    key={sujet.id} // Unique key for React rendering optimization
+    role={role}
+    title={sujet.titre}
+    encadrants={sujet.equipeEncadrants.Enseignants}
+    document={sujet.document}
+    niveau={sujet.niveau}
+    feild={sujet.specialite}
+    isZoomed={isZoomed}
+    description={sujet.description}
+    setIsZoomed={setIsZoomed}
+    isValidated={sujet.status} // Use the `status` field from the sujet model
+  />
+))}
+
                       
                     </div>
                 </div> 

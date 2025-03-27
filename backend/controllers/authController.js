@@ -306,7 +306,6 @@ exports.generateRandomPassword = () => {
 };
 
 //envoie et creation des donnees de l'entreprise pour sa cnx
-// Sending and creating company data for login
 exports.createEntreprise = async (req, res) => {
   try {
     const { nom, email } = req.body;
@@ -363,3 +362,4 @@ The E-project Team`,
     });
   }
 };
+
