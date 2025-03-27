@@ -5,48 +5,98 @@ const bcrypt = require("bcrypt");
 
 // FUNCTION POUR DEPOSER UN SUJET--ZEDT F SCHEMA A MODEL TA3 USER PSQ 7TAJIT LE ROLE
 exports.deposerSujet = async (req, res) => {
+  const { titre, description, niveau, specialite, encadrantsEmails } = req.body;
+  const documentPath = req.file ? req.file.path : null; // Chemin du fichier uploadé
+
+  const userId = req.user.userId; // ID de USER CONNECTER
+  console.log("Rôle de l'utilisateur:", req.user.role);
+  const role = req.user.role; // ROLE
+
   try {
-    const { titre, description, niveau, specialite, encadrantsEmails } = req.body;
-    const documentPath = req.file ? req.file.path : null;
-
-    // Convert string to array
-    const encadrantsArray = JSON.parse(encadrantsEmails);
-
-    console.log("Received Data:", {
-      titre,
-      description,
-      niveau,
-      specialite,
-      encadrantsArray,
-      documentPath
-    });
-
-    // Verification du rôle
-    const userId = req.user.userId;
-    const role = req.user.role;
-
-    if (role !== "enseignant") {
-      return res.status(403).json({ error: "Unauthorized: Only students can submit projects." });
+    // VERIFICATION T3 ROLE
+    if (role !== "enseignant" && role !== "entreprise") {
+      return res.status(403).json({
+        error:
+          "Seuls les enseignants et les entreprises peuvent déposer un sujet.",
+      });
     }
 
-    // Enregistrer dans la base de données (à compléter selon ton modèle)
-    const newSujet = await Sujet.create({
-      titre,
-      description,
-      niveau,
-      specialite,
-      document: documentPath,
-      encadrants: encadrantsArray, 
-      createdBy: userId
+    // HADI DRTHA PSQ POSTMAN F "FROM-DATA" MAFIHCH INT SOO SINON N9DRO NGL3OHA MMB3D
+    const niveauNumber = parseInt(niveau);
+    if (isNaN(niveauNumber)) {
+      return res
+        .status(400)
+        .json({ error: "Le champ 'niveau' doit être un nombre valide." });
+    }
+
+    // Convertir encadrantsEmails en tableau si nécessaire
+    let emails = encadrantsEmails;
+    if (typeof encadrantsEmails === "string") {
+      try {
+        emails = JSON.parse(encadrantsEmails);
+      } catch (error) {
+        return res.status(400).json({
+          error:
+            "Le champ 'encadrantsEmails' doit être un tableau JSON valide.",
+        });
+      }
+    }
+
+    // Récupérer les IDs des encadrants à partir de leurs emails
+    const encadrants = await prisma.enseignant.findMany({
+      where: { email: { in: emails } },
+      select: { id: true },
     });
 
-    res.status(201).json({ message: "Sujet déposé avec succès", sujet: newSujet });
+    // VERIFICATION T3 WASH LES EMAIL T3 DES ENSEIGNAT OR ENTEPRISE DEJA EXISTEE
+    if (encadrants.length !== emails.length) {
+      return res.status(404).json({
+        error: "Un ou plusieurs emails ne correspondent à aucun enseignant.",
+      });
+    }
+
+    // CEATION DE SUJET FINALLYYYY
+    const sujet = await prisma.sujet.create({
+      data: {
+        titre,
+        description,
+        niveau: niveauNumber, // Utiliser le niveau converti
+        specialite,
+        document: documentPath,
+        ...(role === "enseignant" && {
+          Enseignant: { connect: { id: userId } },
+        }),
+        ...(role === "entreprise" && {
+          Entreprise: { connect: { id: userId } },
+        }),
+        // DRT EQUIPE ENCADRANT INCLUS F FUNCTION T3 DEPOT Y3NI KI Y CLIQUIER SUR BOTTON ZWJA 3AD BACH TAPPLIQUA
+        equipeEncadrants: {
+          create: {
+            Enseignants: {
+              connect: encadrants.map((encadrant) => ({ id: encadrant.id })),
+            },
+          },
+        },
+      },
+      include: {
+        equipeEncadrants: {
+          include: {
+            Enseignants: true,
+          },
+        },
+      },
+    });
+
+    res.status(201).json({
+      message: "Sujet déposé avec succès",
+      sujet,
+      encadrantsEmails: emails,
+    });
   } catch (error) {
-    console.error("Erreur lors du dépôt du sujet:", error);
-    res.status(500).json({ error: "Erreur interne du serveur" });
+    console.error("Erreur lors du dépôt du sujet :", error);
+    res.status(500).json({ error: "Erreur serveur" });
   }
 };
-
 // FUNTION T3 SUPPRESSION
 exports.deleteSujet = async (req, res) => {
   const { id } = req.params;
