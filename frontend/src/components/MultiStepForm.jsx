@@ -1,7 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./MultiStepForm.css";
 import CustomDropdown from "./CustomDropdown";
 import axios from "axios";
+
+const levelToNiv = {
+  "2CP": 2,
+  "1CS": 3,
+  "2CS": 4,
+  "3CS": 5,
+};
 
 const api = axios.create({
   baseURL: process.env.REACT_APP_API_URL || 'http://localhost:3000',
@@ -15,14 +22,25 @@ const MultiStepForm = () => {
     description: "",
     level: "",
     speciality: "",
-    docs: null,
+    document: null,
     membersCount: 0,
+    teamLeaderEmail: "",
     teamMembers: [],
   });
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const storedEmail = localStorage.getItem("userEmail");
+      if (storedEmail) {
+        setFormData((prev) => ({ ...prev, teamLeaderEmail: storedEmail }));
+      }
+    }
+  }, []);
+  
+
   const handleChange = (e) => {
     const { name, value, files } = e.target;
-    if (name === "docs") {
+    if (name === "document") {
       setFormData({ ...formData, [name]: files[0] });
     } else {
       setFormData({ ...formData, [name]: value });
@@ -69,7 +87,7 @@ const MultiStepForm = () => {
       !formData.description ||
       !formData.level ||
       (!formData.speciality && !isSpecialityDisabled) ||
-      !formData.docs
+      !formData.document
     ) {
       alert("Please fill out all required fields.");
       return;
@@ -83,42 +101,35 @@ const MultiStepForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+  
+    const formDataToSend = new FormData();
+    formDataToSend.append("titre", formData.title);
+    formDataToSend.append("description", formData.description);
+    formDataToSend.append("niveau", formData.level);
+    formDataToSend.append("specialite", formData.speciality);
+    formDataToSend.append("encadrantsEmails", JSON.stringify(formData.teamMembers.map(m => m.email)));
     
+    if (formData.document) {
+      formDataToSend.append("document", formData.document);
+    }
+  
     try {
-      const submitFormData = new FormData();
-      submitFormData.append('titre', formData.title);  // Matches backend
-      submitFormData.append('description', formData.description);
-      submitFormData.append('niveau', formData.level);
-      submitFormData.append('specialite', formData.speciality);
-      
-      if (formData.docs) {
-        submitFormData.append('document', formData.docs);
-      }
-  
-      // Team leader's email (should come from authentication)
-      const teamLeaderEmail = "m.hammadouche@esi-sba.dz"; 
-      const allEncadrants = [
-        teamLeaderEmail,
-        ...formData.teamMembers.map(m => m.email).filter(Boolean)
-      ];
-      submitFormData.append('encadrantsEmails', JSON.stringify(allEncadrants));
-  
-      const response = await api.post('/deposerSujet', submitFormData, {
+      const response = await api.post("/deposerSujet", formDataToSend, {
         headers: {
-          'Content-Type': 'multipart/form-data',
-        },
+          "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          "Content-Type": "multipart/form-data"
+        }
       });
   
-      console.log('Submission successful:', response.data);
-      setStep(3); // Move to success step
+      alert("Sujet déposé avec succès !");
+      setStep(3); 
       
+      console.log(response.data);
     } catch (error) {
-      console.error('Submission error:', error.response?.data || error.message);
-      alert(error.response?.data?.error || 'Submission failed');
+      console.error("Erreur lors de l'envoi :", error);
+      alert(`Erreur: ${error.response?.data?.error || "Échec de l'envoi du sujet"}`);
     }
   };
-  
-
   const isSpecialityDisabled = formData.level === "2CP" || formData.level === "1CS";
 
   return (
@@ -162,7 +173,14 @@ const MultiStepForm = () => {
               { value: "3CS", label: "3CS" },
             ]}
             selectedValue={formData.level}
-            onSelect={(value) => setFormData({ ...formData, level: value })}
+            onSelect={(value) => {
+              console.log("Selected Level:", value, "Mapped Niv:", levelToNiv[value]);
+              setFormData((prev) => ({
+                ...prev,
+                level: value, 
+                niv: levelToNiv[value], // aya ida dina niv ndo niv w ida dina level ndo level 
+              }));
+            }}
             placeholder="Select level"
             required
           />
@@ -187,7 +205,7 @@ const MultiStepForm = () => {
               type="text"
               placeholder="Technical sheet"
               readOnly
-              value={formData.docs ? formData.docs.name : ""}
+              value={formData.document ? formData.document.name : ""}
               required
             />
             <span className="attach-icon">
@@ -207,7 +225,7 @@ const MultiStepForm = () => {
             <input
               type="file"
               id="file-input"
-              name="docs"
+              name="document"
               onChange={handleChange}
               style={{ display: "none" }}
               required
@@ -240,8 +258,7 @@ const MultiStepForm = () => {
             <label>Team Leader Email</label>
             <input
               type="email"
-              placeholder="teamleader@example.com"
-              value="h.zouir@esi-sba.dz"
+              value={formData.teamLeaderEmail}
               disabled
               className="member-email-input"
             />

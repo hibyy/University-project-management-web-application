@@ -18,7 +18,7 @@ export default function Pagelogin() {
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
-  
+    
     try {
       const response = await api.post("/login", {
         email,
@@ -27,10 +27,15 @@ export default function Pagelogin() {
   
       console.log("Login successful:", response.data);
       
-      // Extract user data from response (token is in HTTP-only cookie)
+      // Extract user data
       const { user } = response.data;
   
-      // Handle navigation based on role
+      //Store user email in localStorage
+      if (typeof window !== "undefined") {
+        localStorage.setItem("userEmail", user.email);
+      }
+  
+      // Redirect based on role
       switch(user.role) {
         case "admin":
           navigate("/Admin");

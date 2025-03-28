@@ -14,18 +14,10 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-<<<<<<< HEAD
-<<<<<<< HEAD
-  "bugs": {
-    "url": "https://github.com/Gizmo-coding/Gestion_Projets/issues"
-=======
-  "description": "",
-=======
   "bugs": {
     "url": "https://github.com/Gizmo-coding/Gestion_Projets/issues"
   },
   "homepage": "https://github.com/Gizmo-coding/Gestion_Projets#readme",
->>>>>>> e1b9ef7e249368b768bf199ac81e80cfb950fe51
   "dependencies": {
     "@prisma/client": "^6.5.0",
     "axios": "^1.8.4",
@@ -45,10 +37,6 @@
     "react-router-dom": "^7.3.0",
     "xlsx": "^0.18.5",
     "yargs-parser": "^21.1.1"
-<<<<<<< HEAD
->>>>>>> origin/sidsara
-=======
->>>>>>> e1b9ef7e249368b768bf199ac81e80cfb950fe51
   },
   "devDependencies": {
     "nodemon": "^3.1.9",

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import './ProjectItem.css';
 import { motion } from "framer-motion";
+import axios from "axios";
 
 function XIcon(){
     return(
@@ -253,7 +254,7 @@ function CheckPhoto() {
   }
   
  
-export default function ProjectItem({title,description,encadrants,document,niveau,feild,role,isZoomed,setIsZoomed,isValidated}){
+export default function ProjectItem({sujetId ,title,description,encadrants,document,niveau,feild,role,isZoomed,setIsZoomed,isValidated}){
     
     const [ProjectItemClass,setProjectItemClass]=useState("projectlistitemcontainer");
     const [validated,setValidated]=useState(false);
@@ -261,14 +262,88 @@ export default function ProjectItem({title,description,encadrants,document,nivea
     const [showDoYouWant,setShowDoYouWant]=useState(false);
     const [showRefuse,setShowRefuse]=useState(false);
     const [showSucces,setShowSuccess]=useState(false);
-    const [showValidateSucces,setShowValidateSuccess]=useState(false);
-    const [showRefuseSuccess,setShowRefuseSucces]=useState(false);
+    const [showValidateSuccess,setShowValidateSuccess]=useState(false);
+    const [showRefuseSuccess,setShowRefuseSuccess]=useState(false);
     const [showDeleteSuccess,setShowDeleteSuccess]=useState(false);
     const [deleted,setDeleted]=useState(false);
     const hidecondition=!(isZoomed && ProjectItemClass ==="projectlistitemcontainer") && !deleted;
     const [showDelete,setShowDelete]=useState(false);
     const [showModify,setShowModify]=useState(false);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
+    const hideDoYouWant = () => {
+      setShowDoYouWant(false);
+      setShowRefuse(false);
+    };
+  
+    const [reason, setReason] = useState(""); // ✅ State to store reason
+
+    // ❌ Handle Refuse Project
+    const handleRefuse = async () => {
+      if (!reason.trim()) {
+        setError("Please provide a reason for refusal.");
+        return;
+      }
     
+      try {
+        setLoading(true);
+        setError(null);
+    
+        const response = await axios.patch(
+          `http://localhost:3000/${sujetId}/reject`, // ✅ Correct endpoint
+          { reason }, // ✅ Send reason in request body
+          { withCredentials: true }
+        );
+    
+        console.log("Refuse Response:", response.data);
+    
+        setRefused(true);
+        setShowRefuse(false);
+        setShowRefuseSuccess(true);
+        setShowSuccess(true);
+    
+        setTimeout(() => {
+          setShowRefuseSuccess(false);
+          setShowSuccess(false);
+        }, 3000);
+      } catch (err) {
+        setError("Failed to refuse project");
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+  
+
+  // ✅ Handle Validate Project
+  const handleValidate = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+  
+      const response = await axios.patch( // ✅ Change PUT → PATCH
+        `http://localhost:3000/${sujetId}/validate`, // ✅ Correct URL structure
+        { approved: true },
+        { withCredentials: true }
+      );
+  
+      console.log("Validate Response:", response.data);
+  
+      setValidated(true);
+      setShowDoYouWant(false);
+      setShowValidateSuccess(true);
+      setShowSuccess(true);
+  
+      
+    } catch (err) {
+      setError("Failed to validate project");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+  
 
       let annee;
      switch(niveau){
@@ -290,17 +365,7 @@ export default function ProjectItem({title,description,encadrants,document,nivea
         default:
           annee="3rd";
      }
-     function handleRefuse(){
-        setRefused(true);
-        setShowRefuse(false);
-        setShowRefuseSucces(true);
-        setShowSuccess(true);
-        setTimeout(() => {
-        setShowRefuseSucces(false); 
-        setShowSuccess(false);// Revert back after 3 seconds
-         }, 3000); // Change time here if needed
-
-     }
+    
      function handleDelete(){
          if (!isZoomed){setDeleted(true);} else {
             setTimeout(() => {
@@ -314,16 +379,7 @@ export default function ProjectItem({title,description,encadrants,document,nivea
             setDeleted(true);
              }, 3000); // Change time here if needed
      }
-     function handleValidate(){
-     setValidated(true);
-     setShowDoYouWant(false);
-     setShowValidateSuccess(true);
-     setShowSuccess(true);
-     setTimeout(() => {
-        setShowValidateSuccess(false); 
-        setShowSuccess(false);// Revert back after 3 seconds
-      }, 3000); // Change time here if needed
-     }
+   
     let buttonscontent;
     function showValidatePopUp(){
         setShowDoYouWant(true);
@@ -355,11 +411,11 @@ export default function ProjectItem({title,description,encadrants,document,nivea
             </>  
         );
     } else if (role==='admin') {
-        if (isValidated==="validate" || validated) {
+        if (isValidated==="accepted" || validated) {
             buttonscontent=( <div className="validated">
                 <button><CheckIcon/>Validated</button>
             </div>);
-        } else if (isValidated==="refused" || refused){
+        } else if (isValidated==="rejected" || refused){
            buttonscontent=( <div className="refused">
             <button><XIcon/>Refused</button>
         </div>);
@@ -389,10 +445,7 @@ export default function ProjectItem({title,description,encadrants,document,nivea
          }
      }
     
-     function hideDoYouWant(){
-        setShowDoYouWant(false);
-        setShowRefuse(false);
-    }
+    
     function triggerFileInput() {
         // Trigger the hidden file input when the paperclip icon is clicked
         document.getElementById('file-upload').click();
@@ -405,25 +458,53 @@ export default function ProjectItem({title,description,encadrants,document,nivea
     return( 
         hidecondition && (
             <>
-           {showRefuse && <div className="doyouwant">
-            <div className="doyouwantwrapper">
-                <p>Do you want to refuse this project?</p>
-                <div className="yesno">
-                    <button className="cancel" onClick={hideDoYouWant}>Cancel</button>
-                    <button className="yes" onClick={handleRefuse}>Yes</button>
-                </div>
+          {/* Refuse Project Modal */}
+          {showRefuse && (
+  <div className="doyouwant">
+    <div className="doyouwantwrapper">
+      <p>Do you want to refuse this project?</p>
+      <textarea
+        name="reason"
+        id="reason"
+        placeholder="If yes, please provide a reason..."
+        value={reason} // ✅ Bind to state
+        onChange={(e) => setReason(e.target.value)} // ✅ Update state on input
+      ></textarea>
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      <div className="yesno">
+        <button className="cancel" onClick={() => setShowRefuse(false)} disabled={loading}>
+          Cancel
+        </button>
+        <button className="yes" onClick={handleRefuse} disabled={loading}>
+          {loading ? "Processing..." : "Yes"}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+
+      {/* Validate Project Modal */}
+      {showDoYouWant && (
+        <div className="doyouwant">
+          <div className="doyouwantwrapper">
+            <p>Do you want to validate this project?</p>
+            {error && <p style={{ color: "red" }}>{error}</p>}
+            <div className="yesno">
+              <button className="cancel" onClick={() => setShowDoYouWant(false)} disabled={loading}>
+                Cancel
+              </button>
+              <button className="yes" onClick={handleValidate} disabled={loading}>
+                {loading ? "Processing..." : "Yes"}
+              </button>
             </div>
-            </div>
-            }
-             {showDoYouWant && <div className="doyouwant">
-            <div className="doyouwantwrapper">
-                <p>Do you want to validate this project?</p>
-                <div className="yesno">
-                    <button className="cancel" onClick={hideDoYouWant}>Cancel</button>
-                    <button className="yes" onClick={handleValidate}>Yes</button>
-                </div>
-            </div>
-            </div>}
+          </div>
+        </div>
+      )}
+
+      {/* Success & Error Messages */}
+     
+      
             {showDelete && <div className="doyouwant">
             <div className="doyouwantwrapper">
                 <p>Do you want to delete this project?</p>
@@ -481,7 +562,7 @@ export default function ProjectItem({title,description,encadrants,document,nivea
                 <div className="projectlistitem">
                    {(showSucces && ProjectItemClass==="bigprojectlistitemcontainer") ? 
                    <>
-                  {showValidateSucces &&  <div className="validatesuccess">
+                  {showValidateSuccess &&  <div className="validatesuccess">
                    <CheckPhoto/>
                    <h1>This Ptoject Has Been Validated</h1>
                    </div>}
