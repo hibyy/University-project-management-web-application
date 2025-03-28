@@ -38,17 +38,25 @@ export default function AdminProjects() {
     };
     return (
         <>
+       
             <div className="admincontainer">
                 <SidebarByUser role="admin" />
                 <div className="adminwrapper">
                     <div className="adwrapper" >
                     <Header page="Projects" userrole="Admin" username="Imane Meksali"/>       
                     <Search page="Projects" setShowFilter={setShowFilter}/>
+                    
                     {!isZoomed &&  <ProjectListHeader/>}   
-                     
+                    {(sujets.length===0) && <div className="loadercontainer"> <div class="loader">
+  <div></div>
+  <div></div>
+  <div></div>
+  <div></div>
+</div></div>}
                     {sujets.map((sujet) => (
   <ProjectItem
-    key={sujet.id} // Unique key for React rendering optimization
+    key={sujet.id}
+    sujetId={sujet.id} // Unique key for React rendering optimization
     role={role}
     title={sujet.titre}
     encadrants={sujet.equipeEncadrants.Enseignants}

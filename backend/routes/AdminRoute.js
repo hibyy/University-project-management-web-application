@@ -8,7 +8,8 @@ const router = express.Router();
 router.get('/e', getSujets);
 
 // Route to validate or reject a sujet
-router.patch('/:id/:action',  validateSujet);
+router.patch('/:id/:action', validateSujet);
+
 
 // Route to fetch all accepted sujets
 router.get('/accepted', getAcceptedSujets);
