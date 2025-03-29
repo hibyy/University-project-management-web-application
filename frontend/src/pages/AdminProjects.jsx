@@ -42,7 +42,8 @@ export default function AdminProjects() {
             <div className="admincontainer">
                 <SidebarByUser role="admin" />
                 <div className="adminwrapper">
-                    <div className="adwrapper" >
+                    <div className="adwrapper">
+                    <div className="allcontains" >
                     <Header page="Projects" userrole="Admin" username="Imane Meksali"/>       
                     <Search page="Projects" setShowFilter={setShowFilter}/>
                     
@@ -54,13 +55,16 @@ export default function AdminProjects() {
   <div></div>
 </div></div>}
                     {sujets.map((sujet) => (
+                     
   <ProjectItem
     key={sujet.id}
     sujetId={sujet.id} // Unique key for React rendering optimization
     role={role}
     title={sujet.titre}
-    encadrants={sujet.equipeEncadrants.Enseignants}
+    entreprise={sujet.Entreprise}
+    enseignant={sujet.Enseignant}
     document={sujet.document}
+    encadrants={sujet.equipeEncadrants}
     niveau={sujet.niveau}
     feild={sujet.specialite}
     isZoomed={isZoomed}
@@ -69,10 +73,14 @@ export default function AdminProjects() {
     isValidated={sujet.status} // Use the `status` field from the sujet model
   />
 ))}
+<div className="space">
+  
+</div>
 
                       
                     </div>
                 </div> 
+                    </div>
             </div>
            
             

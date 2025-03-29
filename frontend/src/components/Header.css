@@ -2,11 +2,12 @@
 
 .adheader{
     width: 100%;
-    height: 8vh;
+    height:60px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
+    position: relative;
 }
 .profile{
     width: 18%;

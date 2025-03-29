@@ -44,7 +44,8 @@
 }
 .projectlistitemcontainer .projectlistitem .projectdescription{
     display: flex;
-    align-items: center;
+    flex-direction: column; /* Stack children vertically */
+    justify-content: center; 
     padding-right: 1rem;
     width: 42%;
     height: 90%;
@@ -56,6 +57,10 @@
     color: #225375;
     font-family:"Inria Sans", serif ;
    font-size: 1rem;
+   white-space: normal;
+   word-break: break-word; /* Ensures long words break */
+   overflow-wrap: break-word;
+
 
 }
 .projectlistitemcontainer .projectlistitem .projectsupervisors{

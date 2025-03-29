@@ -6,6 +6,7 @@ import home3 from '../images/Home3.png';
 import home4 from '../images/Home4.png';
 import homeimage from '../images/Home1.jpg';
 import Footer from '../components/Footer';
+import {Orangeline,Vector,Orangecircle} from '../icons/projectIcons';
 export function Usernumber({user,number}){
     return(
         <div className="usernumber">
@@ -15,29 +16,7 @@ export function Usernumber({user,number}){
 
     )
 }
-export function Orangeline() {
-    return(
-        <div className="linewrapper">
-        <div className="orangeline"></div>
-    </div>
-    )
-}
 
-export function Vector(){
-    return(
-        <svg width="68" height="21" viewBox="0 0 68 21" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M2 14.1202C7.05026 18.776 19.9595 24.5451 31.1939 10.3748C42.4284 -3.79553 58.2547 3.85463 64.7629 9.45149M64.7629 9.45149L59.3958 9.43005M64.7629 9.45149L62.6678 4.52832" stroke="#FF6600" stroke-width="3" stroke-linecap="round"/>
-</svg>
-    )
-}
-export function Orangecircle(){
-    return(
-        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-<circle cx="5" cy="5" r="5" fill="#FF6600"/>
-</svg>
-
-    )
-}
 export function Areyou({user,content}){
     return(
         <div className="areyou">

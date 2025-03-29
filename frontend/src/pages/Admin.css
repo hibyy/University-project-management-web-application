@@ -31,6 +31,9 @@
   scrollbar-width: thin; /* For Firefox */
   -ms-overflow-style: none; /* Hide scrollbar for IE/Edge */
 }
+.adminwrapper .adwrapper .allcontains{
+    min-height: 93vh;
+}
 
 .adminwrapper .adwrapper::-webkit-scrollbar {
   display: none; /* Hide scrollbar for Chrome/Safari */

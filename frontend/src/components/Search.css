@@ -3,10 +3,11 @@
 .searchsection{
     margin-bottom: 10px;
     width: 100%;
-    height: 10%;
+    height: 70px;
     display: flex;
     justify-content: space-around;
     align-items: center;
+    position: relative;
 
 }
 /* component */ 
