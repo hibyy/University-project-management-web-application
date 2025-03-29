@@ -98,7 +98,10 @@ const handleRefuse = async () => {
       setShowDoYouWant(false);
       setShowValidateSuccess(true);
       setShowSuccess(true);
-  
+      setTimeout(() => {
+        setShowValidateSuccess(false);
+        setShowSuccess(false);
+      }, 3000);
       
     } catch (err) {
       setError("Failed to validate project");
