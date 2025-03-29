@@ -37,7 +37,6 @@ const MultiStepForm = () => {
     }
   }, []);
   
-
   const handleChange = (e) => {
     const { name, value, files } = e.target;
     if (name === "document") {
@@ -81,7 +80,6 @@ const MultiStepForm = () => {
   const nextStep = () => {
     const isSpecialityDisabled = formData.level === "2CP" || formData.level === "1CS";
     
-    // Check if all required fields are filled
     if (
       !formData.title ||
       !formData.description ||
@@ -93,7 +91,6 @@ const MultiStepForm = () => {
       return;
     }
   
-    // Proceed to the next step
     setStep((prev) => prev + 1);
   };
 
@@ -102,10 +99,15 @@ const MultiStepForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
   
+    const numericNiveau = levelToNiv[formData.level];
+    if (isNaN(numericNiveau)) {
+      alert("Invalid study level selected");
+      return;
+    }
     const formDataToSend = new FormData();
     formDataToSend.append("titre", formData.title);
     formDataToSend.append("description", formData.description);
-    formDataToSend.append("niveau", formData.level);
+    formDataToSend.append("niveau", numericNiveau.toString());
     formDataToSend.append("specialite", formData.speciality);
     formDataToSend.append("encadrantsEmails", JSON.stringify(formData.teamMembers.map(m => m.email)));
     
@@ -122,14 +124,13 @@ const MultiStepForm = () => {
       });
   
       alert("Sujet déposé avec succès !");
-      setStep(3); 
-      
-      console.log(response.data);
+      setStep(3);
     } catch (error) {
       console.error("Erreur lors de l'envoi :", error);
       alert(`Erreur: ${error.response?.data?.error || "Échec de l'envoi du sujet"}`);
     }
   };
+
   const isSpecialityDisabled = formData.level === "2CP" || formData.level === "1CS";
 
   return (
