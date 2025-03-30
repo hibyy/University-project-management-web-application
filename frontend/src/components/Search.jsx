@@ -1,41 +1,86 @@
-import './Search.css'
-import {SearchIcon,PlusIcon,FilterIcon} from '../icons/projectIcons';
+import './Search.css';
+import { SearchIcon, PlusIcon, FilterIcon } from '../icons/projectIcons';
+import { useState, useEffect } from "react";
 
-export default function Search({page,setAddcompanypage,setShowFilter}){
-  function handleAddCompanyCLick(){
-    setAddcompanypage(true);
+
+export default function Search({ page, setAddcompanypage, setShowFilter, setSearchTitle, searchTitle }) {
+  const [inputValue, setInputValue] = useState(searchTitle || "");
+
+  useEffect(() => {
+    setInputValue(searchTitle);
+  }, [searchTitle]);
+
+  function handleAddCompanyClick() {
+    setAddcompanypage && setAddcompanypage(true);
   }
-  function handleFiltreClick(){
-    setShowFilter(true);
+
+  function handleFilterClick() {
+    setShowFilter && setShowFilter(true);
   }
-    const condition=(page!=="Accounts");
-    return(
-       <>
-       { condition ?  
-       <div className="searchsection">
-        <div class="search">
-            <SearchIcon/>
-            <input placeholder="Search a project" type="text" class="input"/>
-</div>
-<div className="filter">
-    <button onClick={handleFiltreClick}>Filter<FilterIcon/></button>        
-</div>
-       </div> : 
+
+  function handleSearchChange(event) {
+    setInputValue(event.target.value);
+  }
+
+  function handleSearchSubmit() {
+    setSearchTitle(inputValue.trim());
+  }
+
+  function handleKeyDown(event) {
+    if (event.key === "Enter") {
+      handleSearchSubmit();
+    }
+  }
+
+  return (
+    <>
+      {page !== "Accounts" ? (
         <div className="searchsection">
-          <div class="searchacc">
-            <SearchIcon/>
-            <input placeholder="Search a project" type="text" class="input"/>
+          <div className="search">
+            <SearchIcon onClick={handleSearchSubmit} />
+            <input
+              placeholder="Search a project"
+              type="text"
+              className="input"
+              value={inputValue}
+              onChange={handleSearchChange}
+              onKeyDown={handleKeyDown}
+            />
           </div>
-          <div className="filteracc">
-            <button onClick={handleFiltreClick}>Filter<FilterIcon/></button>
-          </div>
-          <div className="addcompanyacc">
-            <button onClick={handleAddCompanyCLick}><PlusIcon/>Add Company Account</button>
+          <div className="filter">
+            <button onClick={handleFilterClick}>
+              Filter
+              <FilterIcon />
+            </button>
           </div>
         </div>
-        }
-</>
-       
-
-    );
+      ) : (
+        <div className="searchsection">
+          <div className="searchacc">
+            <SearchIcon onClick={handleSearchSubmit} />
+            <input
+              placeholder="Search a project"
+              type="text"
+              className="input"
+              value={inputValue}
+              onChange={handleSearchChange}
+              onKeyDown={handleKeyDown}
+            />
+          </div>
+          <div className="filteracc">
+            <button onClick={handleFilterClick}>
+              Filter
+              <FilterIcon />
+            </button>
+          </div>
+          <div className="addcompanyacc">
+            <button onClick={handleAddCompanyClick}>
+              <PlusIcon />
+              Add Company Account
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
 }

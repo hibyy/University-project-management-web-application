@@ -279,12 +279,22 @@ export function RefusePhoto() {
       </motion.svg>
     );
   }
-export function SearchIcon(){
-    return(
-<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><g><path d="M21.53 20.47l-3.66-3.66C19.195 15.24 20 13.214 20 11c0-4.97-4.03-9-9-9s-9 4.03-9 9 4.03 9 9 9c2.215 0 4.24-.804 5.808-2.13l3.66 3.66c.147.146.34.22.53.22s.385-.073.53-.22c.295-.293.295-.767.002-1.06zM3.5 11c0-4.135 3.365-7.5 7.5-7.5s7.5 3.365 7.5 7.5-3.365 7.5-7.5 7.5-7.5-3.365-7.5-7.5z"></path></g></svg>
-
+  export function SearchIcon({ onClick }) {
+    return (
+      <svg
+        onClick={onClick}
+        style={{ cursor: 'pointer' }}
+        className="icon" // Changed "class" to "className"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+      >
+        <g>
+          <path d="M21.53 20.47l-3.66-3.66C19.195 15.24 20 13.214 20 11c0-4.97-4.03-9-9-9s-9 4.03-9 9 4.03 9 9 9c2.215 0 4.24-.804 5.808-2.13l3.66 3.66c.147.146.34.22.53.22s.385-.073.53-.22c.295-.293.295-.767.002-1.06zM3.5 11c0-4.135 3.365-7.5 7.5-7.5s7.5 3.365 7.5 7.5-3.365 7.5-7.5 7.5-7.5-3.365-7.5-7.5z"></path>
+        </g>
+      </svg>
     );
-}
+  }
+  
 export function PlusIcon(){
     return(
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -467,4 +477,27 @@ export function Orangecircle(){
 </svg>
 
     )
+}
+export function NotFoundPhoto(){
+    return(
+        <svg xmlns="http://www.w3.org/2000/svg" width="217" height="197" viewBox="0 0 217 197" fill="none">
+        
+        <rect opacity="0.5" x="20.1227" width="70.4803" height="70.4803" rx="10" fill="#FF6600"/>
+        <rect opacity="0.5" x="175.941" y="44.9473" width="40.1465" height="40.1465" rx="10" fill="#FF6600"/>
+        <rect opacity="0.5" x="0.912109" y="102.379" width="43.1186" height="43.1186" rx="8" fill="#FF6600"/>
+        <rect opacity="0.5" x="157.19" y="146.069" width="50.0385" height="50.0385" rx="8" fill="#FF6600"/>
+        <circle cx="115.059" cy="107.172" r="82.045" fill="#FF6600"/>
+      
+    
+        <circle cx="105" cy="95" r="30" stroke="white" stroke-width="6" fill="none"/>
+        <line x1="128" y1="118" x2="150" y2="140" stroke="white" stroke-width="6" stroke-linecap="round"/>
+      
+      
+        <line x1="95" y1="85" x2="115" y2="105" stroke="white" stroke-width="6" stroke-linecap="round"/>
+        <line x1="115" y1="85" x2="95" y2="105" stroke="white" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      
+
+
+      );
 }
