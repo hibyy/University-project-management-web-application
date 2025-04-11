@@ -40,7 +40,7 @@ export default function Pagelogin() {
           navigate("/Admin");
           break;
         case "etudiant":
-          navigate("/etudiant");
+          navigate("/Student");
           break;
         case "enseignant":
           navigate("/Professor");

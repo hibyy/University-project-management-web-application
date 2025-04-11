@@ -355,6 +355,7 @@ const handleRefuse = async () => {
               <div className="projectsupervisors">
                   <span>Supervior(s):</span>
                   <ul>
+                    {enseignant!==null && <li>{enseignant.nom+" "+enseignant.prenom}</li>}
                   {renderEncadrants(encadrants)}   
                   </ul>
               </div>
@@ -365,7 +366,13 @@ const handleRefuse = async () => {
                 </ul>
               </div>}
               <div className="projectfile">
-                  <button onClick={() => window.open(document, "_blank")}><ProjectFileIcon /><b>Project File</b></button>
+              <button onClick={(e) => {
+                e.stopPropagation();
+                const fullUrl = `http://localhost:3000/${document}`;
+                window.open(fullUrl, '_blank', 'noopener,noreferrer');
+              }}>
+                <ProjectFileIcon /><b>Project File</b>
+                  </button>
               </div>
              
               <div className="buttonss">

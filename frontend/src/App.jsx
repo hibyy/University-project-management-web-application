@@ -13,6 +13,8 @@ import ProfessorProjects from './pages/ProfesorProjects';
 import SubEntreprise from './pages/SubEntreprise'
 import Company from './pages/Company';
 import CompanyProjects from './pages/CompanyProjects';
+import Student from './pages/Student';
+import Profile from './pages/Profile';
 
 function App() {
   return (
@@ -30,7 +32,11 @@ function App() {
         <Route path="/Company" element={<Company/>}/>
         <Route path="/Company/Submission" element={<SubEntreprise />} />
         <Route path="/Company/Projects" element={<CompanyProjects />} />
+        <Route path="/Student" element={<Student/>}/>
+        <Route path="/Student/Profile" element={<Profile/>}/>
 
+
+      
       </Routes>
     </Router>
   );

@@ -38,6 +38,12 @@ export default function AdminProjects() {
   const searchParams = new URLSearchParams(location.search);
   const searchTitleFromUrl = searchParams.get("search") || "";
   const [searchTitle, setSearchTitle] = useState(searchTitleFromUrl);
+  const [user, setUser] = useState(null);
+         
+  useEffect(() => {
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    setUser(storedUser);
+  }, []);
 
   useEffect(() => {
     async function fetchData() {
@@ -148,7 +154,7 @@ const filteredSujets = sujets
         <div className="adminwrapper">
           <div className="adwrapper">
             <div className="allcontains">
-              <Header page="Projects" userrole="Admin" username="Imane Meksali" />
+              <Header page="Projects" userrole="Admin" username={user?.nom + " " + user?.prenom} />
               <Search 
                 page="Projects" 
                 setShowFilter={setShowFilter}

@@ -3,7 +3,7 @@ import { Link,useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Logo from './Logo'; 
 import './Sidebar.css'; 
-import {Whiteline,DashboardIcon,AccountsIcon,ProjectsIcon,SubmissionsIcon,SettingsIcon,LogoutIcon} from '../icons/projectIcons'
+import {Whiteline,DashboardIcon,AccountsIcon,ProjectsIcon,SubmissionsIcon,SettingsIcon,LogoutIcon,ProfileIcon} from '../icons/projectIcons'
 
 // SidebarByUser Component
 function SidebarByUser({ role }) {
@@ -31,6 +31,8 @@ function SidebarByUser({ role }) {
         { path: "/Admin", icon: <DashboardIcon />, label: "Dashboard" },
         { path: "/Admin/Accounts", icon: <AccountsIcon />, label: "Accounts" },
         { path: "/Admin/Projects", icon: <ProjectsIcon />, label: "Projects" },
+        { path: "/Admin/Profile", icon: <ProfileIcon />, label: "My Profile" },
+
       ];
       break;
     case 'enseignant':
@@ -38,12 +40,16 @@ function SidebarByUser({ role }) {
         { path: "/Professor", icon: <DashboardIcon />, label: "Dashboard" },
         { path: "/Professor/Submission", icon: <SubmissionsIcon />, label: "Submission" },
         { path: "/Professor/Projects", icon: <ProjectsIcon />, label: "Projects" },
+        { path: "/Professor/Profile", icon: <ProfileIcon />, label: "My Profile" },
+
       ];
       break;
     case 'etudiant':
       sidebarItems = [
-        { path: "/Etudiant", icon: <DashboardIcon />, label: "Dashboard" },
-        { path: "/Etudiant/Projects", icon: <ProjectsIcon />, label: "Projects" },
+        { path: "/Student", icon: <DashboardIcon />, label: "Dashboard" },
+        { path: "/Student/Projects", icon: <ProjectsIcon />, label: "Projects" },
+        { path: "/Student/Profile", icon: <ProfileIcon />, label: "My Profile" },
+
       ];
       break;
     case 'entreprise':
@@ -51,6 +57,8 @@ function SidebarByUser({ role }) {
         { path: "/Company", icon: <DashboardIcon />, label: "Dashboard" },
         { path: "/Company/Submission", icon: <SubmissionsIcon />, label: "Submission" },
         { path: "/Company/Projects", icon: <ProjectsIcon />, label: "Projects" },
+        { path: "/Company/Profile", icon: <ProfileIcon />, label: "My Profile" },
+
       ];
       break;
     default:

@@ -5,6 +5,7 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
+app.use('/uploads', express.static('uploads'));
 
 // Enable CORS for frontend 
 app.use(cors({

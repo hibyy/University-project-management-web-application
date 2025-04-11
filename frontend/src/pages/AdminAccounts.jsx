@@ -1,6 +1,6 @@
 import './AdminAccounts.css';
 import Header from '../components/Header';
-import { useState } from 'react';
+import { useEffect,useState } from 'react';
 import Search from '../components/Search';
 import AccountsListHeader from '../components/AccountsListHeader';
 import Account from '../components/Account';
@@ -10,6 +10,12 @@ import { CheckPhoto,EndStepLine,StepLine } from '../icons/projectIcons';
 
 
 export default function Admin() {
+    const [user, setUser] = useState(null);
+         
+    useEffect(() => {
+      const storedUser = JSON.parse(localStorage.getItem("user"));
+      setUser(storedUser);
+    }, []);
     const [addcompanypage,setAddcompanypage]=useState(false);
     const [showFirst,setShowFirst]=useState(true);
     const [showFilter,setShowFilter]=useState(false);
@@ -54,7 +60,7 @@ export default function Admin() {
     if (addcompanypage){
       content=(
         <>
-        <Header page="Add Company Account" userrole="Admin" username="Imane Meksali"/>
+        <Header page="Add Company Account" userrole="Admin" username={user?.nom + " " + user?.prenom}/>
         <div className="addfromcontainer">
             {showFirst ? (
                 <div className="form">

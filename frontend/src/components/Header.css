@@ -10,10 +10,10 @@
     position: relative;
 }
 .profile{
-    width: 18%;
+    width: 30%;
     height: 100%;
     display: flex;
-    justify-content: center;
+    justify-content: end;
     align-items: center;
 }
 .profile img{
@@ -24,7 +24,7 @@
 .profile .userinfo{
     margin: 5px;
     height: 90%;
-    width: 70%;
+    width: auto;
     display: flex;
     flex-direction: column;
 }
