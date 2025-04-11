@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect,useState } from 'react';
 import Header from "../components/Header";
 import Search from "../components/Search";
 import ProjectItem from "../components/ProjectItem";
@@ -7,6 +7,12 @@ import SidebarByUser from "../components/SidebarByUser";
 
 
 export default function ProfessorProjects() {
+  const [user, setUser] = useState(null);
+         
+  useEffect(() => {
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    setUser(storedUser);
+  }, []);
     const role="professor";
     const [isZoomed,setIsZoomed]=useState(false);
     const [showFilter,setShowFilter]=useState(false);
@@ -25,7 +31,7 @@ export default function ProfessorProjects() {
             <SidebarByUser role="enseignant"/>
                 <div className="adminwrapper">
                     <div className="adwrapper" >
-                    <Header page="Projects" userrole="Admin" username="Imane Meksali"/>       
+                    <Header page="Projects" userrole="Admin" username={user?.nom + " " + user?.prenom}/>       
                     <Search page="Projects" setShowFilter={setShowFilter}/>
                     {!isZoomed &&  <ProjectListHeader/>}   
                      

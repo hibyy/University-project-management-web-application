@@ -1,14 +1,6 @@
 import './Footer.css';
-export function Circle({className}){
-    return(
-        <a href="#">
-        <div className="outercircle">
-                <div className="innercircle">
-                <i class={className} ></i>
-                </div>
-            </div></a>  
-    )
-}
+import {Circle} from '../icons/projectIcons'
+
 export function FooterElement({text1,text2}){
     return(
         <div className="element">

@@ -1,5 +1,12 @@
 import React, { useState } from "react";
 import "./MultiStepForm.css"; 
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:3000/deposerSujet',
+  withCredentials: true,
+});
+
 
 const EntrepriseForm = () => {
   const [formData, setFormData] = useState({
@@ -19,11 +26,36 @@ const EntrepriseForm = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    setIsSubmitted(true); 
+    
+    if (!formData.title || !formData.description || !formData.docs) {
+      alert("Please fill out all required fields.");
+      return;
+    }
+
+    const formDataToSend = new FormData();
+    formDataToSend.append("titre", formData.title);
+    formDataToSend.append("description", formData.description);
+    formDataToSend.append("specialite", formData.field);
+    formDataToSend.append("document", formData.docs);
+
+    try {
+      const response = await api.post("/deposerSujet", formDataToSend, {
+        headers: {
+          "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          "Content-Type": "multipart/form-data"
+        }
+      });
+
+      console.log("Project submitted successfully:", response.data);
+      setIsSubmitted(true);
+    } catch (error) {
+      console.error("Error submitting project:", error);
+      alert(`Error: ${error.response?.data?.error || "Failed to submit project"}`);
+    }
   };
+
 
   return (
     <div className="form-wrapper">

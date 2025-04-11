@@ -138,63 +138,94 @@ exports.login = async (req, res) => {
       prisma.enseignant.findFirst({ where: { email } }),
       prisma.etudiant.findFirst({ where: { email } }),
     ]);
+
     let user = null;
+    let role = "";
     let redirectionMessage = "";
+    let userInfo = {};
+
     if (admin) {
       user = admin;
+      role = "admin";
       redirectionMessage = "Redirection vers la page admin";
+      userInfo = {
+        id: user.id,
+        nom: user.nom,
+        prenom: user.prenom,
+        email: user.email,
+      };
     } else if (entreprise) {
       user = entreprise;
+      role = "entreprise";
       redirectionMessage = "Redirection vers la page entreprise";
+      userInfo = {
+        id: user.id,
+        nom: user.nom,
+        email: user.email,
+      };
     } else if (enseignant) {
       user = enseignant;
+      role = "enseignant";
       redirectionMessage = "Redirection vers la page enseignant";
+      userInfo = {
+        id: user.id,
+        nom: user.nom,
+        prenom: user.prenom,
+        email: user.email,
+        sujets: user.sujets, // Optionally you can include `projets`, `juryId`, etc.
+      };
     } else if (etudiant) {
       user = etudiant;
+      role = "etudiant";
       redirectionMessage = "Redirection vers la page etudiant";
+      userInfo = {
+        id: user.id,
+        nom: user.nom,
+        prenom: user.prenom,
+        email: user.email,
+        niveau: user.niveau,
+        specialite: user.specialite,
+        equipeId: user.equipeId,
+        chefEquipe: user.chefEquipe,
+      };
     }
+
     if (!user) {
       return res.status(404).json({ error: "Email incorrect" });
     }
+
     const isPasswordValid = bcrypt.compareSync(password, user.password);
     if (!isPasswordValid) {
       return res.status(401).json({ error: "Mot de passe incorrect" });
     }
-    // modification by sarahr
-    let role = admin
-      ? "admin"
-      : entreprise
-      ? "entreprise"
-      : enseignant
-      ? "enseignant"
-      : "etudiant";
-    // Créer un token JWT avec le rôle inclus (ZEDT HNA LE ROLE sarahr)
+
     const token = jwt.sign({ userId: user.id, role }, JWT_SECRET, {
       expiresIn: "2h",
     });
+
     const cookieOptions = {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       expires: new Date(Date.now() + JWT_COOKIE_EXPIRES_IN * 60 * 1000),
       sameSite: "strict",
     };
+
     res.cookie("jwt", token, cookieOptions);
     return res.status(200).json({
       message: redirectionMessage,
       user: {
-        id: user.id,
-        nom: user.nom,
-        prenom: user.prenom,
-        email: user.email,
+        ...userInfo,
         role,
       },
       token,
     });
+
   } catch (error) {
     console.error("Erreur de connexion:", error);
     return res.status(500).json({ error: "Erreur serveur" });
   }
 };
+
 
 //DECONNEXION
 

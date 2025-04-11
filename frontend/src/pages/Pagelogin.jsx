@@ -24,16 +24,15 @@ export default function Pagelogin() {
         email,
         password,
       });
-  
       console.log("Login successful:", response.data);
       
-      // Extract user data
-      const { user } = response.data;
+      // Extract token and user data
+      const { token, user } = response.data;
   
-      //Store user email in localStorage
-      if (typeof window !== "undefined") {
-        localStorage.setItem("userEmail", user.email);
-      }
+      // Store token and user data in localStorage
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+      localStorage.setItem("userEmail", user.email);
   
       // Redirect based on role
       switch(user.role) {
@@ -41,7 +40,7 @@ export default function Pagelogin() {
           navigate("/Admin");
           break;
         case "etudiant":
-          navigate("/etudiant");
+          navigate("/Student");
           break;
         case "enseignant":
           navigate("/Professor");
@@ -52,7 +51,7 @@ export default function Pagelogin() {
         default:
           navigate("/");
       }
-  
+      
     } catch (error) {
       console.error("Login error:", error.response?.data || error.message);
       setError(error.response?.data?.error || "Login failed. Please try again.");

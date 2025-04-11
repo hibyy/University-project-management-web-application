@@ -229,4 +229,23 @@
           transform: translate(24px, 0);
         }
       }
-      
+.space{
+    width: 100%;
+    height: 2vh;
+}
+.no-results{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 65vh;/* Ensure enough space */
+    width: 100%;
+    flex-direction: column;
+}
+.no-results svg{
+    margin-bottom: 20px;
+
+}
+.no-results h1{
+    color: #ff6000;
+    font-family:"Inria Sans", serif ;
+}

@@ -5,153 +5,152 @@ const bcrypt = require("bcrypt");
 
 // FUNCTION POUR DEPOSER UN SUJET--ZEDT F SCHEMA A MODEL TA3 USER PSQ 7TAJIT LE ROLE
 exports.deposerSujet = async (req, res) => {
-  const { titre, description, niveau, specialite, encadrantsEmails } = req.body;
-  const documentPath = req.file ? req.file.path : null;
-  const userId = req.user.userId;
-  const role = req.user.role;
   try {
+    const { titre, description, niveau, specialite, encadrantsEmails } = req.body;
+    const documentPath = req.file?.path;
+    const { userId, role } = req.user;
+
+    // Validation de base
+    if (!titre || !description) {
+      return res.status(400).json({ error: "Le titre et la description sont obligatoires." });
+    }
+
     // Vérification du rôle
     if (role !== "enseignant" && role !== "entreprise") {
       return res.status(403).json({
         error: "Seuls les enseignants et les entreprises peuvent déposer un sujet.",
       });
     }
-    // LE CAS DE ENTREPRISE 
+
+    // Fonction helper pour traiter les encadrants
+    const processEncadrants = async (emails) => {
+      try {
+        const emailArray = typeof emails === 'string' ? JSON.parse(emails) : emails;
+        
+        if (!Array.isArray(emailArray)) {
+          throw new Error("Format invalide");
+        }
+
+        const encadrants = await prisma.enseignant.findMany({
+          where: { email: { in: emailArray } },
+          select: { id: true },
+        });
+
+        if (encadrants.length !== emailArray.length) {
+          throw new Error("Encadrants non trouvés");
+        }
+
+        return encadrants.map(e => ({ id: e.id }));
+      } catch (error) {
+        throw new Error(`Erreur traitement encadrants: ${error.message}`);
+      }
+    };
+
+    // Cas entreprise
     if (role === "entreprise") {
       if (!documentPath) {
         return res.status(400).json({
           error: "Un document est obligatoire pour les entreprises.",
         });
       }
-      // Traitement des encadrants (admin qui va ajouter les encadrant pour le sujet de entreprise traitee in the nexxt sprint )
-      let encadrants = [];
-      if (encadrantsEmails) {
-        let emails = encadrantsEmails;
-        if (typeof encadrantsEmails === "string") {
-          try {
-            emails = JSON.parse(encadrantsEmails);
-          } catch (error) {
-            return res.status(400).json({
-              error: "Le champ 'encadrantsEmails' doit être un tableau JSON valide.",
-            });
-          }
-        }
-        // Récupération des encadrants
-        encadrants = await prisma.enseignant.findMany({
-          where: { email: { in: emails } },
-          select: { id: true },
-        });
 
-        if (encadrants.length !== emails.length) {
-          return res.status(404).json({
-            error: "Un ou plusieurs emails ne correspondent à aucun enseignant.",
-          });
+      let encadrantsConnections = [];
+      if (encadrantsEmails) {
+        try {
+          encadrantsConnections = await processEncadrants(encadrantsEmails);
+        } catch (error) {
+          return res.status(400).json({ error: error.message });
         }
       }
 
-      // Création du sujet pour une entreprise
-      const sujet = await prisma.sujet.create({
-        data: {
-          titre,
-          description,
-          niveau:5,// par defaut 5em
-          specialite,
-          document: documentPath,
-          Entreprise: { connect: { id: userId } },
-          // hdy tsra ba3d ma admin y ajouter les encadrant 
-          ...(encadrants.length > 0 && {
-            equipeEncadrants: {
-              create: {
-                Enseignants: {
-                  connect: encadrants.map((encadrant) => ({ id: encadrant.id })),
-                },
-              },
-            },
-          }),
-        },
-        include: {
-          equipeEncadrants: {
-            include: {
-              Enseignants: true,
-            },
+      const sujetData = {
+        titre,
+        description,
+        niveau: 5, // Niveau par défaut pour les entreprises
+        specialite,
+        document: documentPath,
+        Entreprise: { connect: { id: userId } },
+      };
+
+      if (encadrantsConnections.length > 0) {
+        sujetData.equipeEncadrants = {
+          create: {
+            Enseignants: { connect: encadrantsConnections },
           },
+        };
+      }
+
+      const sujet = await prisma.sujet.create({
+        data: sujetData,
+        include: {
+          equipeEncadrants: { include: { Enseignants: true } },
         },
       });
 
       return res.status(201).json({
         message: "Sujet déposé avec succès par l'entreprise",
         sujet,
-        ...(encadrantsEmails && { encadrantsEmails: Array.isArray(encadrantsEmails) ? encadrantsEmails : JSON.parse(encadrantsEmails) }),
       });
     }
-//-----------------------------------------------------------------------------------------------------------
-// LE CAS DE ENSEIGNANT 
-     // Convertir encadrantsEmails en tableau si nécessaire
-     let emails = encadrantsEmails;
-     if (typeof encadrantsEmails === "string") {
-       try {
-         emails = JSON.parse(encadrantsEmails);
-       } catch (error) {
-         return res.status(400).json({
-           error:
-             "Le champ 'encadrantsEmails' doit être un tableau JSON valide.",
-         });
-       }
-     }
- 
-     // Récupérer les IDs des encadrants à partir de leurs emails
-     const encadrants = await prisma.enseignant.findMany({
-       where: { email: { in: emails } },
-       select: { id: true },
-     });
- 
-     // VERIFICATION T3 WASH LES EMAIL T3 DES ENSEIGNAT OR ENTEPRISE DEJA EXISTEE
-     if (encadrants.length !== emails.length) {
-       return res.status(404).json({
-         error: "Un ou plusieurs emails ne correspondent à aucun enseignant.",
-       });
-     }
- 
-     // CEATION DE SUJET FINALLYYYY
-     const sujet = await prisma.sujet.create({
-       data: {
-         titre,
-         description,
-         niveau,
-         specialite,
-         document: documentPath,
-        
-           Enseignant: { connect: { id: userId } },
-        
+
+    // Cas enseignant
+    // Validation du niveau
+    const niveauInt = parseInt(niveau, 10);
+    if (isNaN(niveauInt)) {
+      return res.status(400).json({ error: "Le niveau doit être un nombre valide." });
+    }
+
+    let encadrantsConnections = [];
+    if (encadrantsEmails) {
+      try {
+        encadrantsConnections = await processEncadrants(encadrantsEmails);
+      } catch (error) {
+        return res.status(400).json({ error: error.message });
+      }
+    }
+
+    const sujet = await prisma.sujet.create({
+      data: {
+        titre,
+        description,
+        niveau: niveauInt,
+        specialite,
+        document: documentPath,
+        Enseignant: { connect: { id: userId } },
+        equipeEncadrants: {
+          create: {
+            Enseignants: { connect: encadrantsConnections },
+          },
+        },
+      },
+      include: {
+        equipeEncadrants: { include: { Enseignants: true } },
+      },
+    });
+
+    return res.status(201).json({
+      message: "Sujet déposé avec succès par un enseignant",
+      sujet,
+    });
+
+  } catch (error) {
+    console.error("Erreur détaillée:", error);
     
-         // DRT EQUIPE ENCADRANT INCLUS F FUNCTION T3 DEPOT Y3NI KI Y CLIQUIER SUR BOTTON ZWJA 3AD BACH TAPPLIQUA
-         equipeEncadrants: {
-           create: {
-             Enseignants: {
-               connect: encadrants.map((encadrant) => ({ id: encadrant.id })),
-             },
-           },
-         },
-       },
-       include: {
-         equipeEncadrants: {
-           include: {
-             Enseignants: true,
-           },
-         },
-       },
-     });
- 
-     res.status(201).json({
-       message: "Sujet déposé avec succès par un Enseignant",
-       sujet,
-       encadrantsEmails: emails,
-     });
-   } catch (error) {
-     console.error("Erreur lors du dépôt du sujet :", error);
-     res.status(500).json({ error: "Erreur serveur" });
-   }
- };
+    // Gestion spécifique des erreurs Prisma
+    if (error.code === 'P2002') {
+      return res.status(400).json({ 
+        error: "Violation de contrainte unique",
+        details: error.meta?.target 
+      });
+    }
+    
+    return res.status(500).json({ 
+      error: "Erreur serveur",
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
 // FUNTION T3 SUPPRESSION
 exports.deleteSujet = async (req, res) => {
   const { id } = req.params;

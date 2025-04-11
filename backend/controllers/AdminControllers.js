@@ -17,7 +17,7 @@ const getSujets = asyncHandler(async (req, res) => {
 });
 
 const validateSujet = asyncHandler(async (req, res) => {
-  const { action, id } = req.params; // ✅ Ensure both are extracted correctly
+  const { action, id } = req.params;
   const { reason } = req.body;
 
   if (!["validate", "reject"].includes(action)) {
@@ -27,34 +27,35 @@ const validateSujet = asyncHandler(async (req, res) => {
   const status = action === "validate" ? "accepted" : "rejected";
 
   try {
+    // Update the subject status and include the owner (Enseignant or Entreprise)
     const sujet = await prisma.Sujet.update({
-      where: { id: parseInt(id) }, // ✅ Ensure `id` is an integer
+      where: { id: parseInt(id) },
       data: { status },
+      include: { Enseignant: true, Entreprise: true }, 
     });
 
-    const enseignant = await prisma.Enseignant.findUnique({
-      where: { id: sujet.enseignantId },
-      select: { email: true },
-    });
+    // Determine the recipient email (either Enseignant or Entreprise)
+    let email = sujet.enseignantId ? sujet.Enseignant?.email : sujet.Entreprise?.email;
 
-    if (!enseignant) {
-      return res.status(404).json({ error: "Enseignant not found" });
+    if (!email) {
+      return res.status(404).json({ error: "Subject owner not found" });
     }
 
     // Send notification email
     await transporter.sendMail({
       from: process.env.EMAIL_USERNAME,
-      to: enseignant.email,
-      subject: `Sujet ${status}`,
-      text: `Your sujet has been ${status}.${reason ? " Reason: " + reason : ""}`,
+      to: email,
+      subject: `Subject ${status}`,  // ✅ FIXED
+      text: `Your subject "${sujet.titre}" has been ${status}.${reason ? " Reason: " + reason : ""}`, // ✅ FIXED
     });
 
-    res.json({ message: `Sujet ${status} successfully`, sujet });
+    res.json({ message: `Subject ${status} successfully`, sujet }); // ✅ FIXED
   } catch (error) {
-    console.error("Error updating sujet:", error);
+    console.error("Error validating subject:", error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
+
 
 
 const getAcceptedSujets = asyncHandler(async (req, res) => {
