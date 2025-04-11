@@ -1,12 +1,38 @@
-const express = require('express');
-const router = express.Router();
-const authController = require('../Controllers/authController');
-
-router.post('/login', authController.login);
-router.post('/logout', authController.logout);
-router.post('/change-password', authController.changePassword);
-router.post('/forgot-password', authController.forgotPassword);
-router.post('/reset-password/:token', authController.resetPassword);
-router.post('/create-entreprise', authController.createEntreprise);
-
-module.exports = router;
+const {
+    listeEtudiants,
+    listeEnseignants,
+    login,
+    logout,
+    changePassword,
+    forgotPassword,
+    resetPassword,
+    createEntreprise,
+  } = require("../Controllers/authController");
+  const authenticateToken = require("../middleware/protect");
+  const { isAdmin } = require("../middleware/adminMiddleware");
+  const router = require("express").Router();
+  const multer = require("multer");
+  const upload = multer({ dest: "uploads/" });
+  
+  router.post(
+    "/liste-etudiants",
+    authenticateToken,
+    isAdmin,
+    upload.single("file"),
+    listeEtudiants
+  );
+  router.post(
+    "/liste-enseignants",
+    authenticateToken,
+    isAdmin,
+    upload.single("file"),
+    listeEnseignants
+  );
+  
+  router.post("/login", login);
+  router.get("/logout", logout);
+  router.put("/change-password", authenticateToken, changePassword);
+  router.post("/forgot-password", forgotPassword);
+  router.put("/reset-password/:token", resetPassword);
+  router.post("/creer-entreprise", authenticateToken, isAdmin, createEntreprise);
+  module.exports = router;
