@@ -28,8 +28,9 @@ export default function Profile({role}) {
     }
   };
   const handleSubmit = () => {
+    if(skill!==""){
     setSkills([...skills, skill]);
-    setSkill("");
+     }    setSkill("");
   };
   function resetSkills(){
     setSkills([]);

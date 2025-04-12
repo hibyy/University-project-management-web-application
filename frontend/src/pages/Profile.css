@@ -236,8 +236,7 @@
     width: 100%;
   }
   .editprofile{
-    height: 40vh;
-     justify-content: center;
+    justify-content: center;
     display: flex;
     flex-direction: column;
 
@@ -299,8 +298,8 @@
     }
     .addskill button{
       width: 4vw;
+    height: 43px;
     background-color: #ff6600;
-    height: 100%;
     border:none;
     border-radius: 0 8px 8px 0;
     font-family:"Inria Sans", serif;
