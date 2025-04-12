@@ -30,7 +30,7 @@ export default function ProfessorProjects() {
                 <SidebarByUser role="entreprise"/>
                 <div className="adminwrapper">
                     <div className="adwrapper" >
-                    <Header page="Projects" userrole="Admin" username={user?.nom}/>       
+                    <Header page="Projects" userrole="Company" username={user?.nom}/>       
                     <Search page="Projects" setShowFilter={setShowFilter}/>
                     {!isZoomed &&  <ProjectListHeader/>}   
                      

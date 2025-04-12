@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import "./MultiStepForm.css";
 import CustomDropdown from "./CustomDropdown";
 import axios from "axios";
+import { CheckPhoto, EndStepLine } from "../icons/projectIcons";
 
 const levelToNiv = {
   "2CP": 2,
@@ -123,7 +124,6 @@ const MultiStepForm = () => {
         }
       });
   
-      alert("Sujet déposé avec succès !");
       setStep(3);
     } catch (error) {
       console.error("Erreur lors de l'envoi :", error);
@@ -135,14 +135,16 @@ const MultiStepForm = () => {
 
   return (
     <div className="form-wrapper">
-      <div className="stepper">
+      
+
+      {step === 1 && (
+        <><div className="stepper">
         <div className={`step ${step >= 1 ? "active" : ""}`}>1</div>
         <div className={`line ${step >= 2 ? "active" : ""}`} />
         <div className={`step ${step >= 2 ? "active" : ""}`}>2</div>
       </div>
-
-      {step === 1 && (
-        <form className="form-content" onSubmit={(e) => e.preventDefault()}>
+      
+      <form className="form-content" onSubmit={(e) => e.preventDefault()}>
           <h2>Project Details</h2>
           <p>Enter your Project details</p>
 
@@ -238,10 +240,16 @@ const MultiStepForm = () => {
               Next Step
             </button>
           </div>
-        </form>
+        </form></>
       )}
 
       {step === 2 && (
+        <>
+        <div className="stepper">
+        <div className={`step ${step >= 1 ? "active" : ""}`}>1</div>
+        <div className={`line ${step >= 2 ? "active" : ""}`} />
+        <div className={`step ${step >= 2 ? "active" : ""}`}>2</div>
+      </div>
         <form className="form-content" onSubmit={handleSubmit}>
           <h2>Team Info</h2>
           <p>Project will be supervised by a team?</p>
@@ -294,14 +302,14 @@ const MultiStepForm = () => {
               Submit
             </button>
           </div>
-        </form>
+        </form></>
       )}
 
       {step === 3 && (
         <div className="form-success">
-          <svg width="795" height="197" viewBox="0 0 795 197" fill="none" xmlns="http://www.w3.org/2000/svg">
-            {/* Success SVG content */}
-          </svg>
+          <EndStepLine/>
+          <CheckPhoto/>
+
           <h2>Form Submitted Successfully</h2>
         </div>
       )}
