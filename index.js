@@ -4,6 +4,16 @@ require("dotenv").config();
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 const cookieParser = require("cookie-parser");
+app.use('/uploads', express.static('uploads'));
+app.use(express.json());
+app.use(cookieParser());
+const cors = require('cors');
+// Enable CORS for frontend 
+app.use(cors({
+    origin: ["http://localhost:3000", "http://localhost:3001"], 
+    credentials: true
+  }));
+  
 
 const authRoutes = require("./backend/routes/authRoute");
 const sujetRoutes = require("./backend/routes/sujetRoutes");
