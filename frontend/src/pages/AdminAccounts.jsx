@@ -31,13 +31,19 @@ export default function Admin() {
     const handleAddClick = async () => {
         setLoading(true);
         setError(""); // Clear any previous errors
-
+    
         try {
-            const response = await axios.post("http://localhost:3000/create-entreprise", {
-                nom: companyName, // Match API expected keys
-                email: companyEmail,
-            });
-
+            const response = await axios.post(
+                "http://localhost:3000/creer-entreprise",
+                {
+                    nom: companyName, // Match API expected keys
+                    email: companyEmail,
+                },
+                {
+                    withCredentials: true, // 👈 Important for cookie-based auth
+                }
+            );
+    
             if (response.status === 200) {
                 console.log("Success:", response.data);
                 setShowFirst(false);
@@ -52,6 +58,7 @@ export default function Admin() {
             setLoading(false);
         }
     };
+    
     function handlegoback(){
         setAddcompanypage(false);
         setError("");

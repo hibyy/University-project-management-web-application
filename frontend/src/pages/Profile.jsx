@@ -1,6 +1,6 @@
 import './Profile.css';
-import { useEffect,useState } from 'react';
-import { RoleIcon,ArrowCircleIcon,BlueX,CompleteStatus,OrangeReturnIcon} from '../icons/projectIcons';
+import { useEffect,useState,useRef } from 'react';
+import { RoleIcon,ChangePFP,ArrowCircleIcon,BlueX,CompleteStatus,OrangeReturnIcon} from '../icons/projectIcons';
 import User from '../images/User.png'
 import SidebarByUser from '../components/SidebarByUser';
 function Skill({skill,edit}){
@@ -12,6 +12,9 @@ function Skill({skill,edit}){
 export default function Profile({role}) {
   const [user, setUser] = useState(null);
   const [year,setYear]=useState(null);
+  const [skill,setSkill]=useState("");
+  const [skills,setSkills]=useState([]);
+  const [picture,setPicture]=useState(User);
   const [showEditProfile,setShowEditProfile]=useState(false);
   function handleEditClick(){
     setShowEditProfile(true);
@@ -19,6 +22,21 @@ export default function Profile({role}) {
   function handleReturnClick() {
     setShowEditProfile(false);
   }
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      handleSubmit();
+    }
+  };
+  const handleSubmit = () => {
+    if(skill!==""){
+    setSkills([...skills, skill]);
+     }    setSkill("");
+  };
+  function resetSkills(){
+    setSkills([]);
+    setPicture(User);
+  }
+
   function getYear(niveau) {
     switch(niveau) {
       case 1: return "1st";
@@ -29,6 +47,20 @@ export default function Profile({role}) {
       default: return "";
     }
   }
+  const fileInputRef = useRef(null);
+
+  const handleChangeClick = () => {
+    fileInputRef.current.click(); // simulate click on file input
+  };
+
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const imageUrl = URL.createObjectURL(file);
+      setPicture(imageUrl);
+    }
+  };
+  
   
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
@@ -46,9 +78,18 @@ export default function Profile({role}) {
         <div className="profile-banner" />
         <img
       className="profile-photo"
-      src={User}
+      src={picture}
       alt="User"
     />
+{showEditProfile && 
+    <div className="changepfp" onClick={handleChangeClick}><ChangePFP/></div>
+}    <input
+        type="file"
+        accept="image/*"
+        style={{ display: 'none' }}
+        ref={fileInputRef}
+        onChange={handleFileChange}
+      />
 <div className="profile-section">
   <div className="profile-left">
     
@@ -98,21 +139,24 @@ export default function Profile({role}) {
   </div>
 </div> }
 {showEditProfile && <div className="editform">
-  <form className="editprofile">
+  <div className="editprofile">
   <label >Skills:</label>
-  <input type="text" placeholder='Add skill'/>
-  <div className='skills-list'>
+<div className="addskill">
+<input type="text" placeholder='Add skill' value={skill} onChange={(e)=>setSkill(e.target.value)} onKeyDown={handleKeyDown}/>
+<button onClick={handleSubmit}>Add</button></div>  <div className='skills-list'>
     <Skill skill="CSS" edit="true"/>
     <Skill skill="HTML"edit="true"/>
     <Skill skill="C++"edit="true"/>
-
+    {(skills.length > 0) && skills.map((skill)=>(
+    <Skill skill={skill} edit="true"/>   
+    ))}
     </div>
     <div className="bn">
-      <button className='cancel'>Cancel</button>
+      <button className='cancel' onClick={resetSkills}>Cancel</button>
       <button className='save'>Save</button>
 
     </div>
-  </form>
+  </div>
   </div>}
 
 

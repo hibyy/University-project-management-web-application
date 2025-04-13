@@ -17,7 +17,7 @@ const SubEnseignant = () => {
       <SidebarByUser role="enseignant" />
       <div className="adminwrapper">
         <div className="adwrapper">
-                            <Header page="Projects" userrole="Admin" username={user?.nom + " " + user?.prenom}/>       
+                            <Header page="Projects" userrole="Professor" username={user?.nom + " " + user?.prenom}/>       
         
           <MultiStepForm />
         </div>

@@ -125,7 +125,22 @@ font-size: 20px;
     align-items: center;
     justify-content: center;
    }
-   .addcompanyacc{
+   .createteam button{
+    color: #EFEFEF;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background-color: #ff6000;
+    padding: 0 20px;
+    border: 1px solid #ff6000;
+    font-family:"Inria Sans", serif ;
+    font-size: 17px;
+    cursor: pointer;
+    border-radius: 50px;
+    height: 40px;
+    width: 200px;
+   }
+   .addcompanyacc,.createteam{
     width: 20%;
     height: 100%;
     display: flex;
@@ -149,5 +164,12 @@ font-size: 20px;
    .addcompanyacc svg{
     margin-right: 1rem;
    }
-   
+   .notif{
+    margin-right: 3rem;
+    margin-top: 5px;
+   }
+   .blas{
+    height: 20px;
+    width: 100%;
+   }
    

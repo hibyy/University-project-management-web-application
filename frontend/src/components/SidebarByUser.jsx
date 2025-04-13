@@ -3,7 +3,7 @@ import { Link,useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Logo from './Logo'; 
 import './Sidebar.css'; 
-import {Whiteline,DashboardIcon,AccountsIcon,ProjectsIcon,SubmissionsIcon,SettingsIcon,LogoutIcon,ProfileIcon} from '../icons/projectIcons'
+import {Whiteline,DashboardIcon,TeamsIcon,AccountsIcon,ProjectsIcon,SubmissionsIcon,SettingsIcon,LogoutIcon,ProfileIcon} from '../icons/projectIcons'
 
 // SidebarByUser Component
 function SidebarByUser({ role }) {
@@ -11,8 +11,7 @@ function SidebarByUser({ role }) {
 
   const handleLogout = async () => {
     try {
-      const response = await axios.post('http://localhost:3000/logout', {}, { withCredentials: true });
-
+      const response = await axios.get('http://localhost:3000/logout', { withCredentials: true });
       if (response.status === 200) {
         navigate('/login'); // Redirect to login page after successful logout
       } else {
@@ -48,6 +47,7 @@ function SidebarByUser({ role }) {
       sidebarItems = [
         { path: "/Student", icon: <DashboardIcon />, label: "Dashboard" },
         { path: "/Student/Projects", icon: <ProjectsIcon />, label: "Projects" },
+        { path: "/Student/Teams", icon: <TeamsIcon />, label: "Teams" },
         { path: "/Student/Profile", icon: <ProfileIcon />, label: "My Profile" },
 
       ];
