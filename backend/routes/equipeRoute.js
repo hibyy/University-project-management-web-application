@@ -1,12 +1,10 @@
 // backend/routes/equipeRoute.js
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const equipeController = require('../controllers/equipeController');
-const { protect } = require('../middleware/protect');
+const equipeController = require("../controllers/equipeController");
+const authenticateToken = require("../middleware/protect");
+const { createEquipe } = require("../controllers/equipeController");
+const { isStudent } = require("../middleware/studentMiddleware");
 
-// Routes pour les équipes
-router.post('/',
-  protect,
-  equipeController.createEquipe
-);
+router.post("/createEquipe", authenticateToken, createEquipe);
 module.exports = router;

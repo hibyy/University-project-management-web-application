@@ -1,55 +1,56 @@
-// backend/controllers/equipeController.js
-
-const { PrismaClient } = require('@prisma/client');
+const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
-// Créer une nouvelle équipe avec le créateur comme chef d'équipe
 exports.createEquipe = async (req, res) => {
-    try {
-        const { nom, projetId } = req.body;
-        const userId = req.user.id; // ID de l'étudiant authentifié
+  try {
+    const { userId } = req.user;
 
-        // Vérifier que l'utilisateur est un étudiant
-        const etudiant = await prisma.etudiant.findUnique({
-            where: { id: userId }
-        });
+    // Find student and get their niveau and specialite
+    const student = await prisma.etudiant.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        equipeId: true,
+        niveau: true,
+        specialite: true,
+      },
+    });
 
-        if (!etudiant) {
-            return res.status(403).json({ error: 'Seuls les étudiants peuvent créer des équipes' });
-        }
-
-        // Vérifier si l'étudiant n'est pas déjà dans une équipe
-        if (etudiant.equipeId !== null) {
-            return res.status(400).json({ error: 'Vous êtes déjà membre d\'une équipe' });
-        }
-
-        // Créer la nouvelle équipe
-        const nouvelleEquipe = await prisma.equipe.create({
-            data: {
-                nom,
-                projetId: projetId ? parseInt(projetId) : null,
-                etudiants: {
-                    connect: { id: userId }
-                }
-            }
-        });
-
-        // Mettre à jour l'étudiant comme chef d'équipe
-        await prisma.etudiant.update({
-            where: { id: userId },
-            data: {
-                chefEquipe: true,
-                equipeId: nouvelleEquipe.id
-            }
-        });
-
-        res.status(201).json({
-            success: true,
-            message: 'Équipe créée avec succès avec vous comme chef d\'équipe',
-            equipe: nouvelleEquipe
-        });
-    } catch (error) {
-        console.error('Erreur lors de la création de l\'équipe:', error);
-        res.status(500).json({ error: 'Erreur interne du serveur' });
+    // Check if student is not already in a team
+    if (student.equipeId !== null) {
+      return res
+        .status(400)
+        .json({ error: "You are already a member of a team" });
     }
+
+    // Create new team using student's niveau and specialite
+    const newTeam = await prisma.equipe.create({
+      data: {
+        niveau: student.niveau,
+        specialite: student.specialite,
+        etudiants: {
+          connect: { id: userId },
+        },
+        status: "INCOMPLET",
+      },
+    });
+
+    // Update student as team leader
+    await prisma.etudiant.update({
+      where: { id: userId },
+      data: {
+        chefEquipe: true,
+        equipeId: newTeam.id,
+      },
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Team created successfully with you as team leader",
+      team: newTeam,
+    });
+  } catch (error) {
+    console.error("Error creating team:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
 };
