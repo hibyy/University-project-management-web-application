@@ -6,5 +6,5 @@ const authenticateToken = require("../middleware/protect");
 const { createEquipe } = require("../controllers/equipeController");
 const { isStudent } = require("../middleware/studentMiddleware");
 
-router.post("/createEquipe", authenticateToken, createEquipe);
+router.post("/createEquipe", authenticateToken,isStudent, createEquipe);
 module.exports = router;

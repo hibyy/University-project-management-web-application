@@ -6,7 +6,6 @@ const cookieParser = require("cookie-parser");
 const parseCookies = cookieParser();
 
 module.exports = (req, res, next) => {
-  // Utilisez cookie-parser pour parser les cookies avant de les utiliser
   parseCookies(req, res, () => {
     try {
       const token = req.cookies.jwt;
@@ -17,7 +16,7 @@ module.exports = (req, res, next) => {
 
       const decoded = jwt.verify(token, JWT_SECRET);
       req.user = {
-        userId: decoded.userId,
+        id: decoded.userId,  // Changed from userId to id for consistency
         role: decoded.role,
         email: decoded.email,
       };
