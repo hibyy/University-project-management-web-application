@@ -1,17 +1,14 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
-
 exports.createEquipe = async (req, res) => {
   try {
-    console.log("req.user:", req.user);
-    const userId = req.user?.id; // ou req.user?.userId selon ton middleware
+    const userId = req.user?.id;
     
     if (!userId) {
       return res.status(400).json({ error: "Utilisateur non authentifié" });
     }
     
     const { skillsRequired } = req.body;
-    // Find student and get their niveau and specialite
     const student = await prisma.etudiant.findUnique({
       where: { id: userId },
       select: {
@@ -22,23 +19,24 @@ exports.createEquipe = async (req, res) => {
       },
     });
 
-    // Check if student is not already in a team
     if (student.equipeId !== null) {
-      return res
-        .status(400)
-        .json({ error: "You are already a member of a team" });
+      return res.status(400).json({ error: "You are already a member of a team" });
     }
+
     const validatedSkills = Array.isArray(skillsRequired) 
-    ? skillsRequired.filter(skill => typeof skill === 'string')
-    : [];
-    // Create new team using student's niveau and specialite
+      ? skillsRequired.filter(skill => typeof skill === 'string')
+      : [];
+
+    // Créer l'équipe et mettre à jour l'étudiant en une opération
     const newTeam = await prisma.equipe.create({
       data: {
         niveau: student.niveau,
         specialite: student.specialite,
         skillsRequired: validatedSkills,
         etudiants: {
-          connect: { id: userId },
+          connect: {
+            id: userId,
+          },
         },
         status: "INCOMPLET",
       },
@@ -53,10 +51,9 @@ exports.createEquipe = async (req, res) => {
           },
         },
       },
-    
     });
 
-    // Update student as team leader
+    // Mettre à jour l'étudiant comme chef d'équipe
     await prisma.etudiant.update({
       where: { id: userId },
       data: {
@@ -65,10 +62,26 @@ exports.createEquipe = async (req, res) => {
       },
     });
 
+    // Recharger les données de l'équipe pour avoir les dernières infos
+    const updatedTeam = await prisma.equipe.findUnique({
+      where: { id: newTeam.id },
+      include: {
+        etudiants: {
+          select: {
+            id: true,
+            nom: true,
+            prenom: true,
+            email: true,
+            chefEquipe: true,
+          },
+        },
+      },
+    });
+
     res.status(201).json({
       success: true,
       message: "Team created successfully with you as team leader",
-      team: newTeam,
+      team: updatedTeam,
     });
   } catch (error) {
     console.error("Error creating team:", error);
