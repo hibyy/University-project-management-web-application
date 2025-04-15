@@ -9,10 +9,24 @@
     align-items: center;
     cursor: pointer;
 }
-.projectlistitemcontainer .projectlistitem .year{
+.wrapitemcontainer{
+    height: 36vh;
+    width: 25%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+.projectswrap{
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    min-height: auto;
+}
+.projectlistitemcontainer .projectlistitem .year,.wrapitemcontainer .projectlistitem .year{
     display: none;
 }
-.projectlistitemcontainer .projectlistitem:hover{
+.projectlistitemcontainer .projectlistitem:hover,.wrapitemcontainer .projectlistitem:hover{
     outline: none;
     box-shadow: 0 0 10px rgba(34, 83, 117, 0.1);
 }
@@ -25,19 +39,43 @@
     background-color: #E7E8EB;
     border: 1px solid #2053757b;
 }
+.wrapitemcontainer .projectlistitem{
+    width: 60%;
+    padding: 0 1.5rem;
+    height: 94%;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    background-color: #E7E8EB;
+    border: 1px solid #2053757b;
+}
 .projectlistitemcontainer .projectlistitem .title{
     width: 28%;
     height: 90%;
     display: flex;
     align-items: center;
 }
-.projectlistitemcontainer .projectlistitem .title svg{
+.wrapitemcontainer .projectlistitem .title{
+    width: 100%;
+    height: 20%;
+    text-align: center;
+   
+}
+.projectlistitemcontainer .projectlistitem .title svg,.wrapitemcontainer .projectlistitem .title svg{
+  
   display:none;
 }
 .projectlistitemcontainer .projectlistitem .title h2{
     color: #112b3c;
     margin-left: 1.5rem;
     font-size: 20px;
+    font-family:"Inria Sans", serif ;
+
+    
+}
+.wrapitemcontainer .projectlistitem .title h2{
+    color: #112b3c;
+    font-size: 23px;
     font-family:"Inria Sans", serif ;
 
     
@@ -50,10 +88,16 @@
     width: 42%;
     height: 90%;
 }
-.projectlistitemcontainer .projectlistitem .projectdescription span{
+.wrapitemcontainer .projectlistitem .projectdescription{
+    display: flex;
+    flex-direction: column; /* Stack children vertically */
+    width: 100%;
+    height: 40%;
+}
+.projectlistitemcontainer .projectlistitem .projectdescription span,.wrapitemcontainer .projectlistitem .projectdescription span{
     display: none;
 }
-.projectlistitemcontainer .projectlistitem .projectdescription p{
+.projectlistitemcontainer .projectlistitem .projectdescription p,.wrapitemcontainer .projectlistitem .projectdescription p{
     color: #225375;
     font-family:"Inria Sans", serif ;
    font-size: 1rem;
@@ -63,7 +107,7 @@
 
 
 }
-.projectlistitemcontainer .projectlistitem .projectsupervisors{
+.projectlistitemcontainer .projectlistitem .projectsupervisors,.wrapitemcontainer .projectlistitem .projectsupervisors{
     display: none;
 }
 .projectlistitemcontainer .projectlistitem .projectfile{
@@ -235,6 +279,26 @@ display: flex;
     width: 22%;
     margin-left: 2rem;
 }
+.wrapitemcontainer .projectlistitem .projectfile{
+    display: block;
+    height: 20%;
+    width: 100%;
+}
+.wrapitemcontainer .projectlistitem .projectfile button{
+    border: 1px solid #ff6000;
+    border-radius: 8px;
+    height: 45px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    font-size: 18px;
+    color: #EFEFEF;
+    background-color: #ff6000;
+    font-family:"Inria Sans", serif ;
+    transition: 0.5s ease;
+    cursor: pointer;
+}
 .bigprojectlistitemcontainer .projectlistitem .projectfile button{
    border: 1px solid #ff6000;
    border-radius: 8px;
@@ -251,7 +315,7 @@ display: flex;
    transition: 0.5s ease;
    cursor: pointer;
 }
-.bigprojectlistitemcontainer .projectlistitem .projectfile button:hover{
+.bigprojectlistitemcontainer .projectlistitem .projectfile button:hover,.wrapitemcontainer .projectlistitem .projectfile button:hover{  
     transform: scale(1.01);
  }
 .bigprojectlistitemcontainer .projectlistitem .projectdescription p{
@@ -386,7 +450,8 @@ display: flex;
    font-family:"Inria Sans", serif ;
 
 }
-.projectlistitemcontainer .projectlistitem .feild{
+.projectlistitemcontainer .projectlistitem .feild,.wrapitemcontainer .projectlistitem .feild{
+
 display: none;
 }
 .bigprojectlistitemcontainer .projectlistitem .feild{

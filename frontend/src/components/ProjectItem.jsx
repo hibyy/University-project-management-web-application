@@ -7,7 +7,7 @@ import {XIcon,CheckIcon,HatIcon,GoBackIcon,ProjectFileIcon,RefusePhoto,CheckPhot
  
 export default function ProjectItem({sujetId,entreprise,enseignant,encadrants,title,description,document,niveau,feild,role,isZoomed,setIsZoomed,isValidated}){
     
-    const [ProjectItemClass,setProjectItemClass]=useState("projectlistitemcontainer");
+    const [ProjectItemClass,setProjectItemClass]=useState(role==="student"? "wrapitemcontainer":"projectlistitemcontainer");
     const [validated,setValidated]=useState(false);
     const [refused,setRefused]=useState(false);
     const [showDoYouWant,setShowDoYouWant]=useState(false);
@@ -17,7 +17,7 @@ export default function ProjectItem({sujetId,entreprise,enseignant,encadrants,ti
     const [showRefuseSuccess,setShowRefuseSuccess]=useState(false);
     const [showDeleteSuccess,setShowDeleteSuccess]=useState(false);
     const [deleted,setDeleted]=useState(false);
-    const hidecondition=!(isZoomed && ProjectItemClass ==="projectlistitemcontainer") && !deleted;
+    const hidecondition=!(isZoomed && (ProjectItemClass ==="projectlistitemcontainer" || ProjectItemClass ==="wrapitemcontainer")) && !deleted;
     const [showDelete,setShowDelete]=useState(false);
     const [showModify,setShowModify]=useState(false);
     const [loading, setLoading] = useState(false);
@@ -207,7 +207,7 @@ const handleRefuse = async () => {
     }
     function handleGoBackCLick(){
         if (isZoomed){ 
-             setProjectItemClass("projectlistitemcontainer");
+            if (role==='student'){ setProjectItemClass("wrapitemcontainer");}else{ setProjectItemClass("projectlistitemcontainer");}
             setIsZoomed(!isZoomed);
          }
      }
@@ -375,9 +375,9 @@ const handleRefuse = async () => {
                   </button>
               </div>
              
-              <div className="buttonss">
+              {role!=='student' && <div className="buttonss">
                  {buttonscontent}
-              </div>
+              </div>}
               <div className="bywho">
                   <p><b>By:{supervior}</b></p>
               </div>

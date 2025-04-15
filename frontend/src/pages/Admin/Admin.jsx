@@ -1,8 +1,6 @@
 import './Admin.css';
-import Sidebar from '../components/Sidebar';
-
-import Header from '../components/Header';
-import SidebarByUser from '../components/SidebarByUser';
+import Header from '../../components/Header';
+import SidebarByUser from '../../components/SidebarByUser';
 import { useEffect,useState } from 'react';
 
 export default function Admin() {

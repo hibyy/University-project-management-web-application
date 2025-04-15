@@ -1,9 +1,9 @@
 import { useEffect,useState } from 'react';
-import Header from "../components/Header";
-import Search from "../components/Search";
-import ProjectItem from "../components/ProjectItem";
-import ProjectListHeader from "../components/ProjectListHeader";
-import SidebarByUser from "../components/SidebarByUser";
+import Header from "../../components/Header";
+import Search from "../../components/Search";
+import ProjectItem from "../../components/ProjectItem";
+import ProjectListHeader from "../../components/ProjectListHeader";
+import SidebarByUser from "../../components/SidebarByUser";
 
 
 export default function ProfessorProjects() {
