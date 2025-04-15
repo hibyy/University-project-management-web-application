@@ -54,3 +54,27 @@ exports.createEquipe = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+//Update Equipe (status and skills )
+
+exports.updateEquipe = async (req, res) => {
+  try {
+    const { status, skills } = req.body;
+    const { equipeId } = req.params;
+    const equipe = await prisma.equipe.findUnique({
+      where: { id: parseInt(equipeId) },
+    });
+    if (!equipeId || !equipe) {
+      return res.status(404).json({ error: "Team not found" });
+    }
+
+    //update
+    await prisma.equipe.update({
+      where: { id: equipeId },
+      data: { status: status, skills: skills },
+    });
+    return res.status(200).json({ message: `Modifications done.` });
+  } catch (error) {
+    console.error("Error updating team status:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};

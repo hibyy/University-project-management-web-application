@@ -219,13 +219,11 @@ exports.login = async (req, res) => {
       },
       token,
     });
-
   } catch (error) {
     console.error("Erreur de connexion:", error);
     return res.status(500).json({ error: "Erreur serveur" });
   }
 };
-
 
 //DECONNEXION
 
@@ -249,7 +247,6 @@ exports.changePassword = async (req, res) => {
     if (!user) {
       return res.status(404).json({ error: "Utilisateur introuvable" });
     }
-    console.log("Mot de passe stocké :", user.password);
 
     const oldIsCorrect = bcrypt.compareSync(oldPassword, user.password);
     console.log("Old password check:", oldIsCorrect);
@@ -352,7 +349,9 @@ exports.createEntreprise = async (req, res) => {
     });
 
     if (existingEntreprise) {
-      return res.status(400).json({ error: "An account with this email already exists." });
+      return res
+        .status(400)
+        .json({ error: "An account with this email already exists." });
     }
 
     // Generate a random password
@@ -384,8 +383,9 @@ Best regards,
 The E-project Team`,
     });
 
-    return res.status(200).json({ message: "Company successfully created, and email sent." });
-
+    return res
+      .status(200)
+      .json({ message: "Company successfully created, and email sent." });
   } catch (error) {
     console.error("Error while creating company:", error);
     return res.status(500).json({
@@ -393,4 +393,3 @@ The E-project Team`,
     });
   }
 };
-
