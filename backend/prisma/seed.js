@@ -9,17 +9,8 @@ async function hashPassword(password) {
 }
 
 async function main() {
-  // Supprimer toutes les données existantes dans l'ordre inverse des dépendances
-  await prisma.sujet.deleteMany();
-  await prisma.equipeEncadrants.deleteMany();
-  await prisma.projet.deleteMany();
-  await prisma.jury.deleteMany();
-  await prisma.etudiant.deleteMany();
-  await prisma.equipe.deleteMany();
-  await prisma.enseignant.deleteMany();
-  await prisma.admin.deleteMany();
-  await prisma.entreprise.deleteMany();
-
+ 
+s
   // Hash passwords
   const hashedPassword = await hashPassword('password123');
   const hashedAdminPassword = await hashPassword('admin123');
