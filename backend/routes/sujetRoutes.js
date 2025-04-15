@@ -25,7 +25,7 @@ router.delete(
   authenticateToken,
   sujetController.deleteSujet
 );
-router.put("/update-sujet/:id", sujetController.updateSujet);
+router.put("/update-sujet/:id",authenticateToken, sujetController.updateSujet);
 router.put(
   "/update-sujet-entreprise/:id",
   authenticateToken,

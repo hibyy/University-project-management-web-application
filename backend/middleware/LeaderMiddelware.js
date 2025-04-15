@@ -3,7 +3,7 @@ const prisma = new PrismaClient();
 
 const isLeader = async (req, res, next) => {
   try {
-    const { equipeId } = req.params;
+    const equipeId = parseInt(req.params.equipeId);
     const userId = req.user.userId;
 
     const student = await prisma.etudiant.findUnique({
@@ -14,11 +14,7 @@ const isLeader = async (req, res, next) => {
       },
     });
 
-    if (
-      !student ||
-      student.equipeId !== parseInt(equipeId) ||
-      !student.chefEquipe
-    ) {
+    if (!student || student.equipeId !== equipeId || !student.chefEquipe) {
       return res
         .status(403)
         .json({ error: "You are not the leader of this team" });

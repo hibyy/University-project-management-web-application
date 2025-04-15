@@ -7,7 +7,13 @@ const {
   updateEquipe,
 } = require("../controllers/equipeController");
 const { isStudent } = require("../middleware/studentMiddleware");
+const isLeader = require("../middleware/LeaderMiddelware");
 
 router.post("/createEquipe", authenticateToken, isStudent, createEquipe);
-router.put("/updateEquipe/:id", authenticateToken, isStudent, updateEquipe);
+router.put(
+  "/updateEquipe/:equipeId",
+  authenticateToken,
+  isLeader,
+  updateEquipe
+);
 module.exports = router;

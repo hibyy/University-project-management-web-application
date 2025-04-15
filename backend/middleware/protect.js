@@ -6,7 +6,6 @@ const cookieParser = require("cookie-parser");
 const parseCookies = cookieParser();
 
 module.exports = (req, res, next) => {
-  // Utilisez cookie-parser pour parser les cookies avant de les utiliser
   parseCookies(req, res, () => {
     try {
       const token = req.cookies.jwt;

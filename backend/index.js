@@ -43,7 +43,7 @@ async function connectWithRetry(retries = 5, delay = 5000) {
   return false;
 }
 
-// Middleware setup
+app.use('/uploads-img', express.static('uploads-img'));
 app.use("/uploads", express.static("uploads"));
 app.use(express.json());
 app.use(cookieParser());
@@ -60,7 +60,9 @@ const sujetRoutes = require("./routes/sujetRoutes");
 const adminRoutes = require("./routes/AdminRoute");
 const dataRoutes = require("./routes/dataRoute");
 const equipeRoutes = require("./routes/equipeRoute");
+const userRoutes = require("./routes/user"); // ou authRoutes.js
 
+app.use("/", userRoutes);
 app.use("/", adminRoutes);
 app.use("/", authRoutes);
 app.use("/", sujetRoutes);

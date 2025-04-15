@@ -10,7 +10,7 @@ const isStudent = (req, res, next) => {
   if (!req.user?.role || req.user.role !== "etudiant") {
     return res
       .status(403)
-      .json({ error: "Forbidden: Student privileges required" });
+      .json({ error: "only student can create a team" });
   }
   next();
 };
