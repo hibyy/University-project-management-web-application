@@ -61,14 +61,14 @@ const adminRoutes = require("./routes/AdminRoute");
 const dataRoutes = require("./routes/dataRoute");
 const equipeRoutes = require("./routes/equipeRoute");
 const userRoutes = require("./routes/user"); // ou authRoutes.js
-
+const invitationRoutes = require('./routes/invitationRoutes');
 app.use("/", userRoutes);
 app.use("/", adminRoutes);
 app.use("/", authRoutes);
 app.use("/", sujetRoutes);
 app.use("/", dataRoutes);
-app.use("/", equipeRoutes);
-
+app.use('/', equipeRoutes);
+app.use('/api/invitations',invitationRoutes);
 // Start server only after successful database connection
 const PORT = 3000;
 connectWithRetry().then((connected) => {

@@ -171,3 +171,62 @@ exports.updateEquipe = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+
+
+exports.leaveTeam = async (req, res) => {
+  const { etudiantId, newChefId } = req.body;
+
+  try {
+    const student = await prisma.etudiant.findUnique({
+      where: { id: etudiantId },
+      include: { equipe: { include: { etudiants: true } } } // <-- هنا التعديل
+    });
+
+    if (!student?.equipeId) {
+      return res.status(400).json({ message: "Student does not belong to any team." });
+    }
+
+    const team = student.equipe;
+
+    if (student.chefEquipe) {
+      if (team.etudiants.length > 1) {
+        if (!newChefId) {
+          return res.status(400).json({ message: "You must assign a new leader before leaving the team." });
+        }
+
+        const newLeader = team.etudiants.find(e => e.id === newChefId);
+        if (!newLeader) {
+          return res.status(404).json({ message: "The new leader must be a member of the same team." });
+        }
+
+        await prisma.etudiant.update({
+          where: { id: newChefId },
+          data: { chefEquipe: true }
+        });
+      }
+    }
+
+    await prisma.etudiant.update({
+      where: { id: etudiantId },
+      data: {
+        equipeId: null,
+        chefEquipe: false
+      }
+    });
+
+    const updatedTeam = await prisma.equipe.findUnique({
+      where: { id: team.id },
+      include: { etudiants: true }
+    });
+
+    if (updatedTeam.etudiants.length === 0) {
+      await prisma.equipe.delete({ where: { id: team.id } });
+    }
+
+    res.status(200).json({ message: "Student successfully left the team." });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error." });
+  }
+};

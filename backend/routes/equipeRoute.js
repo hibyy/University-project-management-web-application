@@ -1,6 +1,7 @@
 // backend/routes/equipeRoute.js
 const express = require("express");
 const router = express.Router();
+const equipeController = require("../controllers/equipeController");
 const authenticateToken = require("../middleware/protect");
 const {
   createEquipe,
@@ -16,4 +17,7 @@ router.put(
   isLeader,
   updateEquipe
 );
+
+router.post('/leave', equipeController.leaveTeam);
+
 module.exports = router;
