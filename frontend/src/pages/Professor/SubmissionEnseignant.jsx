@@ -1,9 +1,9 @@
 import React from 'react';
-import SidebarByUser from '../components/SidebarByUser.jsx';
+import SidebarByUser from '../../components/SidebarByUser.jsx';
 import { useEffect,useState } from 'react';
-import MultiStepForm from '../components/MultiStepForm.jsx';
-import './Admin.css'; 
-import Header from '../components/Header.jsx';
+import MultiStepForm from '../../components/MultiStepForm.jsx';
+import '../Admin/Admin.css'; 
+import Header from '../../components/Header.jsx';
 
 const SubEnseignant = () => {
    const [user, setUser] = useState(null);

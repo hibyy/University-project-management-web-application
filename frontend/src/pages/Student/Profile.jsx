@@ -1,8 +1,8 @@
 import './Profile.css';
 import { useEffect,useState,useRef } from 'react';
-import { RoleIcon,ChangePFP,ArrowCircleIcon,BlueX,CompleteStatus,OrangeReturnIcon} from '../icons/projectIcons';
-import User from '../images/User.png'
-import SidebarByUser from '../components/SidebarByUser';
+import { RoleIcon,ChangePFP,ArrowCircleIcon,BlueX,CompleteStatus,OrangeReturnIcon} from '../../icons/projectIcons';
+import User from '../../images/User.png'
+import SidebarByUser from '../../components/SidebarByUser';
 function Skill({skill,edit}){
   return(
     <span className="skill-badge">{skill}{edit && <BlueX/>}</span>

@@ -1,9 +1,12 @@
-import Header from '../components/Header';
-import SidebarByUser from '../components/SidebarByUser';
+import './Teams.css';
+import Header from '../../components/Header';
+import SidebarByUser from '../../components/SidebarByUser';
 import { useEffect,useState } from 'react';
-export default function Student() {
+import Search from '../../components/Search';
+
+export default function StudentTeams() {
      const [user, setUser] = useState(null);
-     
+             
       useEffect(() => {
         const storedUser = JSON.parse(localStorage.getItem("user"));
         setUser(storedUser);
@@ -13,7 +16,8 @@ export default function Student() {
         <SidebarByUser role="etudiant"/>
        <div className="adminwrapper">
         <div className="adwrapper">
-            <Header page="Dashboard" userrole="Student" username={user?.nom + " " + user?.prenom}/>
+            <Header page="Teams" userrole="Student" username={user?.nom + " " + user?.prenom}/>
+            <Search page="Teams"/>
         </div>
         </div> 
     </div>

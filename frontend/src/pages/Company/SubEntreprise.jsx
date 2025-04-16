@@ -1,7 +1,7 @@
 import React from "react";
-import SidebarByUser from "../components/SidebarByUser";
-import EntrepriseForm from "../components/EntrepriseForm";
-import "./Admin.css"; 
+import SidebarByUser from "../../components/SidebarByUser";
+import EntrepriseForm from "../../components/EntrepriseForm";
+import "../Admin/Admin.css"; 
 
 const SubEntreprise = () => {
   return (

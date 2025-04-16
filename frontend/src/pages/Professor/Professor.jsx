@@ -1,7 +1,7 @@
 import './Professor.css';
-import Header from '../components/Header';
+import Header from '../../components/Header';
 import { useEffect,useState } from 'react';
-import SidebarByUser from '../components/SidebarByUser';
+import SidebarByUser from '../../components/SidebarByUser';
 export default function Professor() {
      const [user, setUser] = useState(null);
          

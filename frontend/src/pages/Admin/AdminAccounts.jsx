@@ -1,12 +1,12 @@
 import './AdminAccounts.css';
-import Header from '../components/Header';
+import Header from '../../components/Header';
 import { useEffect,useState } from 'react';
-import Search from '../components/Search';
-import AccountsListHeader from '../components/AccountsListHeader';
-import Account from '../components/Account';
+import Search from '../../components/Search';
+import AccountsListHeader from '../../components/AccountsListHeader';
+import Account from '../../components/Account';
 import axios from "axios";
-import SidebarByUser from '../components/SidebarByUser';
-import { CheckPhoto,EndStepLine,StepLine } from '../icons/projectIcons';
+import SidebarByUser from '../../components/SidebarByUser';
+import { CheckPhoto,EndStepLine,StepLine } from '../../icons/projectIcons';
 
 
 export default function Admin() {
