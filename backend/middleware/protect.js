@@ -19,6 +19,7 @@ module.exports = (req, res, next) => {
         userId: decoded.userId,
         role: decoded.role,
         email: decoded.email,
+        equipeId: decoded.equipeId
       };
       next();
     } catch (err) {

@@ -1,38 +1,77 @@
 const { PrismaClient, InvitationStatus } = require('@prisma/client');
 const prisma = new PrismaClient();
-
-// Envoi d’invitations
 exports.sendInvitations = async (req, res) => {
-  const { senderId, equipeId } = req.body;
+  const senderId = req.user.userId; // Get the sender's ID from the token
+  const { equipeId } = req.body;
 
   try {
+    // Fetch the team and its current members
     const equipe = await prisma.equipe.findUnique({
       where: { id: equipeId },
       include: { etudiants: true }
     });
 
-    if (!equipe) return res.status(404).json({ message: "Equipe not found" });
+    if (!equipe) {
+      return res.status(404).json({ message: "Team not found." });
+    }
+
+    let invitationsSent = 0;
+    let alreadySentCount = 0;
 
     for (const member of equipe.etudiants) {
       if (member.id !== senderId) {
-        await prisma.invitation.create({
-          data: {
+        const existingInvitation = await prisma.invitation.findFirst({
+          where: {
             senderId,
             receiverId: member.id,
-            equipeId,
-            status: InvitationStatus.PENDING
+            equipeId
           }
+        });
+
+        if (existingInvitation) {
+          alreadySentCount++;
+          continue;
+        }
+
+        try {
+          await prisma.invitation.create({
+            data: {
+              senderId,
+              receiverId: member.id,
+              equipeId,
+              status: InvitationStatus.PENDING
+            }
+          });
+          invitationsSent++;
+        } catch (createError) {
+          console.error(`Error creating invitation for student ${member.id}:`, createError);
+        }
+      }
+    }
+
+    if (invitationsSent === 0) {
+      if (alreadySentCount > 0) {
+        return res.status(400).json({
+          message: " invitation have already been sent to this team's members."
+        });
+      } else {
+        return res.status(500).json({
+          message: "No invitations sent due to an unexpected error."
         });
       }
     }
 
-    res.status(200).json({ message: "Invitations sent" });
+    return res.status(200).json({
+      message: `${invitationsSent} invitation(s) sent successfully.`,
+      alreadySent: alreadySentCount
+    });
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Erreur serveur" });
+    return res.status(500).json({ message: "Server error while sending invitations." });
   }
 };
+
 
 // Accepter une invitation
 exports.acceptInvitation = async (req, res) => {
@@ -95,26 +134,46 @@ exports.rejectInvitation = async (req, res) => {
     res.status(500).json({ message: "Erreur serveur" });
   }
 };
-
 exports.getMyNotifications = async (req, res) => {
-  const { studentId } = req.params;
+  const studentId = req.user.userId;
 
   try {
-    const invitations = await prisma.invitation.findMany({
+    // 1. Invitations received (all statuses)
+    const receivedInvitations = await prisma.invitation.findMany({
       where: {
-        receiverId: studentId,
-        status: InvitationStatus.PENDING
+        receiverId: studentId
       },
       include: {
-        sender: true,
+        sender: {
+          select: { id: true, nom: true, prenom: true }
+        },
         equipe: true
       }
     });
 
-    res.status(200).json(invitations);
+    // 2. Sent invitations that were accepted or rejected
+    const sentStatusUpdates = await prisma.invitation.findMany({
+      where: {
+        senderId: studentId,
+        status: {
+          not: "PENDING"
+        }
+      },
+      include: {
+        receiver: {
+          select: { id: true, nom: true, prenom: true }
+        },
+        equipe: true
+      }
+    });
+
+    res.status(200).json({
+      receivedInvitations,
+      sentStatusUpdates
+    });
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Erreur serveur" });
+    res.status(500).json({ message: "Server error while fetching notifications." });
   }
 };
