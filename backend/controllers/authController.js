@@ -240,10 +240,10 @@ exports.logout = (req, res) => {
 
 exports.changePassword = async (req, res) => {
   try {
-    const userId = req.userId;
+    const userId = req.user.userId;
     const { oldPassword, newPassword } = req.body;
 
-    const user = await prisma.etudiant.findFirst({ where: { id: userId } });
+    const user = await prisma.etudiant.findUnique({ where: { id: userId } });
     if (!user) {
       return res.status(404).json({ error: "Utilisateur introuvable" });
     }
@@ -271,10 +271,17 @@ exports.changePassword = async (req, res) => {
 exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
-    const user = await prisma.etudiant.findFirst({ where: { email } });
+    const [etudiant, enseignant, entreprise] = await Promise.all([
+      prisma.etudiant.findFirst({ where: { email } }),
+      prisma.enseignant.findFirst({ where: { email } }),
+      prisma.entreprise.findFirst({ where: { email } })
+    ]);
+
+    const user = etudiant || enseignant || entreprise;
     if (!user) {
       return res.status(404).json({ error: "Utilisateur introuvable" });
     }
+
     const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
       expiresIn: "10m",
     });
@@ -366,13 +373,14 @@ exports.createEntreprise = async (req, res) => {
       },
     });
 
-    // Send email
-    await sendEmail({
-      email: email,
-      subject: "E-project Account",
-      message: `The Higher School of Computer Science of Sidi Bel Abbès welcomes you to the E-project platform.
+    // Send welcome email
+    try {
+      await sendEmail({
+        email: email,
+        subject: "Welcome to E-project Platform",
+        message: `The Higher School of Computer Science of Sidi Bel Abbes welcomes you to the E-project platform.
 
-You can submit final project topics using the following login details:
+You can submit final year project topics using the following credentials:
 
 📧 Email: ${email}  
 🔑 Password: ${generatedPassword}
@@ -380,8 +388,45 @@ You can submit final project topics using the following login details:
 ⚠️ Please log in and change your password as soon as possible.
 
 Best regards,  
-The E-project Team`,
-    });
+The E-project team`,
+      });
+    } catch (emailError) {
+      console.error("Detailed error while sending welcome email:", emailError);
+      
+      // Delete the company if email sending fails
+      try {
+        await prisma.entreprise.delete({
+          where: { id: entreprise.id },
+        });
+        console.log(`Cleaned up company record with ID ${entreprise.id} after email failure`);
+      } catch (deleteError) {
+        console.error("Failed to clean up company record:", deleteError);
+      }
+
+      // Return specific error messages based on the error type
+      if (emailError.code === 'EAUTH') {
+        return res.status(500).json({
+          error: "Email service authentication failed. Please check the email service credentials."
+        });
+      } else if (emailError.code === 'ESOCKET') {
+        return res.status(500).json({
+          error: "Email server connection error. Please check the server configuration."
+        });
+      } else if (emailError.code === 'EENVELOPE') {
+        return res.status(500).json({
+          error: "Invalid email address format provided."
+        });
+      } else if (emailError.code === 'ETIMEDOUT') {
+        return res.status(500).json({
+          error: "Email server connection timed out. Please try again."
+        });
+      } else {
+        return res.status(500).json({
+          error: "Failed to send welcome email. Please try again later.",
+          details: emailError.message
+        });
+      }
+    }
 
     return res
       .status(200)

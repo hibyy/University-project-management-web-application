@@ -65,8 +65,6 @@ exports.afficherEntreprises = async (req, res) => {
     }));
 
     res.status(200).json(entreprisesAvecRole);
-
-    res.status(200).json(entreprises);
   } catch (err) {
     console.error("Erreur lors de l'affichage des entreprises", err);
     res.status(500).json({ error: err.message });

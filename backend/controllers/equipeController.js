@@ -2,7 +2,7 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 exports.createEquipe = async (req, res) => {
   try {
-    const userId = req.user?.id;
+    const userId = req.user.userId;
 
     if (!userId) {
       return res.status(400).json({ error: "Utilisateur non authentifié" });

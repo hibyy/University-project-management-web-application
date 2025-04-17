@@ -5,7 +5,7 @@ const fs = require("fs");
 
 exports.updateProfile = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = parseInt(req.user.userId);
     
     // Safely parse skills from request body
     let skills = [];
