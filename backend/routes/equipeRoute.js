@@ -6,6 +6,7 @@ const authenticateToken = require("../middleware/protect");
 const {
   createEquipe,
   updateEquipe,
+  minMaxMembers,
 } = require("../controllers/equipeController");
 const { isStudent } = require("../middleware/studentMiddleware");
 const isLeader = require("../middleware/LeaderMiddelware");
@@ -19,9 +20,15 @@ router.put(
   updateEquipe
 );
 
-router.post('/leave', authenticateToken,equipeController.leaveTeam);
+router.post("/leave", authenticateToken, equipeController.leaveTeam);
 
-router.get('/teams', authenticateToken, equipeController.getTeams);
-router.get('/admin/teams', authenticateToken, isAdmin, equipeController.getTeamsForAdmin);
+router.get("/teams", authenticateToken, equipeController.getTeams);
+router.get(
+  "/admin/teams",
+  authenticateToken,
+  isAdmin,
+  equipeController.getTeamsForAdmin
+);
+router.put("/minMaxMembers", authenticateToken, isAdmin, minMaxMembers);
 
 module.exports = router;

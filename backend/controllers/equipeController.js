@@ -1,12 +1,9 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
+
 exports.createEquipe = async (req, res) => {
   try {
-    const userId = req.user.userId;
-
-    if (!userId) {
-      return res.status(400).json({ error: "Utilisateur non authentifié" });
-    }
+    const { userId } = req.user;
 
     const { skillsRequired } = req.body;
     const student = await prisma.etudiant.findUnique({
@@ -24,12 +21,38 @@ exports.createEquipe = async (req, res) => {
         .status(400)
         .json({ error: "You are already a member of a team" });
     }
+    //sidSara : ajout verification du nombre d'equipes maximal
+    // calcul max teams bach nchoufou si on peut creer
+    const studentNiveau = String(student.niveau);
+    const currentTeamsCount = await prisma.equipe.count({
+      where: { niveau: studentNiveau },
+    });
+
+    const equipeConfig = await prisma.equipe.findFirst({
+      where: { niveau: student.niveau },
+      select: { minMembers: true },
+    });
+
+    // seulement si l'equipeConfig existe, on va calculer le max teams prc sinon ca veut dire que c'est la 1ere equipe donc on peut la creer
+    if (equipeConfig) {
+      const nbrEtudiants = await prisma.etudiant.count({
+        where: { niveau: student.niveau },
+      });
+      const maximumTeams = Math.floor(nbrEtudiants / equipeConfig.minMembers);
+
+      if (currentTeamsCount >= maximumTeams) {
+        return res.status(400).json({
+          error: "Maximum number of teams reached for this level",
+          currentTeams: currentTeamsCount,
+          maxTeams: maximumTeams,
+        });
+      }
+    }
 
     const validatedSkills = Array.isArray(skillsRequired)
       ? skillsRequired.filter((skill) => typeof skill === "string")
       : [];
 
-    // Créer l'équipe et mettre à jour l'étudiant en une opération
     const newTeam = await prisma.equipe.create({
       data: {
         niveau: student.niveau,
@@ -41,6 +64,9 @@ exports.createEquipe = async (req, res) => {
           },
         },
         status: "INCOMPLET",
+        // Si c'est la première équipe, utiliser les valeurs par défaut
+        minMembers: equipeConfig?.minMembers ?? 2,
+        maxMembers: equipeConfig?.maxMembers ?? 4,
       },
       include: {
         etudiants: {
@@ -55,7 +81,6 @@ exports.createEquipe = async (req, res) => {
       },
     });
 
-    // Mettre à jour l'étudiant comme chef d'équipe
     await prisma.etudiant.update({
       where: { id: userId },
       data: {
@@ -64,7 +89,6 @@ exports.createEquipe = async (req, res) => {
       },
     });
 
-    // Recharger les données de l'équipe pour avoir les dernières infos
     const updatedTeam = await prisma.equipe.findUnique({
       where: { id: newTeam.id },
       include: {
@@ -90,6 +114,7 @@ exports.createEquipe = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+
 //Update Equipe (status and skills )
 
 exports.updateEquipe = async (req, res) => {
@@ -172,19 +197,20 @@ exports.updateEquipe = async (req, res) => {
   }
 };
 
-
 exports.leaveTeam = async (req, res) => {
   const etudiantId = req.user.userId;
-  const {  newChefId } = req.body;
+  const { newChefId } = req.body;
 
   try {
     const student = await prisma.etudiant.findUnique({
       where: { id: etudiantId },
-      include: { equipe: { include: { etudiants: true } } } // <-- هنا التعديل
+      include: { equipe: { include: { etudiants: true } } }, // <-- هنا التعديل
     });
 
     if (!student?.equipeId) {
-      return res.status(400).json({ message: "Student does not belong to any team." });
+      return res
+        .status(400)
+        .json({ message: "Student does not belong to any team." });
     }
 
     const team = student.equipe;
@@ -192,17 +218,21 @@ exports.leaveTeam = async (req, res) => {
     if (student.chefEquipe) {
       if (team.etudiants.length > 1) {
         if (!newChefId) {
-          return res.status(400).json({ message: "You must assign a new leader before leaving the team." });
+          return res.status(400).json({
+            message: "You must assign a new leader before leaving the team.",
+          });
         }
 
-        const newLeader = team.etudiants.find(e => e.id === newChefId);
+        const newLeader = team.etudiants.find((e) => e.id === newChefId);
         if (!newLeader) {
-          return res.status(404).json({ message: "The new leader must be a member of the same team." });
+          return res.status(404).json({
+            message: "The new leader must be a member of the same team.",
+          });
         }
 
         await prisma.etudiant.update({
           where: { id: newChefId },
-          data: { chefEquipe: true }
+          data: { chefEquipe: true },
         });
       }
     }
@@ -211,13 +241,13 @@ exports.leaveTeam = async (req, res) => {
       where: { id: etudiantId },
       data: {
         equipeId: null,
-        chefEquipe: false
-      }
+        chefEquipe: false,
+      },
     });
 
     const updatedTeam = await prisma.equipe.findUnique({
       where: { id: team.id },
-      include: { etudiants: true }
+      include: { etudiants: true },
     });
 
     if (updatedTeam.etudiants.length === 0) {
@@ -225,7 +255,6 @@ exports.leaveTeam = async (req, res) => {
     }
 
     res.status(200).json({ message: "Student successfully left the team." });
-
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Server error." });
@@ -235,7 +264,7 @@ exports.leaveTeam = async (req, res) => {
 exports.getTeams = async (req, res) => {
   try {
     const { niveau, specialite } = req.query;
-    
+
     let whereClause = {};
     if (niveau) whereClause.niveau = parseInt(niveau);
     if (specialite) whereClause.specialite = specialite;
@@ -251,8 +280,8 @@ exports.getTeams = async (req, res) => {
             email: true,
             chefEquipe: true,
             skills: true,
-            profileImageUrl: true
-          }
+            profileImageUrl: true,
+          },
         },
         projet: {
           select: {
@@ -264,18 +293,17 @@ exports.getTeams = async (req, res) => {
             Sujet: {
               select: {
                 titre: true,
-                description: true
-              }
-            }
-         
-          }
-        }
-      }
+                description: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     res.status(200).json({
       success: true,
-      teams: teams.map(team => ({
+      teams: teams.map((team) => ({
         id: team.id,
         niveau: team.niveau,
         specialite: team.specialite,
@@ -283,10 +311,11 @@ exports.getTeams = async (req, res) => {
         skillsRequired: team.skillsRequired,
         minMembers: team.minMembers,
         maxMembers: team.maxMembers,
-        membres: team.etudiants.filter(etudiant => !etudiant.chefEquipe),
-        chefEquipe: team.etudiants.find(etudiant => etudiant.chefEquipe) || null,
-        projet: team.projet
-      }))
+        membres: team.etudiants.filter((etudiant) => !etudiant.chefEquipe),
+        chefEquipe:
+          team.etudiants.find((etudiant) => etudiant.chefEquipe) || null,
+        projet: team.projet,
+      })),
     });
   } catch (error) {
     console.error("Error fetching teams:", error);
@@ -301,40 +330,43 @@ exports.transferLeadership = async (req, res) => {
     // Vérifier si l'utilisateur actuel est bien le chef d'équipe
     const currentLeader = await prisma.etudiant.findUnique({
       where: { id: currentLeaderId },
-      include: { equipe: true }
+      include: { equipe: true },
     });
 
     if (!currentLeader || !currentLeader.chefEquipe) {
-      return res.status(403).json({ message: "Vous n'êtes pas le chef d'équipe." });
+      return res
+        .status(403)
+        .json({ message: "Vous n'êtes pas le chef d'équipe." });
     }
 
     // Vérifier si le nouveau chef est membre de la même équipe
     const newLeader = await prisma.etudiant.findUnique({
       where: { id: newLeaderId },
-      include: { equipe: true }
+      include: { equipe: true },
     });
 
     if (!newLeader || newLeader.equipeId !== currentLeader.equipeId) {
-      return res.status(400).json({ message: "Le nouveau chef doit être membre de la même équipe." });
+      return res.status(400).json({
+        message: "Le nouveau chef doit être membre de la même équipe.",
+      });
     }
 
     // Effectuer le transfert de leadership
     await prisma.$transaction([
       prisma.etudiant.update({
         where: { id: currentLeaderId },
-        data: { chefEquipe: false }
+        data: { chefEquipe: false },
       }),
       prisma.etudiant.update({
         where: { id: newLeaderId },
-        data: { chefEquipe: true }
-      })
+        data: { chefEquipe: true },
+      }),
     ]);
 
     res.status(200).json({
       success: true,
-      message: "Le rôle de chef d'équipe a été transféré avec succès."
+      message: "Le rôle de chef d'équipe a été transféré avec succès.",
     });
-
   } catch (error) {
     console.error("Erreur lors du transfert du rôle de chef d'équipe:", error);
     res.status(500).json({ error: "Erreur interne du serveur" });
@@ -354,8 +386,8 @@ exports.getTeamsForAdmin = async (req, res) => {
             chefEquipe: true,
             skills: true,
             niveau: true,
-            specialite: true
-          }
+            specialite: true,
+          },
         },
         projet: {
           select: {
@@ -366,22 +398,18 @@ exports.getTeamsForAdmin = async (req, res) => {
               select: {
                 titre: true,
                 description: true,
-                status: true
-              }
+                status: true,
+              },
             },
             encadrantId: true,
-            sujetId: true
-          }
-        }
+            sujetId: true,
+          },
+        },
       },
-      orderBy: [
-        { niveau: 'asc' },
-        { specialite: 'asc' },
-        { status: 'asc' }
-      ]
+      orderBy: [{ niveau: "asc" }, { specialite: "asc" }, { status: "asc" }],
     });
 
-    const formattedTeams = teams.map(team => ({
+    const formattedTeams = teams.map((team) => ({
       id: team.id,
       niveau: team.niveau,
       specialite: team.specialite,
@@ -390,24 +418,70 @@ exports.getTeamsForAdmin = async (req, res) => {
       minMembers: team.minMembers,
       maxMembers: team.maxMembers,
       nombreMembres: team.etudiants.length,
-      chefEquipe: team.etudiants.find(etudiant => etudiant.chefEquipe) || null,
-      membres: team.etudiants.filter(etudiant => !etudiant.chefEquipe),
-      projet: team.projet ? {
-        ...team.projet,
-        statut: team.projet.statut,
-        sujet: team.projet.Sujet
-      } : null
+      chefEquipe:
+        team.etudiants.find((etudiant) => etudiant.chefEquipe) || null,
+      membres: team.etudiants.filter((etudiant) => !etudiant.chefEquipe),
+      projet: team.projet
+        ? {
+            ...team.projet,
+            statut: team.projet.statut,
+            sujet: team.projet.Sujet,
+          }
+        : null,
     }));
 
     res.status(200).json({
       success: true,
       totalTeams: teams.length,
-      teamsIncomplete: teams.filter(t => t.status === 'INCOMPLET').length,
-      teamsComplete: teams.filter(t => t.status === 'COMPLET').length,
-      teams: formattedTeams
+      teamsIncomplete: teams.filter((t) => t.status === "INCOMPLET").length,
+      teamsComplete: teams.filter((t) => t.status === "COMPLET").length,
+      teams: formattedTeams,
     });
   } catch (error) {
     console.error("Error fetching teams for admin:", error);
     res.status(500).json({ error: "Erreur interne du serveur" });
+  }
+};
+
+//set min max members by admin
+exports.minMaxMembers = async (req, res) => {
+  try {
+    const { minMembers, maxMembers, niveau } = req.body;
+
+    if (!minMembers || !maxMembers || !niveau) {
+      return res.status(400).json({
+        error: "minMembers, maxMembers and niveau are required",
+      });
+    }
+
+    if (minMembers >= maxMembers) {
+      return res.status(400).json({
+        error: "minMembers must be less than maxMembers",
+      });
+    }
+
+    if (minMembers < 1 || maxMembers < 2) {
+      return res.status(400).json({
+        error: "Invalid members count",
+      });
+    }
+
+    await prisma.equipe.updateMany({
+      where: { niveau: niveau },
+      data: {
+        minMembers: minMembers,
+        maxMembers: maxMembers,
+      },
+    });
+
+    return res.status(200).json({
+      message: "Min and Max members updated successfully",
+      level: niveau,
+      minMembers: minMembers,
+      maxMembers: maxMembers,
+    });
+  } catch (error) {
+    console.error("Error updating min/max members:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 };
