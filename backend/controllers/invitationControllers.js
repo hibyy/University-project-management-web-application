@@ -62,7 +62,7 @@ exports.sendInvitations = async (req, res) => {
     }
 
     return res.status(200).json({
-      message: `${invitationsSent} invitation(s) sent successfully.`,
+      message: `invitation sent successfully.`,
       alreadySent: alreadySentCount
     });
 
@@ -100,7 +100,7 @@ exports.acceptInvitation = async (req, res) => {
       where: {
         senderId: invitation.senderId,
         status: InvitationStatus.PENDING,
-        id: { not: invitationId }
+       
       }
     });
 
@@ -111,29 +111,41 @@ exports.acceptInvitation = async (req, res) => {
     res.status(500).json({ message: "Erreur serveur" });
   }
 };
-
 // Rejeter une invitation
 exports.rejectInvitation = async (req, res) => {
   const { invitationId } = req.body;
   const chefId = req.user.userId;
 
   try {
-    const invitation = await prisma.invitation.findUnique({ where: { id: invitationId } });
+    const invitation = await prisma.invitation.findUnique({
+      where: { id: invitationId }
+    });
 
     if (!invitation) return res.status(404).json({ message: "Invitation not found" });
 
+    // Mark the current invitation as rejected
     await prisma.invitation.update({
       where: { id: invitationId },
       data: { status: InvitationStatus.REJECTED }
     });
 
-    res.status(200).json({ message: "Invitation rejected" });
+    // Delete all other invitations sent by the same sender to the same team
+    await prisma.invitation.deleteMany({
+      where: {
+        senderId: invitation.senderId,
+        equipeId: invitation.equipeId,
+        id: { not: invitationId } // don't delete the one we just updated
+      }
+    });
+
+    res.status(200).json({ message: "Invitation rejected and related invitations deleted" });
 
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Erreur serveur" });
   }
 };
+
 exports.getMyNotifications = async (req, res) => {
   const studentId = req.user.userId;
 

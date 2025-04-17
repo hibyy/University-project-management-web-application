@@ -19,7 +19,7 @@ router.put(
   updateEquipe
 );
 
-router.post('/leave', equipeController.leaveTeam);
+router.post('/leave', authenticateToken,equipeController.leaveTeam);
 
 router.get('/teams', authenticateToken, equipeController.getTeams);
 router.get('/admin/teams', authenticateToken, isAdmin, equipeController.getTeamsForAdmin);

@@ -174,7 +174,8 @@ exports.updateEquipe = async (req, res) => {
 
 
 exports.leaveTeam = async (req, res) => {
-  const { etudiantId, newChefId } = req.body;
+  const etudiantId = req.user.userId;
+  const {  newChefId } = req.body;
 
   try {
     const student = await prisma.etudiant.findUnique({
