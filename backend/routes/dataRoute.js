@@ -4,7 +4,7 @@ const {
   afficherEntreprises,
   afficherUtilisateurs,
   supprimerUtilisateur,
-} = require("../Controllers/dataController");
+} = require("../controllers/dataController");
 const authenticateToken = require("../middleware/protect");
 const { isAdmin } = require("../middleware/adminMiddleware");
 const router = require("express").Router();

@@ -9,6 +9,7 @@ const {
 } = require("../controllers/equipeController");
 const { isStudent } = require("../middleware/studentMiddleware");
 const isLeader = require("../middleware/LeaderMiddelware");
+const { isAdmin } = require("../middleware/adminMiddleware");
 
 router.post("/createEquipe", authenticateToken, isStudent, createEquipe);
 router.put(
@@ -19,5 +20,8 @@ router.put(
 );
 
 router.post('/leave', equipeController.leaveTeam);
+
+router.get('/teams', authenticateToken, equipeController.getTeams);
+router.get('/admin/teams', authenticateToken, isAdmin, equipeController.getTeamsForAdmin);
 
 module.exports = router;

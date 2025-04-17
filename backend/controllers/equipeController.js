@@ -230,3 +230,183 @@ exports.leaveTeam = async (req, res) => {
     res.status(500).json({ message: "Server error." });
   }
 };
+
+exports.getTeams = async (req, res) => {
+  try {
+    const { niveau, specialite } = req.query;
+    
+    let whereClause = {};
+    if (niveau) whereClause.niveau = parseInt(niveau);
+    if (specialite) whereClause.specialite = specialite;
+
+    const teams = await prisma.equipe.findMany({
+      where: whereClause,
+      include: {
+        etudiants: {
+          select: {
+            id: true,
+            nom: true,
+            prenom: true,
+            email: true,
+            chefEquipe: true,
+            skills: true,
+            profileImageUrl: true
+          }
+        },
+        projet: {
+          select: {
+            id: true,
+            sujetId: true,
+            encadrantId: true,
+            dateDebut: true,
+            dateFin: true,
+            Sujet: {
+              select: {
+                titre: true,
+                description: true
+              }
+            }
+         
+          }
+        }
+      }
+    });
+
+    res.status(200).json({
+      success: true,
+      teams: teams.map(team => ({
+        id: team.id,
+        niveau: team.niveau,
+        specialite: team.specialite,
+        status: team.status,
+        skillsRequired: team.skillsRequired,
+        minMembers: team.minMembers,
+        maxMembers: team.maxMembers,
+        membres: team.etudiants.filter(etudiant => !etudiant.chefEquipe),
+        chefEquipe: team.etudiants.find(etudiant => etudiant.chefEquipe) || null,
+        projet: team.projet
+      }))
+    });
+  } catch (error) {
+    console.error("Error fetching teams:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+exports.transferLeadership = async (req, res) => {
+  try {
+    const { currentLeaderId, newLeaderId } = req.body;
+
+    // Vérifier si l'utilisateur actuel est bien le chef d'équipe
+    const currentLeader = await prisma.etudiant.findUnique({
+      where: { id: currentLeaderId },
+      include: { equipe: true }
+    });
+
+    if (!currentLeader || !currentLeader.chefEquipe) {
+      return res.status(403).json({ message: "Vous n'êtes pas le chef d'équipe." });
+    }
+
+    // Vérifier si le nouveau chef est membre de la même équipe
+    const newLeader = await prisma.etudiant.findUnique({
+      where: { id: newLeaderId },
+      include: { equipe: true }
+    });
+
+    if (!newLeader || newLeader.equipeId !== currentLeader.equipeId) {
+      return res.status(400).json({ message: "Le nouveau chef doit être membre de la même équipe." });
+    }
+
+    // Effectuer le transfert de leadership
+    await prisma.$transaction([
+      prisma.etudiant.update({
+        where: { id: currentLeaderId },
+        data: { chefEquipe: false }
+      }),
+      prisma.etudiant.update({
+        where: { id: newLeaderId },
+        data: { chefEquipe: true }
+      })
+    ]);
+
+    res.status(200).json({
+      success: true,
+      message: "Le rôle de chef d'équipe a été transféré avec succès."
+    });
+
+  } catch (error) {
+    console.error("Erreur lors du transfert du rôle de chef d'équipe:", error);
+    res.status(500).json({ error: "Erreur interne du serveur" });
+  }
+};
+
+exports.getTeamsForAdmin = async (req, res) => {
+  try {
+    const teams = await prisma.equipe.findMany({
+      include: {
+        etudiants: {
+          select: {
+            id: true,
+            nom: true,
+            prenom: true,
+            email: true,
+            chefEquipe: true,
+            skills: true,
+            niveau: true,
+            specialite: true
+          }
+        },
+        projet: {
+          select: {
+            id: true,
+            dateDebut: true,
+            dateFin: true,
+            Sujet: {
+              select: {
+                titre: true,
+                description: true,
+                status: true
+              }
+            },
+            encadrantId: true,
+            sujetId: true
+          }
+        }
+      },
+      orderBy: [
+        { niveau: 'asc' },
+        { specialite: 'asc' },
+        { status: 'asc' }
+      ]
+    });
+
+    const formattedTeams = teams.map(team => ({
+      id: team.id,
+      niveau: team.niveau,
+      specialite: team.specialite,
+      status: team.status,
+      skillsRequired: team.skillsRequired,
+      minMembers: team.minMembers,
+      maxMembers: team.maxMembers,
+      nombreMembres: team.etudiants.length,
+      chefEquipe: team.etudiants.find(etudiant => etudiant.chefEquipe) || null,
+      membres: team.etudiants.filter(etudiant => !etudiant.chefEquipe),
+      projet: team.projet ? {
+        ...team.projet,
+        statut: team.projet.statut,
+        sujet: team.projet.Sujet
+      } : null
+    }));
+
+    res.status(200).json({
+      success: true,
+      totalTeams: teams.length,
+      teamsIncomplete: teams.filter(t => t.status === 'INCOMPLET').length,
+      teamsComplete: teams.filter(t => t.status === 'COMPLET').length,
+      teams: formattedTeams
+    });
+  } catch (error) {
+    console.error("Error fetching teams for admin:", error);
+    res.status(500).json({ error: "Erreur interne du serveur" });
+  }
+};
