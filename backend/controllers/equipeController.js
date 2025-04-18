@@ -23,7 +23,7 @@ exports.createEquipe = async (req, res) => {
     }
     //sidSara : ajout verification du nombre d'equipes maximal
     // calcul max teams bach nchoufou si on peut creer
-    const studentNiveau = String(student.niveau);
+    const studentNiveau = student.niveau;
     const currentTeamsCount = await prisma.equipe.count({
       where: { niveau: studentNiveau },
     });
@@ -197,6 +197,65 @@ exports.updateEquipe = async (req, res) => {
   }
 };
 
+exports.deleteEquipe = async (req, res) => {
+  try {
+    const { userId } = req.user;
+    const { equipeId } = req.params;
+
+    // Vérifier si l'équipe existe
+    const equipe = await prisma.equipe.findUnique({
+      where: { id: parseInt(equipeId) },
+      include: {
+        etudiants: true
+      }
+    });
+
+    if (!equipe) {
+      return res.status(404).json({ error: "Équipe non trouvée" });
+    }
+
+    // Vérifier si l'utilisateur est le chef d'équipe
+    const isTeamLeader = equipe.etudiants.some(etudiant => 
+      etudiant.id === userId && etudiant.chefEquipe
+    );
+
+    if (!isTeamLeader) {
+      return res.status(403).json({ error: "Seul le chef d'équipe peut supprimer l'équipe" });
+    }
+
+    // Supprimer toutes les invitations liées à l'équipe
+    await prisma.invitation.deleteMany({
+      where: { equipeId: parseInt(equipeId) }
+    });
+
+    // Mettre à jour les étudiants pour qu'ils ne soient plus liés à l'équipe
+    await prisma.etudiant.updateMany({
+      where: { equipeId: parseInt(equipeId) },
+      data: {
+        equipeId: null,
+        chefEquipe: false
+      }
+    });
+
+    // Supprimer l'équipe
+    await prisma.equipe.delete({
+      where: { id: parseInt(equipeId) }
+    });
+
+    return res.status(200).json({ 
+      success: true,
+      message: "L'équipe a été supprimée avec succès" 
+    });
+
+  } catch (error) {
+    console.error("Erreur lors de la suppression de l'équipe:", error);
+    return res.status(500).json({ 
+      success: false,
+      error: "Erreur lors de la suppression de l'équipe" 
+    });
+  }
+};
+
 exports.leaveTeam = async (req, res) => {
   const etudiantId = req.user.userId;
   const { newChefId } = req.body;
@@ -325,11 +384,12 @@ exports.getTeams = async (req, res) => {
 
 exports.transferLeadership = async (req, res) => {
   try {
-    const { currentLeaderId, newLeaderId } = req.body;
+    const { userId } = req.user;
+    const { newLeaderEmail } = req.body;
 
     // Vérifier si l'utilisateur actuel est bien le chef d'équipe
     const currentLeader = await prisma.etudiant.findUnique({
-      where: { id: currentLeaderId },
+      where: { id: userId },
       include: { equipe: true },
     });
 
@@ -339,13 +399,19 @@ exports.transferLeadership = async (req, res) => {
         .json({ message: "Vous n'êtes pas le chef d'équipe." });
     }
 
-    // Vérifier si le nouveau chef est membre de la même équipe
+    // Rechercher le nouveau chef par email
     const newLeader = await prisma.etudiant.findUnique({
-      where: { id: newLeaderId },
+      where: { email: newLeaderEmail },
       include: { equipe: true },
     });
 
-    if (!newLeader || newLeader.equipeId !== currentLeader.equipeId) {
+    if (!newLeader) {
+      return res.status(404).json({
+        message: "L'utilisateur spécifié n'existe pas.",
+      });
+    }
+
+    if (!newLeader.equipeId || newLeader.equipeId !== currentLeader.equipeId) {
       return res.status(400).json({
         message: "Le nouveau chef doit être membre de la même équipe.",
       });
@@ -354,11 +420,11 @@ exports.transferLeadership = async (req, res) => {
     // Effectuer le transfert de leadership
     await prisma.$transaction([
       prisma.etudiant.update({
-        where: { id: currentLeaderId },
+        where: { id: userId },
         data: { chefEquipe: false },
       }),
       prisma.etudiant.update({
-        where: { id: newLeaderId },
+        where: { id: newLeader.id },
         data: { chefEquipe: true },
       }),
     ]);

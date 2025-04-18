@@ -29,6 +29,13 @@ router.get(
   isAdmin,
   equipeController.getTeamsForAdmin
 );
+router.put(
+  "/transferLeadership",
+  authenticateToken,
+  equipeController.transferLeadership
+);
 router.put("/minMaxMembers", authenticateToken, isAdmin, minMaxMembers);
+
+router.delete("/delete/:equipeId", authenticateToken, isLeader, equipeController.deleteEquipe);
 
 module.exports = router;
