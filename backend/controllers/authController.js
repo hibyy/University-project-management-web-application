@@ -243,26 +243,57 @@ exports.changePassword = async (req, res) => {
     const userId = req.user.userId;
     const { oldPassword, newPassword } = req.body;
 
-    const user = await prisma.etudiant.findUnique({ where: { id: userId } });
-    if (!user) {
+    // Chercher l'utilisateur dans toutes les tables
+    const [admin, entreprise, enseignant, etudiant] = await Promise.all([
+      prisma.admin.findFirst({ where: { id: userId } }),
+      prisma.entreprise.findFirst({ where: { id: userId } }),
+      prisma.enseignant.findFirst({ where: { id: userId } }),
+      prisma.etudiant.findFirst({ where: { id: userId } }),
+    ]);
+
+    // Déterminer la table correcte et l'utilisateur
+    let user = null;
+    let table = null;
+
+    if (admin) {
+      user = admin;
+      table = prisma.admin;
+    } else if (entreprise) {
+      user = entreprise;
+      table = prisma.entreprise;
+    } else if (enseignant) {
+      user = enseignant;
+      table = prisma.enseignant;
+    } else if (etudiant) {
+      user = etudiant;
+      table = prisma.etudiant;
+    }
+
+    if (!user || !table) {
       return res.status(404).json({ error: "Utilisateur introuvable" });
     }
 
-    const oldIsCorrect = bcrypt.compareSync(oldPassword, user.password);
-    console.log("Old password check:", oldIsCorrect);
+    // Vérifier l'ancien mot de passe
+    const oldIsCorrect = bcrypt.compare(oldPassword, user.password);
     if (!oldIsCorrect) {
       return res.status(401).json({ error: "Ancien mot de passe incorrect" });
     }
+
+    // Hacher le nouveau mot de passe
     const hashedPassword = bcrypt.hashSync(newPassword, 10);
-    await prisma.etudiant.update({
+
+    // Mettre à jour le mot de passe
+    await table.update({
       where: { id: userId },
       data: { password: hashedPassword },
     });
+
     return res
       .status(200)
       .json({ message: "Mot de passe modifié avec succès" });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Erreur lors du changement de mot de passe:", error);
+    return res.status(500).json({ error: error.message });
   }
 };
 
@@ -271,31 +302,50 @@ exports.changePassword = async (req, res) => {
 exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
-    const [etudiant, enseignant, entreprise] = await Promise.all([
-      prisma.etudiant.findFirst({ where: { email } }),
+
+    // Chercher l'utilisateur dans toutes les tables
+    const [admin, entreprise, enseignant, etudiant] = await Promise.all([
+      prisma.admin.findFirst({ where: { email } }),
+      prisma.entreprise.findFirst({ where: { email } }),
       prisma.enseignant.findFirst({ where: { email } }),
-      prisma.entreprise.findFirst({ where: { email } })
+      prisma.etudiant.findFirst({ where: { email } }),
     ]);
 
-    const user = etudiant || enseignant || entreprise;
+    // Déterminer la table correcte et l'utilisateur
+    let user = null;
+    if (admin) {
+      user = admin;
+    } else if (entreprise) {
+      user = entreprise;
+    } else if (enseignant) {
+      user = enseignant;
+    } else if (etudiant) {
+      user = etudiant;
+    }
+
     if (!user) {
       return res.status(404).json({ error: "Utilisateur introuvable" });
     }
 
+    // Générer un token JWT
     const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
       expiresIn: "10m",
     });
 
+    // Générer l'URL de réinitialisation
     const resetUrl = `http://localhost:3000/reset-password/${token}`;
     console.log(resetUrl);
-    //envoyer email
+
+    // Envoyer l'email
     await sendEmail({
       email: user.email,
-      subject: "Mot de passe oublié ?",
-      message: `Suivez ce lien pour réinitialiser votre mot de passe : ${resetUrl} (valide pendant 10 minutes seulement)`,
+      subject: "Forgot your password ?",
+      message: `Follow this link to reset your password: ${resetUrl} (valid for 10 minutes only)`,
     });
+
     return res.status(200).json({ message: "Email envoyé" });
   } catch (error) {
+    console.error("Erreur lors de l'envoi de l'email:", error);
     res.status(500).json({ error: error.message });
   }
 };
@@ -307,27 +357,74 @@ exports.resetPassword = async (req, res, next) => {
     const { token } = req.params;
     const { password } = req.body;
 
+    // Vérifier le token
     const decoded = jwt.verify(token, JWT_SECRET);
-
     const hashedPassword = bcrypt.hashSync(password, 10);
 
-    const user = await prisma.etudiant.update({
+    // Variables pour stocker l'utilisateur et son rôle
+    let user = null;
+    let table = null;
+
+    // Chercher l'utilisateur dans toutes les tables
+    const [admin, entreprise, enseignant, etudiant] = await Promise.all([
+      prisma.admin.findUnique({ where: { id: decoded.userId } }),
+      prisma.entreprise.findUnique({ where: { id: decoded.userId } }),
+      prisma.enseignant.findUnique({ where: { id: decoded.userId } }),
+      prisma.etudiant.findUnique({ where: { id: decoded.userId } }),
+    ]);
+
+    // Déterminer la table correcte
+    if (admin) {
+      table = prisma.admin;
+      role = "admin";
+      user = admin;
+    } else if (entreprise) {
+      table = prisma.entreprise;
+      role = "entreprise";
+      user = entreprise;
+    } else if (enseignant) {
+      table = prisma.enseignant;
+      role = "enseignant";
+      user = enseignant;
+    } else if (etudiant) {
+      table = prisma.etudiant;
+      role = "etudiant";
+      user = etudiant;
+    }
+
+    if (!user || !table) {
+      return res.status(404).json({ error: "Utilisateur introuvable" });
+    }
+
+    // Mettre à jour le mot de passe
+    const updatedUser = await table.update({
       where: { id: decoded.userId },
       data: { password: hashedPassword },
     });
+    console.log("Updated user:", updatedUser);
+    if (!updatedUser) {
+      throw new Error("Échec de la mise à jour du mot de passe");
+    }
 
-    req.body.email = user.email;
-    req.body.password = password; //nhtajouh f login
+    console.log("Mot de passe mis à jour pour l'utilisateur:", updatedUser.id);
 
-    res.locals.resetSuccess = true;
+    // Préparer la connexion
+    req.body = {
+      email: updatedUser.email,
+      password, // password non hashé pour le login
+    };
 
-    // login
-    //return this.login(req, res, next);
+    // Connexion automatique
     return exports.login(req, res);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("Erreur lors de la réinitialisation:", error);
+    return res.status(500).json({
+      error: "Erreur lors de la réinitialisation du mot de passe",
+      details: error.message,
+    });
   }
 };
+
 //generer mot de passe aleatoire
 exports.generateRandomPassword = () => {
   const characters =
@@ -392,38 +489,42 @@ The E-project team`,
       });
     } catch (emailError) {
       console.error("Detailed error while sending welcome email:", emailError);
-      
+
       // Delete the company if email sending fails
       try {
         await prisma.entreprise.delete({
           where: { id: entreprise.id },
         });
-        console.log(`Cleaned up company record with ID ${entreprise.id} after email failure`);
+        console.log(
+          `Cleaned up company record with ID ${entreprise.id} after email failure`
+        );
       } catch (deleteError) {
         console.error("Failed to clean up company record:", deleteError);
       }
 
       // Return specific error messages based on the error type
-      if (emailError.code === 'EAUTH') {
+      if (emailError.code === "EAUTH") {
         return res.status(500).json({
-          error: "Email service authentication failed. Please check the email service credentials."
+          error:
+            "Email service authentication failed. Please check the email service credentials.",
         });
-      } else if (emailError.code === 'ESOCKET') {
+      } else if (emailError.code === "ESOCKET") {
         return res.status(500).json({
-          error: "Email server connection error. Please check the server configuration."
+          error:
+            "Email server connection error. Please check the server configuration.",
         });
-      } else if (emailError.code === 'EENVELOPE') {
+      } else if (emailError.code === "EENVELOPE") {
         return res.status(500).json({
-          error: "Invalid email address format provided."
+          error: "Invalid email address format provided.",
         });
-      } else if (emailError.code === 'ETIMEDOUT') {
+      } else if (emailError.code === "ETIMEDOUT") {
         return res.status(500).json({
-          error: "Email server connection timed out. Please try again."
+          error: "Email server connection timed out. Please try again.",
         });
       } else {
         return res.status(500).json({
           error: "Failed to send welcome email. Please try again later.",
-          details: emailError.message
+          details: emailError.message,
         });
       }
     }

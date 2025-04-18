@@ -1,15 +1,7 @@
-const { PrismaClient } = require('@prisma/client');
+const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
-const asyncHandler = require('express-async-handler');
-const nodemailer = require('nodemailer');
-
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USERNAME,
-    pass: process.env.EMAIL_PASSWORD,
-  },
-});
+const asyncHandler = require("express-async-handler");
+const sendEmail = require("../outilles/email");
 
 const getSujets = asyncHandler(async (req, res) => {
   const sujets = await prisma.Sujet.findMany();
@@ -31,22 +23,23 @@ const validateSujet = asyncHandler(async (req, res) => {
     const sujet = await prisma.Sujet.update({
       where: { id: parseInt(id) },
       data: { status },
-      include: { Enseignant: true, Entreprise: true }, 
+      include: { Enseignant: true, Entreprise: true },
     });
 
     // Determine the recipient email (either Enseignant or Entreprise)
-    let email = sujet.enseignantId ? sujet.Enseignant?.email : sujet.Entreprise?.email;
+    let email = sujet.enseignantId
+      ? sujet.Enseignant?.email
+      : sujet.Entreprise?.email;
 
     if (!email) {
       return res.status(404).json({ error: "Subject owner not found" });
     }
-
-    // Send notification email
-    await transporter.sendMail({
-      from: process.env.EMAIL_USERNAME,
-      to: email,
-      subject: `Subject ${status}`,  // ✅ FIXED
-      text: `Your subject "${sujet.titre}" has been ${status}.${reason ? " Reason: " + reason : ""}`, // ✅ FIXED
+    await sendEmail({
+      email,
+      subject: `Subject ${status}`,
+      message: `Your subject "${sujet.titre}" has been ${status}.${
+        reason ? " Reason: " + reason : ""
+      }`,
     });
 
     res.json({ message: `Subject ${status} successfully`, sujet }); // ✅ FIXED
@@ -56,10 +49,8 @@ const validateSujet = asyncHandler(async (req, res) => {
   }
 });
 
-
-
 const getAcceptedSujets = asyncHandler(async (req, res) => {
-  const sujets = await prisma.Sujet.findMany({ where: { status: 'accepted' } });
+  const sujets = await prisma.Sujet.findMany({ where: { status: "accepted" } });
   res.json(sujets);
 });
 
