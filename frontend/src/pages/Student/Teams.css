@@ -90,9 +90,10 @@ opacity: 1;
 }
 
 .selected-skills {
-display: flex;
+display: block; 
 flex-wrap: wrap;
 gap: 6px;
+
 }
 
 .placeholder, .no-skills {
@@ -269,13 +270,13 @@ background-color: rgba(55, 53, 47, 0.16);
 
 /* More specific styles for the edit and dots buttons */
 /* Replace the existing .edit-btn::before styles with this: */
-.edit-btn {
+.editer-btn {
   position: relative;
   width: 24px;
   height: 24px;
 }
 
-.edit-btn::before {
+.editer-btn::before {
   content: "";
   position: absolute;
   width: 19px;
@@ -421,13 +422,13 @@ border-color: rgba(46, 204, 113, 0.2);
   font-size: 12px;
   margin-bottom: 4px;
 }
-/* Add to your Teams.css */
+
 
 /* Main card wrapper adjustments */
 .team-card-wrapper {
   position: relative;
   border-radius: 16px;
-  overflow: hidden; /* Ensures no overflow from compact changes */
+  overflow: visible; /* Ensures no overflow from compact changes */
 }
 
 /* Compact version for leaders/members */

@@ -100,7 +100,7 @@ const TeamCard = ({ userRole = "student", status = "Incomplete" }) => {
           {/* Show actions only for team leader */}
           {userRole === "leader" && (
             <div className="card-actions">
-              <button className="icon-btn edit-btn" title="Edit" />
+              <button className="icon-btn editer-btn" title="Edit" />
               <button className="icon-btn dots-btn" title="More options" />
             </div>
           )}
