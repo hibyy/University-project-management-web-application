@@ -23,7 +23,7 @@ exports.createEquipe = async (req, res) => {
     }
     //sidSara : ajout verification du nombre d'equipes maximal
     // calcul max teams bach nchoufou si on peut creer
-    const studentNiveau = student.niveau;
+    const studentNiveau = parseInt(student.niveau);
     const currentTeamsCount = await prisma.equipe.count({
       where: { niveau: studentNiveau },
     });
