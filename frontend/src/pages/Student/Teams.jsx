@@ -8,7 +8,8 @@ const TeamCard = ({
   teamId,
   isUserTeamLeader = false,
   onStatusUpdate,
-  onSkillsUpdate
+  onSkillsUpdate,
+  onJoinRequest
 }) => {
   // Team data
   const teamLeader = {
@@ -103,6 +104,14 @@ const TeamCard = ({
       setNewSkillInput("");
     }
   };
+
+
+  const handleJoinClick = () => {
+    if (onJoinRequest) {
+      onJoinRequest(teamId);
+    }
+  };
+
   
 
   // Determine if current user is in the team (leader or member)
@@ -313,8 +322,9 @@ const TeamCard = ({
 
       {/* Join Button - only for students not in team */}
       {showJoinButton && (
-        <div className="task-new-card">
-          <button className="task-new-btn">
+        <div className="Join-new-team">
+          <button className="Join-new-btn"
+          onClick={handleJoinClick}>
             <span className="plus-icon">＋</span> Request to Join
           </button>
         </div>

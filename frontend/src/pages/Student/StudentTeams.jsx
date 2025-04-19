@@ -180,6 +180,26 @@ export default function StudentTeams() {
     }
   };
 
+  const handleJoinRequest = async (teamId) => {
+    try {
+      const response = await axios.post('/api/invitations/send', {
+        equipeId: teamId
+      }, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+
+      if (response.data.message) {
+        alert(response.data.message);
+        // You might want to use a toast notification instead of alert
+      }
+    } catch (error) {
+      console.error("Error sending join request:", error);
+      alert(error.response?.data?.message || "Failed to send join request");
+    }
+  };
+
   return (
     <div className="admincontainer">
       <SidebarByUser role="etudiant" />
@@ -206,6 +226,7 @@ export default function StudentTeams() {
               isUserTeamLeader={userRole === 'leader' && userTeamId === team.id}
               onStatusUpdate={handleTeamStatusUpdate}
               onSkillsUpdate={handleTeamSkillsUpdate}
+              onJoinRequest={handleJoinRequest}
             />
             ))}
             
