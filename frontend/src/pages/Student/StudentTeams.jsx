@@ -6,11 +6,17 @@ import Search from '/Users/mac/Gestion_Projets/frontend/src/components/Search';
 import TeamCard from '/Users/mac/Gestion_Projets/frontend/src/pages/Student/Teams';
 import axios from 'axios';
 
+const api = axios.create({
+  baseURL: process.env.REACT_APP_API_URL,
+  withCredentials: true,
+});
+
 export default function StudentTeams() {
   const [user, setUser] = useState(null);
   const [userRole, setUserRole] = useState('student');
   const [userTeamId, setUserTeamId] = useState(null);
   const [userTeamStatus, setUserTeamStatus] = useState('Incomplete');
+  const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
@@ -28,10 +34,57 @@ export default function StudentTeams() {
             setUserRole(isTeamLeader ? 'leader' : 'member');
             setUserTeamId(parseInt(equipeId));
             setUserTeamStatus(teamStatus || 'Incomplete');
+            
+            // Fetch the actual team data
+            const teamResponse = await api.get(`/equipes/${equipeId}`, {
+              headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+              }
+            });
+            
+            
+            const teamData = teamResponse.data;
+            
+            // Format the team data for the TeamCard component
+            const formattedTeam = {
+              id: teamData.id,
+              name: teamData.nom || `Team ${teamData.id}`,
+              status: teamData.status || 'Incomplete',
+              skills: teamData.skillsRequired || [],
+              members: teamData.membres?.map(member => ({
+                id: member.id,
+                name: `${member.nom} ${member.prenom}`,
+                role: member.id === teamData.chefId ? 'Team Leader' : 'Member',
+                avatarUrl: member.profileImageUrl || 
+                  `https://ui-avatars.com/api/?name=${member.nom}+${member.prenom}`
+              })) || []
+            };
+            
+            setTeams([formattedTeam]);
+          } else {
+            // If user doesn't have a team, fetch available teams
+            const availableTeamsResponse = await api.get('/equipes/available', {
+              headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+              }
+            });
+            
+            const availableTeams = availableTeamsResponse.data.map(team => ({
+              id: team.id,
+              name: team.nom || `Team ${team.id}`,
+              status: team.status || 'Incomplete',
+              skills: team.skillsRequired || [],
+              members: team.membres?.map(member => ({
+                id: member.id,
+                name: `${member.nom} ${member.prenom}`,
+                role: member.id === team.chefId ? 'Team Leader' : 'Member',
+                avatarUrl: member.profileImageUrl || 
+                  `https://ui-avatars.com/api/?name=${member.nom}+${member.prenom}`
+              })) || []
+            }));
+            
+            setTeams(availableTeams);
           }
-          
-          // In a real app, you would fetch teams data from API here
-          await new Promise(resolve => setTimeout(resolve, 500)); // Simulate API call
         }
       } catch (error) {
         console.error("Error loading data:", error);
@@ -43,99 +96,10 @@ export default function StudentTeams() {
     fetchData();
   }, []);
 
-  const getStaticTeams = () => {
-    const baseTeams = [];
-    const currentUserId = user?.id || 1;
-    
-    // Current user's team if they're in one
-    if (userRole !== 'student') {
-      baseTeams.push({
-        id: userTeamId,
-        name: "My Team",
-        status: userTeamStatus,
-        skills: ["React", "Node.js", "UI Design"],
-        members: [
-          {
-            id: currentUserId,
-            name: `${user?.nom || 'You'} ${user?.prenom || ''}`,
-            role: userRole === 'leader' ? 'Team Leader' : 'Member',
-            avatarUrl: user?.profileImageUrl || `https://ui-avatars.com/api/?name=${user?.nom}+${user?.prenom}`
-          },
-          {
-            id: 2,
-            name: "Alex Johnson",
-            role: "Backend Developer",
-            avatarUrl: "https://ui-avatars.com/api/?name=Alex+J"
-          },
-          {
-            id: 3,
-            name: "Sam Wilson",
-            role: "UI Designer",
-            avatarUrl: "https://ui-avatars.com/api/?name=Sam+W"
-          }
-        ]
-      });
-    }
-    
-    // Other available teams (only shown to students without a team)
-    if (userRole === 'student') {
-      baseTeams.push(
-        {
-          id: 101,
-          name: "Team Beta",
-          status: "Complete",
-          skills: ["React", "Figma"],
-          members: [
-            {
-              id: 4,
-              name: "Taylor Swift",
-              role: "Team Leader",
-              avatarUrl: "https://ui-avatars.com/api/?name=Taylor+S"
-            },
-            {
-              id: 5,
-              name: "Jamie Lee",
-              role: "Frontend Developer",
-              avatarUrl: "https://ui-avatars.com/api/?name=Jamie+L"
-            }
-          ]
-        },
-        {
-          id: 102,
-          name: "Team Gamma",
-          status: "Incomplete",
-          skills: ["Node.js", "SQL", "Prisma"],
-          members: [
-            {
-              id: 6,
-              name: "Chris Evans",
-              role: "Team Leader",
-              avatarUrl: "https://ui-avatars.com/api/?name=Chris+E"
-            },
-            {
-              id: 7,
-              name: "Patricia Clark",
-              role: "Backend Developer",
-              avatarUrl: "https://ui-avatars.com/api/?name=Patricia+C"
-            }
-          ]
-        }
-      );
-    }
-    
-    return baseTeams;
-  };
-
-  const teams = getStaticTeams();
-
-  if (loading) {
-    return <div className="loading-container">Loading teams...</div>;
-  }
   const handleTeamStatusUpdate = async (teamId, newStatus) => {
     try {
-      const response = await axios.put(`/api/equipes/${teamId}`, {
+      const response = await api.put(`/equipes/${teamId}`, {
         status: newStatus,
-        // Keep existing skills (we'll handle skills separately)
         skillsRequired: teams.find(t => t.id === teamId)?.skills || []
       }, {
         headers: {
@@ -143,27 +107,24 @@ export default function StudentTeams() {
         }
       });
 
-      // Update local state if successful
       if (response.data.team) {
         setUserTeamStatus(response.data.team.status);
         localStorage.setItem("teamStatus", response.data.team.status);
         
-        // Show any warnings from the server
-        if (response.data.warning) {
-          console.warn(response.data.warning);
-          // You might want to show this to the user with a toast notification
-        }
+        // Update the team in state
+        setTeams(teams.map(team => 
+          team.id === teamId ? {...team, status: response.data.team.status} : team
+        ));
       }
     } catch (error) {
       console.error("Error updating team status:", error);
-      // Handle error (show notification to user)
     }
   };
 
   const handleTeamSkillsUpdate = async (teamId, newSkills) => {
     try {
-      const response = await axios.put(`/api/equipes/${teamId}`, {
-        status: userTeamStatus, // Keep existing status
+      const response = await api.put(`/equipes/${teamId}`, {
+        status: userTeamStatus,
         skillsRequired: newSkills
       }, {
         headers: {
@@ -172,8 +133,10 @@ export default function StudentTeams() {
       });
 
       if (response.data.team) {
-        // Update local state if needed
-        // Note: In a real app, you might want to refresh the teams data
+        // Update the team in state
+        setTeams(teams.map(team => 
+          team.id === teamId ? {...team, skillsRequired: response.data.team.skillsRequired} : team
+        ));
       }
     } catch (error) {
       console.error("Error updating team skills:", error);
@@ -182,7 +145,7 @@ export default function StudentTeams() {
 
   const handleJoinRequest = async (teamId) => {
     try {
-      const response = await axios.post('/api/invitations/send', {
+      const response = await api.post('/invitations/send', {
         equipeId: teamId
       }, {
         headers: {
@@ -192,13 +155,16 @@ export default function StudentTeams() {
 
       if (response.data.message) {
         alert(response.data.message);
-        // You might want to use a toast notification instead of alert
       }
     } catch (error) {
       console.error("Error sending join request:", error);
       alert(error.response?.data?.message || "Failed to send join request");
     }
   };
+
+  if (loading) {
+    return <div className="loading-container">Loading teams...</div>;
+  }
 
   return (
     <div className="admincontainer">
@@ -216,18 +182,19 @@ export default function StudentTeams() {
           <div className="teams-grid">
             {teams.map(team => (
               <TeamCard
-              key={team.id}
-              userRole={userRole}
-              status={team.status}
-              skills={team.skills}
-              members={team.members}
-              isCurrentUserTeam={userTeamId === team.id}
-              teamId={team.id}
-              isUserTeamLeader={userRole === 'leader' && userTeamId === team.id}
-              onStatusUpdate={handleTeamStatusUpdate}
-              onSkillsUpdate={handleTeamSkillsUpdate}
-              onJoinRequest={handleJoinRequest}
-            />
+                key={team.id}
+                teamName={team.name}
+                userRole={userRole}
+                status={team.status}
+                skills={team.skills}
+                members={team.members}
+                isCurrentUserTeam={userTeamId === team.id}
+                teamId={team.id}
+                isUserTeamLeader={userRole === 'leader' && userTeamId === team.id}
+                onStatusUpdate={handleTeamStatusUpdate}
+                onSkillsUpdate={handleTeamSkillsUpdate}
+                onJoinRequest={handleJoinRequest}
+              />
             ))}
             
             {userRole === 'student' && teams.length === 0 && (

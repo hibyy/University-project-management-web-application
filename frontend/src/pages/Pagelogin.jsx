@@ -5,8 +5,8 @@ import './Pagelogin.css';
 import Logo from '../components/Logo';
 
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL, // Set in .env file
-  withCredentials: true, // For cookies
+  baseURL: process.env.REACT_APP_API_URL,
+  withCredentials: true,
 });
 
 export default function Pagelogin() {
@@ -15,54 +15,59 @@ export default function Pagelogin() {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  // In Pagelogin.js, update the login handler to store all needed data
-const handleLogin = async (e) => {
-  e.preventDefault();
-  setError("");
-  
-  try {
-    const response = await api.post("/login", {
-      email,
-      password,
-    });
-    console.log("Login successful:", response.data);
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError("");
     
-    const { token, user } = response.data;
+    try {
+      const response = await api.post("/login", {
+        email,
+        password,
+      });
+      
+      const { token, user } = response.data;
 
-    // Store all necessary data in localStorage
-    localStorage.setItem("token", token);
-    localStorage.setItem("user", JSON.stringify(user));
-    localStorage.setItem("userEmail", user.email);
-    
-    // Store team information if user is a student
-    if (user.role === "etudiant") {
-      localStorage.setItem("equipeId", user.equipeId || '');
-      localStorage.setItem("chefEquipe", user.chefEquipe ? 'true' : 'false');
-    }
+      // Store all necessary data in localStorage
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+      localStorage.setItem("userEmail", user.email);
+      
+      // Store team information if user is a student
+      if (user.role === "etudiant") {
+        localStorage.setItem("equipeId", user.equipeId || '');
+        localStorage.setItem("chefEquipe", user.chefEquipe ? 'true' : 'false');
+        localStorage.setItem("teamStatus", user.equipe?.status || 'Incomplete');
+        
+        // Store team skills if available
+        if (user.equipe?.skillsRequired) {
+          localStorage.setItem("teamSkills", JSON.stringify(user.equipe.skillsRequired));
+        }
+      }
 
-    // Redirect based on role
-    switch(user.role) {
-      case "admin":
-        navigate("/Admin");
-        break;
-      case "etudiant":
-        navigate("/Student");
-        break;
-      case "enseignant":
-        navigate("/Professor");
-        break;
-      case "entreprise":
-        navigate("/Company");
-        break;
-      default:
-        navigate("/");
+      // Redirect based on role
+      switch(user.role) {
+        case "admin":
+          navigate("/Admin");
+          break;
+        case "etudiant":
+          navigate("/Student");
+          break;
+        case "enseignant":
+          navigate("/Professor");
+          break;
+        case "entreprise":
+          navigate("/Company");
+          break;
+        default:
+          navigate("/");
+      }
+      
+    } catch (error) {
+      console.error("Login error:", error.response?.data || error.message);
+      setError(error.response?.data?.error || "Login failed. Please try again.");
     }
-    
-  } catch (error) {
-    console.error("Login error:", error.response?.data || error.message);
-    setError(error.response?.data?.error || "Login failed. Please try again.");
-  }
-};
+  };
+
   return (
     <>
       <div className="sidelogo"><Logo /></div>

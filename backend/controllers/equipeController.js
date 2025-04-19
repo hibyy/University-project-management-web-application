@@ -485,3 +485,66 @@ exports.minMaxMembers = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+
+
+exports.getEquipeById = async (req, res) => {
+  try {
+    const { equipeId } = req.params;
+
+    // Use Prisma to find the team by ID
+    const equipe = await prisma.equipe.findUnique({
+      where: { id: parseInt(equipeId) },
+      include: {
+        etudiants: {
+          select: {
+            id: true,
+            nom: true,
+            prenom: true,
+            email: true,
+            chefEquipe: true,
+            skills: true,
+            profileImageUrl: true,
+          },
+        },
+        projet: {
+          select: {
+            id: true,
+            sujetId: true,
+            encadrantId: true,
+            dateDebut: true,
+            dateFin: true,
+            Sujet: {
+              select: {
+                titre: true,
+                description: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!equipe) {
+      return res.status(404).json({ message: "Team not found" });
+    }
+
+    const formattedTeam = {
+      id: equipe.id,
+      niveau: equipe.niveau,
+      specialite: equipe.specialite,
+      status: equipe.status,
+      skillsRequired: equipe.skillsRequired,
+      minMembers: equipe.minMembers,
+      maxMembers: equipe.maxMembers,
+      membres: equipe.etudiants.filter((etudiant) => !etudiant.chefEquipe),
+      chefEquipe: equipe.etudiants.find((etudiant) => etudiant.chefEquipe) || null,
+      projet: equipe.projet,
+    };
+
+    res.status(200).json(formattedTeam);
+  } catch (error) {
+    console.error("Error fetching team:", error);
+    res.status(500).json({ message: "Error fetching team", error: error.message });
+  }
+};
+

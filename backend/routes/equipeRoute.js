@@ -23,6 +23,8 @@ router.put(
 router.post("/leave", authenticateToken, equipeController.leaveTeam);
 
 router.get("/teams", authenticateToken, equipeController.getTeams);
+router.get("/equipes/:equipeId", authenticateToken, equipeController.getEquipeById);
+
 router.get(
   "/admin/teams",
   authenticateToken,

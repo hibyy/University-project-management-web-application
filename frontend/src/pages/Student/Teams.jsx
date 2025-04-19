@@ -2,8 +2,11 @@ import React, { useState } from "react";
 import "./Teams.css";
 
 const TeamCard = ({ 
+  teamName = "Team",
   userRole = "student", 
   status = "Incomplete", 
+  skills = [],
+  members = [],
   isCurrentUserTeam = false,
   teamId,
   isUserTeamLeader = false,
@@ -11,29 +14,6 @@ const TeamCard = ({
   onSkillsUpdate,
   onJoinRequest
 }) => {
-  // Team data
-  const teamLeader = {
-    id: 1,
-    name: "★ HAMMADOUCHE Manar",
-    role: "Team Leader",
-    avatarUrl: "https://ui-avatars.com/api/?name=HAMMADOUCHE+M&background=4e73df"
-  };
-
-  const [members] = useState([
-    {
-      id: 2,
-      name: "HOUARI Sara",
-      role: "Backend Developer",
-      avatarUrl: "https://ui-avatars.com/api/?name=HOUARI+S&background=1cc88a"
-    },
-    {
-      id: 3,
-      name: "Imene",
-      role: "UI Designer",
-      avatarUrl: "https://ui-avatars.com/api/?name=Imene+M&background=f6c23e"
-    }
-  ]);
-
   // Status options
   const statusOptions = [
     { value: "COMPLET", label: "Complete", color: "#E6F0E8", textColor: "#365D3D" },
@@ -51,8 +31,6 @@ const TeamCard = ({
     }
   };
 
-  
-
   // Skills options
   const initialSkillsOptions = [
     { value: "React", color: "#A7F3D0", textColor: "#065F46" },
@@ -62,7 +40,7 @@ const TeamCard = ({
     { value: "SQL", color: "#FDE68A", textColor: "#92400E" }
   ];
   const [skillsOptions, setSkillsOptions] = useState(initialSkillsOptions);
-  const [selectedSkills, setSelectedSkills] = useState(["React", "Node.js"]);
+  const [selectedSkills, setSelectedSkills] = useState(skills);
   const [showSkillsDropdown, setShowSkillsDropdown] = useState(false);
   const [newSkillInput, setNewSkillInput] = useState("");
 
@@ -102,9 +80,13 @@ const TeamCard = ({
       setSkillsOptions([...skillsOptions, newSkill]);
       setSelectedSkills([...selectedSkills, newSkillInput]);
       setNewSkillInput("");
+      
+      // Update skills in the backend
+      if (onSkillsUpdate) {
+        onSkillsUpdate(teamId, [...selectedSkills, newSkillInput]);
+      }
     }
   };
-
 
   const handleJoinClick = () => {
     if (onJoinRequest) {
@@ -112,20 +94,21 @@ const TeamCard = ({
     }
   };
 
-  
-
   // Determine if current user is in the team (leader or member)
   const isCurrentUserInTeam = isCurrentUserTeam || ["leader", "member"].includes(userRole);
   const showJoinButton = userRole === "student" && !isCurrentUserTeam;
   const isCompactCard = !showJoinButton;
 
+  // Find the team leader
+  const teamLeader = members.find(member => member.role === 'Team Leader');
+  const regularMembers = members.filter(member => member.role !== 'Team Leader');
 
   return (
     <div className={`team-card-wrapper ${selectedStatus === "Complete" ? "complete" : ""}`}>
       <div className={`team-info-card ${isCompactCard ? "compact" : ""}`}>
         <div className="card-header">
           <h3>
-            {isCurrentUserTeam ? `My Team: ${teamId}` : `Team: ${teamId}`}
+            {isCurrentUserTeam ? `My Team: ${teamName}` : `Team: ${teamName}`}
           </h3>
           
           {/* Show actions only for team leader */}
@@ -140,7 +123,7 @@ const TeamCard = ({
         {/* Status Section */}
         <div className="property-section">
           <div className="property-label">Status</div>
-          {userRole === "leader" ? (
+          {isUserTeamLeader ? (
             <div className="dropdown-container">
               <div 
                 className="status-display clickable-field"
@@ -194,7 +177,7 @@ const TeamCard = ({
         {/* Skills Section */}
         <div className="property-section">
           <div className="property-label">Skills Required</div>
-          {userRole === "leader" ? (
+          {isUserTeamLeader ? (
             <div className="dropdown-container">
               <div 
                 className="skills-display clickable-field"
@@ -285,17 +268,19 @@ const TeamCard = ({
         <div className="property-section">
           <div className="property-label">Team Members</div>
           <div className="team-avatars">
-            <a
-              href={`/profile/${teamLeader.id}`}
-              className="avatar-link leader"
-              title={`${teamLeader.name} (${teamLeader.role})`}
-            >
-              <span className="avatar avatar-gold">
-                <img src={teamLeader.avatarUrl} alt={teamLeader.name} />
-              </span>
-            </a>
+            {teamLeader && (
+              <a
+                href={`/profile/${teamLeader.id}`}
+                className="avatar-link leader"
+                title={`${teamLeader.name} (${teamLeader.role})`}
+              >
+                <span className="avatar avatar-gold">
+                  <img src={teamLeader.avatarUrl} alt={teamLeader.name} />
+                </span>
+              </a>
+            )}
 
-            {members.map((member) => (
+            {regularMembers.map((member) => (
               <a
                 key={member.id}
                 href={`/profile/${member.id}`}
@@ -323,8 +308,7 @@ const TeamCard = ({
       {/* Join Button - only for students not in team */}
       {showJoinButton && (
         <div className="Join-new-team">
-          <button className="Join-new-btn"
-          onClick={handleJoinClick}>
+          <button className="Join-new-btn" onClick={handleJoinClick}>
             <span className="plus-icon">＋</span> Request to Join
           </button>
         </div>
