@@ -9,27 +9,39 @@ export default function StudentTeams() {
   const [user, setUser] = useState(null);
   const [userRole, setUserRole] = useState('student');
   const [userTeamId, setUserTeamId] = useState(null);
+  const [userTeamStatus, setUserTeamStatus] = useState('Incomplete');
+  const [loading, setLoading] = useState(true);
   
   useEffect(() => {
-    // Get user data from localStorage
-    const storedUser = JSON.parse(localStorage.getItem("user"));
-    const equipeId = localStorage.getItem("equipeId");
-    const isTeamLeader = localStorage.getItem("chefEquipe") === 'true';
-    
-    if (storedUser) {
-      setUser(storedUser);
-      
-      // Determine user role and team ID
-      if (equipeId) {
-        setUserRole(isTeamLeader ? 'leader' : 'member');
-        setUserTeamId(parseInt(equipeId));
-      } else {
-        setUserRole('student');
+    const fetchData = async () => {
+      try {
+        const storedUser = JSON.parse(localStorage.getItem("user"));
+        const equipeId = localStorage.getItem("equipeId");
+        const isTeamLeader = localStorage.getItem("chefEquipe") === 'true';
+        const teamStatus = localStorage.getItem("teamStatus");
+        
+        if (storedUser) {
+          setUser(storedUser);
+          
+          if (equipeId) {
+            setUserRole(isTeamLeader ? 'leader' : 'member');
+            setUserTeamId(parseInt(equipeId));
+            setUserTeamStatus(teamStatus || 'Incomplete');
+          }
+          
+          // In a real app, you would fetch teams data from API here
+          await new Promise(resolve => setTimeout(resolve, 500)); // Simulate API call
+        }
+      } catch (error) {
+        console.error("Error loading data:", error);
+      } finally {
+        setLoading(false);
       }
-    }
+    };
+    
+    fetchData();
   }, []);
 
-  // Static team data based on user role
   const getStaticTeams = () => {
     const baseTeams = [];
     const currentUserId = user?.id || 1;
@@ -39,7 +51,7 @@ export default function StudentTeams() {
       baseTeams.push({
         id: userTeamId,
         name: "My Team",
-        status: "Incomplete",
+        status: userTeamStatus,
         skills: ["React", "Node.js", "UI Design"],
         members: [
           {
@@ -50,15 +62,15 @@ export default function StudentTeams() {
           },
           {
             id: 2,
-            name: "Team Member 1",
-            role: "Developer",
-            avatarUrl: "https://ui-avatars.com/api/?name=Member+1"
+            name: "Alex Johnson",
+            role: "Backend Developer",
+            avatarUrl: "https://ui-avatars.com/api/?name=Alex+J"
           },
           {
             id: 3,
-            name: "Team Member 2",
-            role: "Designer",
-            avatarUrl: "https://ui-avatars.com/api/?name=Member+2"
+            name: "Sam Wilson",
+            role: "UI Designer",
+            avatarUrl: "https://ui-avatars.com/api/?name=Sam+W"
           }
         ]
       });
@@ -66,34 +78,58 @@ export default function StudentTeams() {
     
     // Other available teams (only shown to students without a team)
     if (userRole === 'student') {
-      for (let i = 1; i <= 3; i++) {
-        baseTeams.push({
-          id: i + 100, // Different ID range for other teams
-          name: `Team ${i + 100}`,
-          status: i % 2 === 0 ? "Complete" : "Incomplete",
-          skills: ["React", "Node.js", "Figma"].slice(0, i + 1),
+      baseTeams.push(
+        {
+          id: 101,
+          name: "Team Beta",
+          status: "Complete",
+          skills: ["React", "Figma"],
           members: [
             {
-              id: i * 10 + 1,
-              name: `Team Leader ${i + 100}`,
+              id: 4,
+              name: "Taylor Swift",
               role: "Team Leader",
-              avatarUrl: `https://ui-avatars.com/api/?name=Leader+${i + 100}`
+              avatarUrl: "https://ui-avatars.com/api/?name=Taylor+S"
             },
             {
-              id: i * 10 + 2,
-              name: `Member ${i + 100}`,
-              role: "Developer",
-              avatarUrl: `https://ui-avatars.com/api/?name=Member+${i + 100}`
+              id: 5,
+              name: "Jamie Lee",
+              role: "Frontend Developer",
+              avatarUrl: "https://ui-avatars.com/api/?name=Jamie+L"
             }
           ]
-        });
-      }
+        },
+        {
+          id: 102,
+          name: "Team Gamma",
+          status: "Incomplete",
+          skills: ["Node.js", "SQL", "Prisma"],
+          members: [
+            {
+              id: 6,
+              name: "Chris Evans",
+              role: "Team Leader",
+              avatarUrl: "https://ui-avatars.com/api/?name=Chris+E"
+            },
+            {
+              id: 7,
+              name: "Patricia Clark",
+              role: "Backend Developer",
+              avatarUrl: "https://ui-avatars.com/api/?name=Patricia+C"
+            }
+          ]
+        }
+      );
     }
     
     return baseTeams;
   };
 
   const teams = getStaticTeams();
+
+  if (loading) {
+    return <div className="loading-container">Loading teams...</div>;
+  }
 
   return (
     <div className="admincontainer">

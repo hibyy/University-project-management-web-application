@@ -6,7 +6,8 @@ const TeamCard = ({
   status = "Incomplete", 
   isCurrentUserTeam = false,
   teamId,
-  isUserTeamLeader = false
+  isUserTeamLeader = false,
+  onStatusUpdate
 }) => {
   // Team data
   const teamLeader = {
@@ -33,11 +34,20 @@ const TeamCard = ({
 
   // Status options
   const statusOptions = [
-    { value: "Complete", color: "#E6F0E8", textColor: "#365D3D" },
-    { value: "Incomplete", color: "#FEE2E2", textColor: "#B91C1C" }
+    { value: "COMPLET", label: "Complete", color: "#E6F0E8", textColor: "#365D3D" },
+    { value: "INCOMPLET", label: "Incomplete", color: "#FEE2E2", textColor: "#B91C1C" }
   ];
-  const [selectedStatus, setSelectedStatus] = useState(status);
+  const [selectedStatus, setSelectedStatus] = useState(
+    statusOptions.find(opt => opt.value === status)?.value || "INCOMPLET"
+  );
   const [showStatusDropdown, setShowStatusDropdown] = useState(false);
+
+  const handleStatusChange = (newStatus) => {
+    setSelectedStatus(newStatus);
+    if (onStatusUpdate) {
+      onStatusUpdate(teamId, newStatus);
+    }
+  };
 
   // Skills options
   const initialSkillsOptions = [
@@ -145,7 +155,7 @@ const TeamCard = ({
                         color: option.textColor,
                       }}
                       onClick={() => {
-                        setSelectedStatus(option.value);
+                        handleStatusChange(option.value);
                         setShowStatusDropdown(false);
                       }}
                     >
