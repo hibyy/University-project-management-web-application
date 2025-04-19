@@ -4,6 +4,7 @@ import SidebarByUser from '/Users/mac/Gestion_Projets/frontend/src/components/Si
 import { useEffect, useState } from 'react';
 import Search from '/Users/mac/Gestion_Projets/frontend/src/components/Search';
 import TeamCard from '/Users/mac/Gestion_Projets/frontend/src/pages/Student/Teams';
+import axios from 'axios';
 
 export default function StudentTeams() {
   const [user, setUser] = useState(null);
@@ -130,6 +131,54 @@ export default function StudentTeams() {
   if (loading) {
     return <div className="loading-container">Loading teams...</div>;
   }
+  const handleTeamStatusUpdate = async (teamId, newStatus) => {
+    try {
+      const response = await axios.put(`/api/equipes/${teamId}`, {
+        status: newStatus,
+        // Keep existing skills (we'll handle skills separately)
+        skillsRequired: teams.find(t => t.id === teamId)?.skills || []
+      }, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+
+      // Update local state if successful
+      if (response.data.team) {
+        setUserTeamStatus(response.data.team.status);
+        localStorage.setItem("teamStatus", response.data.team.status);
+        
+        // Show any warnings from the server
+        if (response.data.warning) {
+          console.warn(response.data.warning);
+          // You might want to show this to the user with a toast notification
+        }
+      }
+    } catch (error) {
+      console.error("Error updating team status:", error);
+      // Handle error (show notification to user)
+    }
+  };
+
+  const handleTeamSkillsUpdate = async (teamId, newSkills) => {
+    try {
+      const response = await axios.put(`/api/equipes/${teamId}`, {
+        status: userTeamStatus, // Keep existing status
+        skillsRequired: newSkills
+      }, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+
+      if (response.data.team) {
+        // Update local state if needed
+        // Note: In a real app, you might want to refresh the teams data
+      }
+    } catch (error) {
+      console.error("Error updating team skills:", error);
+    }
+  };
 
   return (
     <div className="admincontainer">
@@ -147,15 +196,17 @@ export default function StudentTeams() {
           <div className="teams-grid">
             {teams.map(team => (
               <TeamCard
-                key={team.id}
-                userRole={userRole}
-                status={team.status}
-                skills={team.skills}
-                members={team.members}
-                isCurrentUserTeam={userTeamId === team.id}
-                teamId={team.id}
-                isUserTeamLeader={userRole === 'leader' && userTeamId === team.id}
-              />
+              key={team.id}
+              userRole={userRole}
+              status={team.status}
+              skills={team.skills}
+              members={team.members}
+              isCurrentUserTeam={userTeamId === team.id}
+              teamId={team.id}
+              isUserTeamLeader={userRole === 'leader' && userTeamId === team.id}
+              onStatusUpdate={handleTeamStatusUpdate}
+              onSkillsUpdate={handleTeamSkillsUpdate}
+            />
             ))}
             
             {userRole === 'student' && teams.length === 0 && (

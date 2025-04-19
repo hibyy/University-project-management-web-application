@@ -7,7 +7,8 @@ const TeamCard = ({
   isCurrentUserTeam = false,
   teamId,
   isUserTeamLeader = false,
-  onStatusUpdate
+  onStatusUpdate,
+  onSkillsUpdate
 }) => {
   // Team data
   const teamLeader = {
@@ -42,12 +43,14 @@ const TeamCard = ({
   );
   const [showStatusDropdown, setShowStatusDropdown] = useState(false);
 
-  const handleStatusChange = (newStatus) => {
+  const handleStatusChange = async (newStatus) => {
     setSelectedStatus(newStatus);
     if (onStatusUpdate) {
-      onStatusUpdate(teamId, newStatus);
+      await onStatusUpdate(teamId, newStatus);
     }
   };
+
+  
 
   // Skills options
   const initialSkillsOptions = [
@@ -100,6 +103,7 @@ const TeamCard = ({
       setNewSkillInput("");
     }
   };
+  
 
   // Determine if current user is in the team (leader or member)
   const isCurrentUserInTeam = isCurrentUserTeam || ["leader", "member"].includes(userRole);
