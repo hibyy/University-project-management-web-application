@@ -1,7 +1,13 @@
 import React, { useState } from "react";
 import "./Teams.css";
 
-const TeamCard = ({ userRole = "student", status = "Incomplete", isCurrentUserTeam = false }) => {
+const TeamCard = ({ 
+  userRole = "student", 
+  status = "Incomplete", 
+  isCurrentUserTeam = false,
+  teamId,
+  isUserTeamLeader = false
+}) => {
   // Team data
   const teamLeader = {
     id: 1,
@@ -95,10 +101,12 @@ const TeamCard = ({ userRole = "student", status = "Incomplete", isCurrentUserTe
     <div className={`team-card-wrapper ${selectedStatus === "Complete" ? "complete" : ""}`}>
       <div className={`team-info-card ${isCompactCard ? "compact" : ""}`}>
         <div className="card-header">
-          <h3>Team: ID</h3>
+          <h3>
+            {isCurrentUserTeam ? `My Team: ${teamId}` : `Team: ${teamId}`}
+          </h3>
           
           {/* Show actions only for team leader */}
-          {userRole === "leader" && (
+          {isUserTeamLeader && (
             <div className="card-actions">
               <button className="icon-btn editer-btn" title="Edit" />
               <button className="icon-btn dots-btn" title="More options" />

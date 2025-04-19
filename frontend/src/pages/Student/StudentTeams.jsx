@@ -7,7 +7,8 @@ import TeamCard from '/Users/mac/Gestion_Projets/frontend/src/pages/Student/Team
 
 export default function StudentTeams() {
   const [user, setUser] = useState(null);
-  const [userRole, setUserRole] = useState('student'); // 'leader', 'member', or 'student'
+  const [userRole, setUserRole] = useState('student');
+  const [userTeamId, setUserTeamId] = useState(null);
   
   useEffect(() => {
     // Get user data from localStorage
@@ -18,9 +19,10 @@ export default function StudentTeams() {
     if (storedUser) {
       setUser(storedUser);
       
-      // Determine user role
+      // Determine user role and team ID
       if (equipeId) {
         setUserRole(isTeamLeader ? 'leader' : 'member');
+        setUserTeamId(parseInt(equipeId));
       } else {
         setUserRole('student');
       }
@@ -35,7 +37,7 @@ export default function StudentTeams() {
     // Current user's team if they're in one
     if (userRole !== 'student') {
       baseTeams.push({
-        id: 1,
+        id: userTeamId,
         name: "My Team",
         status: "Incomplete",
         skills: ["React", "Node.js", "UI Design"],
@@ -66,22 +68,22 @@ export default function StudentTeams() {
     if (userRole === 'student') {
       for (let i = 1; i <= 3; i++) {
         baseTeams.push({
-          id: i + 1,
-          name: `Team ${i + 1}`,
+          id: i + 100, // Different ID range for other teams
+          name: `Team ${i + 100}`,
           status: i % 2 === 0 ? "Complete" : "Incomplete",
           skills: ["React", "Node.js", "Figma"].slice(0, i + 1),
           members: [
             {
               id: i * 10 + 1,
-              name: `Team Leader ${i + 1}`,
+              name: `Team Leader ${i + 100}`,
               role: "Team Leader",
-              avatarUrl: `https://ui-avatars.com/api/?name=Leader+${i + 1}`
+              avatarUrl: `https://ui-avatars.com/api/?name=Leader+${i + 100}`
             },
             {
               id: i * 10 + 2,
-              name: `Member ${i + 1}`,
+              name: `Member ${i + 100}`,
               role: "Developer",
-              avatarUrl: `https://ui-avatars.com/api/?name=Member+${i + 1}`
+              avatarUrl: `https://ui-avatars.com/api/?name=Member+${i + 100}`
             }
           ]
         });
@@ -106,7 +108,6 @@ export default function StudentTeams() {
           
           <Search page="Teams" />
           
-          
           <div className="teams-grid">
             {teams.map(team => (
               <TeamCard
@@ -115,11 +116,12 @@ export default function StudentTeams() {
                 status={team.status}
                 skills={team.skills}
                 members={team.members}
-                isCurrentUserTeam={team.id === 1} // First team is always current user's if they're in one
+                isCurrentUserTeam={userTeamId === team.id}
+                teamId={team.id}
+                isUserTeamLeader={userRole === 'leader' && userTeamId === team.id}
               />
             ))}
             
-            {/* Empty state for students without teams */}
             {userRole === 'student' && teams.length === 0 && (
               <div className="no-teams-message">
                 <p>No teams available to join at this time.</p>
