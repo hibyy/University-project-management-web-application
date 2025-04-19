@@ -7,82 +7,130 @@ import TeamCard from '/Users/mac/Gestion_Projets/frontend/src/pages/Student/Team
 
 export default function StudentTeams() {
   const [user, setUser] = useState(null);
-  const [testMode, setTestMode] = useState(false); // Add this state for testing
-  const [testRole, setTestRole] = useState('student'); // Add this state for testing
+  const [userRole, setUserRole] = useState('student'); // 'leader', 'member', or 'student'
   
   useEffect(() => {
+    // Get user data from localStorage
     const storedUser = JSON.parse(localStorage.getItem("user"));
-    // For testing purposes, let's mock a user if none exists
-    setUser(storedUser || { 
-      nom: "Test", 
-      prenom: "User",
-      role: "student" // Default role
-    });
+    const equipeId = localStorage.getItem("equipeId");
+    const isTeamLeader = localStorage.getItem("chefEquipe") === 'true';
+    
+    if (storedUser) {
+      setUser(storedUser);
+      
+      // Determine user role
+      if (equipeId) {
+        setUserRole(isTeamLeader ? 'leader' : 'member');
+      } else {
+        setUserRole('student');
+      }
+    }
   }, []);
 
-  // Modified teams array to include all roles for testing
-  const teams = Array(8).fill().map((_, i) => ({
-    id: i + 1,
-    isTeamLeader: i === 0, // First card is leader
-    isMember: i === 1, // Second card is member
-    status: i % 2 === 0 ? 'Complete' : 'Incomplete'
-  }));
-
-  // Function to determine user role for each card
-  const getUserRole = (team) => {
-    if (testMode) return testRole; // Use test role in test mode
-    if (team.isTeamLeader) return 'leader';
-    if (team.isMember) return 'member';
-    return 'student';
+  // Static team data based on user role
+  const getStaticTeams = () => {
+    const baseTeams = [];
+    const currentUserId = user?.id || 1;
+    
+    // Current user's team if they're in one
+    if (userRole !== 'student') {
+      baseTeams.push({
+        id: 1,
+        name: "My Team",
+        status: "Incomplete",
+        skills: ["React", "Node.js", "UI Design"],
+        members: [
+          {
+            id: currentUserId,
+            name: `${user?.nom || 'You'} ${user?.prenom || ''}`,
+            role: userRole === 'leader' ? 'Team Leader' : 'Member',
+            avatarUrl: user?.profileImageUrl || `https://ui-avatars.com/api/?name=${user?.nom}+${user?.prenom}`
+          },
+          {
+            id: 2,
+            name: "Team Member 1",
+            role: "Developer",
+            avatarUrl: "https://ui-avatars.com/api/?name=Member+1"
+          },
+          {
+            id: 3,
+            name: "Team Member 2",
+            role: "Designer",
+            avatarUrl: "https://ui-avatars.com/api/?name=Member+2"
+          }
+        ]
+      });
+    }
+    
+    // Other available teams (only shown to students without a team)
+    if (userRole === 'student') {
+      for (let i = 1; i <= 3; i++) {
+        baseTeams.push({
+          id: i + 1,
+          name: `Team ${i + 1}`,
+          status: i % 2 === 0 ? "Complete" : "Incomplete",
+          skills: ["React", "Node.js", "Figma"].slice(0, i + 1),
+          members: [
+            {
+              id: i * 10 + 1,
+              name: `Team Leader ${i + 1}`,
+              role: "Team Leader",
+              avatarUrl: `https://ui-avatars.com/api/?name=Leader+${i + 1}`
+            },
+            {
+              id: i * 10 + 2,
+              name: `Member ${i + 1}`,
+              role: "Developer",
+              avatarUrl: `https://ui-avatars.com/api/?name=Member+${i + 1}`
+            }
+          ]
+        });
+      }
+    }
+    
+    return baseTeams;
   };
+
+  const teams = getStaticTeams();
 
   return (
     <div className="admincontainer">
-      <SidebarByUser role="etudiant"/>
+      <SidebarByUser role="etudiant" />
       <div className="adminwrapper">
         <div className="adwrapper">
-          <Header page="Teams" userrole="Student" username={user?.nom + " " + user?.prenom}/>
+          <Header 
+            page="Teams" 
+            userrole="Student" 
+            username={user ? `${user.nom} ${user.prenom}` : ''}
+          />
           
-          {/* Add test controls - remove in production */}
-          <div style={{ padding: '10px', background: '#f5f5f5', marginBottom: '20px' }}>
-            <h4>Testing Controls</h4>
-            <label>
-              <input 
-                type="checkbox" 
-                checked={testMode} 
-                onChange={(e) => setTestMode(e.target.checked)} 
+          <Search page="Teams" />
+          
+          
+          <div className="teams-grid">
+            {teams.map(team => (
+              <TeamCard
+                key={team.id}
+                userRole={userRole}
+                status={team.status}
+                skills={team.skills}
+                members={team.members}
+                isCurrentUserTeam={team.id === 1} // First team is always current user's if they're in one
               />
-              Enable Test Mode
-            </label>
+            ))}
             
-            {testMode && (
-              <div style={{ marginTop: '10px' }}>
-                <label>Test Role: </label>
-                <select 
-                  value={testRole} 
-                  onChange={(e) => setTestRole(e.target.value)}
-                  style={{ padding: '5px' }}
-                >
-                  <option value="leader">Team Leader</option>
-                  <option value="member">Member</option>
-                  <option value="student">Student</option>
-                </select>
+            {/* Empty state for students without teams */}
+            {userRole === 'student' && teams.length === 0 && (
+              <div className="no-teams-message">
+                <p>No teams available to join at this time.</p>
+                <button className="create-team-btn">
+                  ＋ Create Team
+                </button>
               </div>
             )}
           </div>
-          
-          <Search page="Teams"/>
-          <div className="teams-grid">
-            {teams.map(team => (
-              <TeamCard 
-                key={team.id} 
-                userRole={getUserRole(team)} // Changed to userRole
-                status={team.status}
-              />
-            ))}
-          </div>
         </div>
-      </div> 
+      </div>
     </div>
   );
 }

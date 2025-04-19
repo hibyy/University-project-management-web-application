@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./Teams.css";
 
-const TeamCard = ({ userRole = "student", status = "Incomplete" }) => {
+const TeamCard = ({ userRole = "student", status = "Incomplete", isCurrentUserTeam = false }) => {
   // Team data
   const teamLeader = {
     id: 1,
@@ -86,8 +86,8 @@ const TeamCard = ({ userRole = "student", status = "Incomplete" }) => {
   };
 
   // Determine if current user is in the team (leader or member)
-  const isCurrentUserInTeam = ["leader", "member"].includes(userRole);
-  const showJoinButton = userRole === "student";
+  const isCurrentUserInTeam = isCurrentUserTeam || ["leader", "member"].includes(userRole);
+  const showJoinButton = userRole === "student" && !isCurrentUserTeam;
   const isCompactCard = !showJoinButton;
 
 

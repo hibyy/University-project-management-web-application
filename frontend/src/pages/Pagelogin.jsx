@@ -15,53 +15,54 @@ export default function Pagelogin() {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setError("");
+  // In Pagelogin.js, update the login handler to store all needed data
+const handleLogin = async (e) => {
+  e.preventDefault();
+  setError("");
+  
+  try {
+    const response = await api.post("/login", {
+      email,
+      password,
+    });
+    console.log("Login successful:", response.data);
     
-    try {
-      const response = await api.post("/login", {
-        email,
-        password,
-      });
-      console.log("Login successful:", response.data);
-      
-      // Extract token and user data
-      const { token, user } = response.data;
-  
-      // Store token and user data in localStorage
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(user));
-      localStorage.setItem("userEmail", user.email);
-      
-      // Store team information
-      localStorage.setItem("equipeId", user.equipeId);
-      localStorage.setItem("chefEquipe", user.chefEquipe);
-  
-      // Redirect based on role
-      switch(user.role) {
-        case "admin":
-          navigate("/Admin");
-          break;
-        case "etudiant":
-          navigate("/Student");
-          break;
-        case "enseignant":
-          navigate("/Professor");
-          break;
-        case "entreprise":
-          navigate("/Company");
-          break;
-        default:
-          navigate("/");
-      }
-      
-    } catch (error) {
-      console.error("Login error:", error.response?.data || error.message);
-      setError(error.response?.data?.error || "Login failed. Please try again.");
+    const { token, user } = response.data;
+
+    // Store all necessary data in localStorage
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(user));
+    localStorage.setItem("userEmail", user.email);
+    
+    // Store team information if user is a student
+    if (user.role === "etudiant") {
+      localStorage.setItem("equipeId", user.equipeId || '');
+      localStorage.setItem("chefEquipe", user.chefEquipe ? 'true' : 'false');
     }
-  };
-  
+
+    // Redirect based on role
+    switch(user.role) {
+      case "admin":
+        navigate("/Admin");
+        break;
+      case "etudiant":
+        navigate("/Student");
+        break;
+      case "enseignant":
+        navigate("/Professor");
+        break;
+      case "entreprise":
+        navigate("/Company");
+        break;
+      default:
+        navigate("/");
+    }
+    
+  } catch (error) {
+    console.error("Login error:", error.response?.data || error.message);
+    setError(error.response?.data?.error || "Login failed. Please try again.");
+  }
+};
   return (
     <>
       <div className="sidelogo"><Logo /></div>
