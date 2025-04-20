@@ -46,19 +46,26 @@ export default function StudentTeams() {
             const teamData = teamResponse.data;
             
             // Format the team data for the TeamCard component
-            const formattedTeam = {
-              id: teamData.id,
-              name: teamData.nom || `Team ${teamData.id}`,
-              status: teamData.status || 'Incomplete',
-              skills: teamData.skillsRequired || [],
-              members: teamData.membres?.map(member => ({
-                id: member.id,
-                name: `${member.nom} ${member.prenom}`,
-                role: member.id === teamData.chefId ? 'Team Leader' : 'Member',
-                avatarUrl: member.profileImageUrl || 
-                  `https://ui-avatars.com/api/?name=${member.nom}+${member.prenom}`
-              })) || []
-            };
+            // Dans votre fetchData, remplacez cette partie :
+const formattedTeam = {
+  id: teamData.id,
+  name: teamData.nom || `Team ${teamData.id}`,
+  status: teamData.status || 'Incomplete',
+  skills: teamData.skillsRequired || [],
+  members: teamData.membres?.map(member => ({
+    id: member.id,
+    nom: member.nom,  // Gardez le nom séparé
+    prenom: member.prenom,
+    chefEquipe: member.chefEquipe,  // Conservez le champ original
+    email: member.email,
+    skills: member.skills,
+    profileImageUrl: member.profileImageUrl,
+    name: `${member.nom} ${member.prenom}`,
+    role: member.chefEquipe ? 'Team Leader' : 'Member',
+    avatarUrl: member.profileImageUrl || 
+      `https://ui-avatars.com/api/?name=${member.nom}+${member.prenom}`
+  })) || []
+};
             
             setTeams([formattedTeam]);
           } else {

@@ -38,51 +38,49 @@ const TeamCard = ({
   const [showSkillsDropdown, setShowSkillsDropdown] = useState(false);
   const [newSkillInput, setNewSkillInput] = useState("");
 
-  // Process team members data
   const processMembers = () => {
-    // Make sure we have members data
     if (!members || members.length === 0) return [];
   
-    // 1. Find the team leader (using chefEquipe flag)
-    const leader = members.find(member => member.chefEquipe === true);
-  
-    // 2. Find the current user
+    // Trouver le chef d'équipe (leader) - modification ici
+    const leader = members.find(member => member.chefEquipe === true || member.chefEquipe);
     const currentUser = members.find(member => member.id === currentUserId);
   
-    // 3. Get other members (excluding leader and current user if they exist)
-    const otherMembers = members.filter(member => {
-      return (!leader || member.id !== leader.id) && 
-             (!currentUser || member.id !== currentUser.id);
-    });
+    // Filtrer les autres membres
+    const others = members.filter(member =>
+      member.id !== (leader?.id || "") &&
+      member.id !== (currentUser?.id || "")
+    );
   
-    // Build the display array
     const displayArray = [];
   
-    // Add leader first (if exists)
+    // 1. Ajouter le Chef d'équipe
     if (leader) {
       displayArray.push({
         ...leader,
-        displayName: leader.id === currentUserId ? "Me" : leader.name,
+        displayName: leader.id === currentUserId ? "Moi (Chef)" : leader.nom,
+        role: "★ Chef d'équipe",
         isLeader: true,
         isCurrentUser: leader.id === currentUserId
       });
     }
   
-    // Add current user (if not already added as leader)
+    // 2. Ajouter l'utilisateur actuel si ce n'est pas le chef
     if (currentUser && (!leader || currentUser.id !== leader.id)) {
       displayArray.push({
         ...currentUser,
-        displayName: "Me",
+        displayName: "Moi",
+        role: "Membre",
         isLeader: false,
         isCurrentUser: true
       });
     }
   
-    // Add other members
-    otherMembers.forEach(member => {
+    // 3. Ajouter les autres membres
+    others.forEach(member => {
       displayArray.push({
         ...member,
-        displayName: member.name,
+        displayName: member.nom,
+        role: "Membre",
         isLeader: false,
         isCurrentUser: false
       });
@@ -90,6 +88,7 @@ const TeamCard = ({
   
     return displayArray;
   };
+  
   const processedMembers = processMembers();
 
   // Helper functions
@@ -333,40 +332,39 @@ const TeamCard = ({
 
         {/* Team Members Section */}
         <div className="property-section">
-          <div className="property-label">Team Members</div>
-          <div className="team-avatars">
-            {processedMembers.length > 0 ? (
-              processedMembers.map((member) => (
-                <a
-                  key={member.id}
-                  href={`/profile/${member.id}`}
-                  className={`avatar-link ${member.isLeader ? 'leader' : ''} ${member.isCurrentUser ? 'current-user' : ''}`}
-                  title={`${member.name}${member.isCurrentUser ? '' : ` (${member.role})`}`}
-                >
-                  <span className={`avatar ${member.isLeader ? 'avatar-gold' : ''}`}>
-                    {member.avatarUrl ? (
-                      <img src={member.avatarUrl} alt={member.name} />
-                    ) : (
-                      <div 
-                        className="avatar-initials" 
-                        style={{ 
-                          backgroundColor: member.isCurrentUser ? '#ff6600' : getRandomColor(member.id),
-                          color: '#fff'
-                        }}
-                      >
-                        {getInitials(member.name)}
-                      </div>
-                    )}
-                    {member.isLeader && <span className="leader-star">★</span>}
-                    {member.isCurrentUser && <span className="user-badge">Me</span>}
-                  </span>
-                </a>
-              ))
+  <div className="property-label">Team Members</div>
+  <div className="team-avatars">
+    {processedMembers.length > 0 ? (
+      processedMembers.map((member) => (
+        <a
+          key={member.id}
+          href={`/profile/${member.id}`}
+          className={`avatar-link ${member.isLeader ? 'leader' : ''} ${member.isCurrentUser ? 'current-user' : ''}`}
+          title={`${member.name}${member.isCurrentUser ? '' : ` (${member.role})`}`}
+        >
+          <span className={`avatar ${member.isLeader ? 'avatar-gold' : ''}`}>
+            {member.avatarUrl ? (
+              <img src={member.avatarUrl} alt={member.name} />
             ) : (
-              <div className="placeholder">No members yet</div>
+              <div 
+                className="avatar-initials" 
+                style={{ 
+                  backgroundColor: member.isCurrentUser ? '#ff6600' : getRandomColor(member.id),
+                  color: '#fff'
+                }}
+              >
+                {getInitials(member.name)}
+              </div>
             )}
-          </div>
-        </div>
+            {member.isCurrentUser && <span className="user-badge">Me</span>}
+          </span>
+        </a>
+      ))
+    ) : (
+      <div className="placeholder">No members yet</div>
+    )}
+  </div>
+      </div>
       </div>
 
       {/* Join Button - only for students not in team */}

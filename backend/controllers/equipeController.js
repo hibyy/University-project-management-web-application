@@ -489,9 +489,15 @@ exports.minMaxMembers = async (req, res) => {
 
 exports.getEquipeById = async (req, res) => {
   try {
+    // Récupération de l'ID de l'équipe à partir des paramètres de la requête
     const { equipeId } = req.params;
 
-    // Use Prisma to find the team by ID
+    // Validation de l'ID de l'équipe
+    if (isNaN(parseInt(equipeId))) {
+      return res.status(400).json({ message: "Invalid team ID" });
+    }
+
+    // Récupération des données de l'équipe avec Prisma
     const equipe = await prisma.equipe.findUnique({
       where: { id: parseInt(equipeId) },
       include: {
@@ -524,10 +530,12 @@ exports.getEquipeById = async (req, res) => {
       },
     });
 
+    // Si l'équipe n'existe pas
     if (!equipe) {
       return res.status(404).json({ message: "Team not found" });
     }
 
+    // Formatage des données de l'équipe pour une réponse claire
     const formattedTeam = {
       id: equipe.id,
       niveau: equipe.niveau,
@@ -536,15 +544,31 @@ exports.getEquipeById = async (req, res) => {
       skillsRequired: equipe.skillsRequired,
       minMembers: equipe.minMembers,
       maxMembers: equipe.maxMembers,
-      membres: equipe.etudiants.filter((etudiant) => !etudiant.chefEquipe),
-      chefEquipe: equipe.etudiants.find((etudiant) => etudiant.chefEquipe) || null,
-      projet: equipe.projet,
+      membres: equipe.etudiants.map((etudiant) => ({
+        ...etudiant,
+        role: etudiant.chefEquipe ? 'Chef d\'équipe' : 'Membre', // Ajout du rôle à chaque membre
+      })),
+      projet: equipe.projet ? {
+        id: equipe.projet.id,
+        sujetId: equipe.projet.sujetId,
+        encadrantId: equipe.projet.encadrantId,
+        dateDebut: equipe.projet.dateDebut,
+        dateFin: equipe.projet.dateFin,
+        sujet: equipe.projet.Sujet ? {
+          titre: equipe.projet.Sujet.titre,
+          description: equipe.projet.Sujet.description,
+        } : null,
+      } : null,
     };
 
-    res.status(200).json(formattedTeam);
+    // Envoi de la réponse avec les données formatées
+    return res.status(200).json(formattedTeam);
   } catch (error) {
+    // Gestion des erreurs
     console.error("Error fetching team:", error);
-    res.status(500).json({ message: "Error fetching team", error: error.message });
+    return res.status(500).json({
+      message: "Error fetching team data",
+      error: error.message || "An unexpected error occurred",
+    });
   }
 };
-
