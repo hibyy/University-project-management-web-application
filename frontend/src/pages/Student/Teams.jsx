@@ -6,7 +6,8 @@ const TeamCard = ({
   userRole = "student", 
   status = "Incomplete", 
   skills = [],
-  members = [],
+  members = [], // This should come from backend with proper structure
+  currentUserId,
   isCurrentUserTeam = false,
   teamId,
   isUserTeamLeader = false,
@@ -24,13 +25,6 @@ const TeamCard = ({
   );
   const [showStatusDropdown, setShowStatusDropdown] = useState(false);
 
-  const handleStatusChange = async (newStatus) => {
-    setSelectedStatus(newStatus);
-    if (onStatusUpdate) {
-      await onStatusUpdate(teamId, newStatus);
-    }
-  };
-
   // Skills options
   const initialSkillsOptions = [
     { value: "React", color: "#A7F3D0", textColor: "#065F46" },
@@ -44,7 +38,75 @@ const TeamCard = ({
   const [showSkillsDropdown, setShowSkillsDropdown] = useState(false);
   const [newSkillInput, setNewSkillInput] = useState("");
 
-  // Generate random color for new skills
+  // Process team members data
+  const processMembers = () => {
+    // Make sure we have members data
+    if (!members || members.length === 0) return [];
+  
+    // 1. Find the team leader (using chefEquipe flag)
+    const leader = members.find(member => member.chefEquipe === true);
+  
+    // 2. Find the current user
+    const currentUser = members.find(member => member.id === currentUserId);
+  
+    // 3. Get other members (excluding leader and current user if they exist)
+    const otherMembers = members.filter(member => {
+      return (!leader || member.id !== leader.id) && 
+             (!currentUser || member.id !== currentUser.id);
+    });
+  
+    // Build the display array
+    const displayArray = [];
+  
+    // Add leader first (if exists)
+    if (leader) {
+      displayArray.push({
+        ...leader,
+        displayName: leader.id === currentUserId ? "Me" : leader.name,
+        isLeader: true,
+        isCurrentUser: leader.id === currentUserId
+      });
+    }
+  
+    // Add current user (if not already added as leader)
+    if (currentUser && (!leader || currentUser.id !== leader.id)) {
+      displayArray.push({
+        ...currentUser,
+        displayName: "Me",
+        isLeader: false,
+        isCurrentUser: true
+      });
+    }
+  
+    // Add other members
+    otherMembers.forEach(member => {
+      displayArray.push({
+        ...member,
+        displayName: member.name,
+        isLeader: false,
+        isCurrentUser: false
+      });
+    });
+  
+    return displayArray;
+  };
+  const processedMembers = processMembers();
+
+  // Helper functions
+  const getRandomColor = (userId) => {
+    const colors = [
+      '#FF5733', '#33FF57', '#3357FF', '#F333FF', '#FF33A8',
+      '#33FFF5', '#FF8C33', '#8C33FF', '#33FF8C', '#FF3385'
+    ];
+    return colors[userId.toString().split('').reduce((a,b) => a + parseInt(b), 0) % colors.length];
+  };
+
+  const getInitials = (name) => {
+    if (!name) return '?';
+    const parts = name.split(' ');
+    return parts.map(part => part[0]?.toUpperCase() || '').join('').substring(0, 2);
+  };
+
   const generateRandomColor = () => {
     const colors = [
       { bg: "#FECACA", text: "#B91C1C" },
@@ -54,6 +116,14 @@ const TeamCard = ({
       { bg: "#BFDBFE", text: "#1E40AF" }
     ];
     return colors[Math.floor(Math.random() * colors.length)];
+  };
+
+  // Handlers
+  const handleStatusChange = async (newStatus) => {
+    setSelectedStatus(newStatus);
+    if (onStatusUpdate) {
+      await onStatusUpdate(teamId, newStatus);
+    }
   };
 
   const toggleSkill = (skill) => {
@@ -81,7 +151,6 @@ const TeamCard = ({
       setSelectedSkills([...selectedSkills, newSkillInput]);
       setNewSkillInput("");
       
-      // Update skills in the backend
       if (onSkillsUpdate) {
         onSkillsUpdate(teamId, [...selectedSkills, newSkillInput]);
       }
@@ -94,24 +163,18 @@ const TeamCard = ({
     }
   };
 
-  // Determine if current user is in the team (leader or member)
-  const isCurrentUserInTeam = isCurrentUserTeam || ["leader", "member"].includes(userRole);
+  // Determine if we should show the join button
   const showJoinButton = userRole === "student" && !isCurrentUserTeam;
   const isCompactCard = !showJoinButton;
 
-  // Find the team leader
-  const teamLeader = members.find(member => member.role === 'Team Leader');
-  const regularMembers = members.filter(member => member.role !== 'Team Leader');
-
   return (
-    <div className={`team-card-wrapper ${selectedStatus === "Complete" ? "complete" : ""}`}>
+    <div className={`team-card-wrapper ${selectedStatus === "COMPLET" ? "complete" : ""}`}>
       <div className={`team-info-card ${isCompactCard ? "compact" : ""}`}>
         <div className="card-header">
           <h3>
             {isCurrentUserTeam ? `My Team: ${teamName}` : `Team: ${teamName}`}
           </h3>
           
-          {/* Show actions only for team leader */}
           {isUserTeamLeader && (
             <div className="card-actions">
               <button className="icon-btn editer-btn" title="Edit" />
@@ -136,7 +199,7 @@ const TeamCard = ({
                     color: statusOptions.find(o => o.value === selectedStatus)?.textColor || "#4B5563",
                   }}
                 >
-                  {selectedStatus}
+                  {statusOptions.find(o => o.value === selectedStatus)?.label}
                 </span>
               </div>
               
@@ -155,7 +218,7 @@ const TeamCard = ({
                         setShowStatusDropdown(false);
                       }}
                     >
-                      {option.value}
+                      {option.label}
                     </div>
                   ))}
                 </div>
@@ -169,7 +232,7 @@ const TeamCard = ({
                 color: statusOptions.find(o => o.value === selectedStatus)?.textColor || "#4B5563",
               }}
             >
-              {selectedStatus}
+              {statusOptions.find(o => o.value === selectedStatus)?.label}
             </span>
           )}
         </div>
@@ -245,61 +308,62 @@ const TeamCard = ({
             </div>
           ) : (
             <div className="selected-skills">
-              {selectedSkills.map(skill => {
-                const skillData = skillsOptions.find(s => s.value === skill);
-                return (
-                  <div
-                    key={skill}
-                    className="skill-option"
-                    style={{
-                      backgroundColor: skillData?.color || "#F3F4F6",
-                      color: skillData?.textColor || "#4B5563",
-                    }}
-                  >
-                    {skill}
-                  </div>
-                );
-              })}
+              {selectedSkills.length > 0 ? (
+                selectedSkills.map(skill => {
+                  const skillData = skillsOptions.find(s => s.value === skill);
+                  return (
+                    <div
+                      key={skill}
+                      className="skill-option"
+                      style={{
+                        backgroundColor: skillData?.color || "#F3F4F6",
+                        color: skillData?.textColor || "#4B5563",
+                      }}
+                    >
+                      {skill}
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="no-skills">No skills specified</div>
+              )}
             </div>
           )}
         </div>
 
-        {/* Team Members */}
+        {/* Team Members Section */}
         <div className="property-section">
           <div className="property-label">Team Members</div>
           <div className="team-avatars">
-            {teamLeader && (
-              <a
-                href={`/profile/${teamLeader.id}`}
-                className="avatar-link leader"
-                title={`${teamLeader.name} (${teamLeader.role})`}
-              >
-                <span className="avatar avatar-gold">
-                  <img src={teamLeader.avatarUrl} alt={teamLeader.name} />
-                </span>
-              </a>
-            )}
-
-            {regularMembers.map((member) => (
-              <a
-                key={member.id}
-                href={`/profile/${member.id}`}
-                className="avatar-link"
-                title={`${member.name} (${member.role})`}
-              >
-                <span className="avatar">
-                  <img src={member.avatarUrl} alt={member.name} />
-                </span>
-              </a>
-            ))}
-
-            {/* Show current user badge if they're a member */}
-            {isCurrentUserInTeam && (
-              <div className="avatar-link current-user">
-                <span className="avatar" title="You">
-                  <div className="user-badge">You</div>
-                </span>
-              </div>
+            {processedMembers.length > 0 ? (
+              processedMembers.map((member) => (
+                <a
+                  key={member.id}
+                  href={`/profile/${member.id}`}
+                  className={`avatar-link ${member.isLeader ? 'leader' : ''} ${member.isCurrentUser ? 'current-user' : ''}`}
+                  title={`${member.name}${member.isCurrentUser ? '' : ` (${member.role})`}`}
+                >
+                  <span className={`avatar ${member.isLeader ? 'avatar-gold' : ''}`}>
+                    {member.avatarUrl ? (
+                      <img src={member.avatarUrl} alt={member.name} />
+                    ) : (
+                      <div 
+                        className="avatar-initials" 
+                        style={{ 
+                          backgroundColor: member.isCurrentUser ? '#ff6600' : getRandomColor(member.id),
+                          color: '#fff'
+                        }}
+                      >
+                        {getInitials(member.name)}
+                      </div>
+                    )}
+                    {member.isLeader && <span className="leader-star">★</span>}
+                    {member.isCurrentUser && <span className="user-badge">Me</span>}
+                  </span>
+                </a>
+              ))
+            ) : (
+              <div className="placeholder">No members yet</div>
             )}
           </div>
         </div>
@@ -314,8 +378,8 @@ const TeamCard = ({
         </div>
       )}
 
-      {/* Member message - shown for regular members */}
-      {userRole === "member" && (
+      {/* Member message */}
+      {userRole === "member" && !isUserTeamLeader && (
         <div className="member-message">
           You are a member of this team
         </div>

@@ -464,3 +464,79 @@ border-color: rgba(46, 204, 113, 0.2);
   height: 28px;
   border-width: 1px;
 }
+
+/* Avatar styles */
+.avatar {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: white;
+}
+
+.avatar-gold {
+  border-color: gold;
+  box-shadow: 0 0 0 2px gold;
+}
+
+.avatar-initials {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.leader-star {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: gold;
+  color: #000;
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  border: 1px solid white;
+}
+
+/* Current user styles */
+.current-user .avatar {
+  border-color: #ff6600;
+}
+
+.user-me {
+  font-size: 10px;
+  background-color: #ff6600 !important;
+}
+
+/* Avatar hover effects */
+.avatar-link:hover .avatar {
+  transform: scale(1.1);
+}
+
+.avatar-link.leader:hover .avatar-gold {
+  box-shadow: 0 0 0 3px gold;
+}
+
+/* Team leader crown */
+.leader-crown {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: gold;
+  font-size: 12px;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.3);
+}
