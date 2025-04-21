@@ -201,6 +201,132 @@ export function CheckPhoto() {
       </motion.svg>
     );
   }
+  export function MiniCheckPhoto() {
+    return (
+      <motion.svg
+        style={{ marginBottom: "10px" }}
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        width="100" // scaled-down size
+        height="90"
+        viewBox="0 0 217 197" // original dimensions
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <motion.rect
+          opacity="0.5"
+          x="20.1226"
+          width="70.4803"
+          height="70.4803"
+          rx="10"
+          fill="#FF6600"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        />
+        <motion.rect
+          opacity="0.5"
+          x="175.941"
+          y="44.9473"
+          width="40.1465"
+          height="40.1465"
+          rx="10"
+          fill="#FF6600"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+        />
+        <motion.rect
+          opacity="0.5"
+          x="0.912109"
+          y="102.379"
+          width="43.1186"
+          height="43.1186"
+          rx="8"
+          fill="#FF6600"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+        />
+        <motion.rect
+          opacity="0.5"
+          x="157.19"
+          y="146.069"
+          width="50.0385"
+          height="50.0385"
+          rx="8"
+          fill="#FF6600"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
+        />
+        <motion.circle
+          cx="115.059"
+          cy="107.172"
+          r="82.045"
+          fill="#FF6600"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+        />
+        <g filter="url(#filter0_d_52_994)">
+          <motion.path
+            d="M83.9956 111.609L101.745 129.359L146.12 84.9844"
+            fill="#FF6600"
+          />
+          <motion.path
+            d="M83.9956 111.609L101.745 129.359L146.12 84.9844"
+            stroke="white"
+            strokeWidth="8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 1.2, ease: "easeInOut", delay: 0.8 }}
+          />
+        </g>
+        <defs>
+          <filter
+            id="filter0_d_52_994"
+            x="49.9956"
+            y="54.9844"
+            width="130.124"
+            height="112.374"
+            filterUnits="userSpaceOnUse"
+            colorInterpolationFilters="sRGB"
+          >
+            <feFlood floodOpacity="0" result="BackgroundImageFix" />
+            <feColorMatrix
+              in="SourceAlpha"
+              type="matrix"
+              values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+              result="hardAlpha"
+            />
+            <feOffset dy="4" />
+            <feGaussianBlur stdDeviation="15" />
+            <feColorMatrix
+              type="matrix"
+              values="0 0 0 0 0.290196 0 0 0 0 0.227451 0 0 0 0 1 0 0 0 0.3 0"
+            />
+            <feBlend
+              mode="normal"
+              in2="BackgroundImageFix"
+              result="effect1_dropShadow_52_994"
+            />
+            <feBlend
+              mode="normal"
+              in="SourceGraphic"
+              in2="effect1_dropShadow_52_994"
+              result="shape"
+            />
+          </filter>
+        </defs>
+      </motion.svg>
+    );
+  }
+  
+  
   export function BlueX(){
     return(<svg  xmlns="http://www.w3.org/2000/svg"  width="15"  height="15"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-x"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>);
   }
@@ -297,6 +423,94 @@ export function RefusePhoto() {
       </motion.svg>
     );
   }
+  export function MiniRefusePhoto() {
+    return (
+      <motion.svg
+        style={{ marginBottom: "10px" }}
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        width="100" // scaled-down width
+        height="90" // scaled-down height
+        viewBox="0 0 217 197"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {/* Animated Background Rectangles */}
+        <motion.rect
+          opacity="0.5"
+          x="20.1227"
+          width="70.4803"
+          height="70.4803"
+          rx="10"
+          fill="#FF6600"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        />
+        <motion.rect
+          opacity="0.5"
+          x="175.941"
+          y="44.9473"
+          width="40.1465"
+          height="40.1465"
+          rx="10"
+          fill="#FF6600"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+        />
+        <motion.rect
+          opacity="0.5"
+          x="0.912109"
+          y="102.379"
+          width="43.1186"
+          height="43.1186"
+          rx="8"
+          fill="#FF6600"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+        />
+        <motion.rect
+          opacity="0.5"
+          x="157.19"
+          y="146.069"
+          width="50.0385"
+          height="50.0385"
+          rx="8"
+          fill="#FF6600"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
+        />
+  
+        {/* Animated Main Circle */}
+        <motion.circle
+          cx="114.045"
+          cy="112.045"
+          r="82.045"
+          fill="#FF6600"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+        />
+  
+        {/* Animated "X" Cross Mark */}
+        <motion.path
+          d="M90 90 L140 140 M140 90 L90 140"
+          stroke="white"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.2, ease: "easeInOut", delay: 0.8 }}
+        />
+      </motion.svg>
+    );
+  }
+  
 export function TeamsIcon(){
     return(<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M18.4425 12.5C19.65 12.5 20.63 13.48 20.63 14.6875V20.6238C20.63 22.1159 20.0372 23.547 18.9821 24.6021C17.927 25.6572 16.4959 26.25 15.0037 26.25C13.5116 26.25 12.0805 25.6572 11.0254 24.6021C9.97026 23.547 9.3775 22.1159 9.3775 20.6238V14.6875C9.3775 13.48 10.3562 12.5 11.565 12.5H18.4425ZM18.4425 14.375H11.565C11.4821 14.375 11.4026 14.4079 11.344 14.4665C11.2854 14.5251 11.2525 14.6046 11.2525 14.6875V20.6238C11.2525 21.6186 11.6477 22.5728 12.3512 23.2763C13.0547 23.9798 14.0089 24.375 15.0037 24.375C15.9986 24.375 16.9528 23.9798 17.6563 23.2763C18.3598 22.5728 18.755 21.6186 18.755 20.6238V14.6875C18.755 14.6046 18.7221 14.5251 18.6635 14.4665C18.6049 14.4079 18.5254 14.375 18.4425 14.375ZM4.6875 12.5H8.91375C8.47288 13.0327 8.20358 13.6863 8.14125 14.375H4.6875C4.60462 14.375 4.52513 14.4079 4.46653 14.4665C4.40792 14.5251 4.375 14.6046 4.375 14.6875V18.7487C4.37468 19.2212 4.48148 19.6875 4.68737 20.1127C4.89326 20.538 5.19287 20.911 5.56369 21.2037C5.9345 21.4964 6.36686 21.7013 6.82825 21.8028C7.28964 21.9044 7.76805 21.9 8.2275 21.79C8.33375 22.42 8.5275 23.0212 8.79375 23.58C8.38042 23.6925 7.94917 23.7492 7.5 23.75C6.84329 23.75 6.193 23.6206 5.58629 23.3693C4.97958 23.1179 4.42833 22.7495 3.96402 22.2851C3.49972 21.8207 3.13144 21.2693 2.88024 20.6626C2.62904 20.0558 2.49984 19.4055 2.5 18.7487V14.6875C2.5 13.48 3.48 12.5 4.6875 12.5ZM21.0938 12.5H25.3125C26.52 12.5 27.5 13.48 27.5 14.6875V18.75C27.5002 19.5165 27.3241 20.2727 26.9855 20.9603C26.6468 21.6479 26.1547 22.2484 25.547 22.7155C24.9393 23.1825 24.2323 23.5036 23.4807 23.654C22.7292 23.8043 21.9531 23.7799 21.2125 23.5825C21.48 23.0225 21.6737 22.4213 21.7812 21.7913C22.0121 21.8463 22.2517 21.8742 22.5 21.875C23.3288 21.875 24.1237 21.5458 24.7097 20.9597C25.2958 20.3737 25.625 19.5788 25.625 18.75V14.6875C25.625 14.6046 25.5921 14.5251 25.5335 14.4665C25.4749 14.4079 25.3954 14.375 25.3125 14.375H21.8662C21.8039 13.6863 21.5346 13.0327 21.0938 12.5ZM15 3.75C15.9946 3.75 16.9484 4.14509 17.6517 4.84835C18.3549 5.55161 18.75 6.50544 18.75 7.5C18.75 8.49456 18.3549 9.44839 17.6517 10.1517C16.9484 10.8549 15.9946 11.25 15 11.25C14.0054 11.25 13.0516 10.8549 12.3483 10.1517C11.6451 9.44839 11.25 8.49456 11.25 7.5C11.25 6.50544 11.6451 5.55161 12.3483 4.84835C13.0516 4.14509 14.0054 3.75 15 3.75ZM23.125 5C23.9538 5 24.7487 5.32924 25.3347 5.91529C25.9208 6.50134 26.25 7.2962 26.25 8.125C26.25 8.9538 25.9208 9.74866 25.3347 10.3347C24.7487 10.9208 23.9538 11.25 23.125 11.25C22.2962 11.25 21.5013 10.9208 20.9153 10.3347C20.3292 9.74866 20 8.9538 20 8.125C20 7.2962 20.3292 6.50134 20.9153 5.91529C21.5013 5.32924 22.2962 5 23.125 5ZM6.875 5C7.7038 5 8.49866 5.32924 9.08471 5.91529C9.67076 6.50134 10 7.2962 10 8.125C10 8.9538 9.67076 9.74866 9.08471 10.3347C8.49866 10.9208 7.7038 11.25 6.875 11.25C6.0462 11.25 5.25134 10.9208 4.66529 10.3347C4.07924 9.74866 3.75 8.9538 3.75 8.125C3.75 7.2962 4.07924 6.50134 4.66529 5.91529C5.25134 5.32924 6.0462 5 6.875 5ZM15 5.625C14.5027 5.625 14.0258 5.82254 13.6742 6.17417C13.3225 6.52581 13.125 7.00272 13.125 7.5C13.125 7.99728 13.3225 8.47419 13.6742 8.82583C14.0258 9.17746 14.5027 9.375 15 9.375C15.4973 9.375 15.9742 9.17746 16.3258 8.82583C16.6775 8.47419 16.875 7.99728 16.875 7.5C16.875 7.00272 16.6775 6.52581 16.3258 6.17417C15.9742 5.82254 15.4973 5.625 15 5.625ZM23.125 6.875C22.7935 6.875 22.4755 7.0067 22.2411 7.24112C22.0067 7.47554 21.875 7.79348 21.875 8.125C21.875 8.45652 22.0067 8.77446 22.2411 9.00888C22.4755 9.2433 22.7935 9.375 23.125 9.375C23.4565 9.375 23.7745 9.2433 24.0089 9.00888C24.2433 8.77446 24.375 8.45652 24.375 8.125C24.375 7.79348 24.2433 7.47554 24.0089 7.24112C23.7745 7.0067 23.4565 6.875 23.125 6.875ZM6.875 6.875C6.54348 6.875 6.22554 7.0067 5.99112 7.24112C5.7567 7.47554 5.625 7.79348 5.625 8.125C5.625 8.45652 5.7567 8.77446 5.99112 9.00888C6.22554 9.2433 6.54348 9.375 6.875 9.375C7.20652 9.375 7.52446 9.2433 7.75888 9.00888C7.9933 8.77446 8.125 8.45652 8.125 8.125C8.125 7.79348 7.9933 7.47554 7.75888 7.24112C7.52446 7.0067 7.20652 6.875 6.875 6.875Z" fill="#EFEFEF"/>
