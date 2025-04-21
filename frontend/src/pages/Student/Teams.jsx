@@ -6,14 +6,14 @@ const TeamCard = ({
   userRole = "student", 
   status = "Incomplete", 
   skills = [],
-  members = [], // This should come from backend with proper structure
+  members = [],
   currentUserId,
   isCurrentUserTeam = false,
   teamId,
   isUserTeamLeader = false,
   onStatusUpdate,
   onSkillsUpdate,
-  onJoinRequest
+  onJoinRequest,
 }) => {
   // Status options
   const statusOptions = [
@@ -68,7 +68,7 @@ const TeamCard = ({
     if (currentUser && (!leader || currentUser.id !== leader.id)) {
       displayArray.push({
         ...currentUser,
-        displayName: "Moi",
+        displayName: "Me",
         role: "Membre",
         isLeader: false,
         isCurrentUser: true
@@ -91,6 +91,7 @@ const TeamCard = ({
   
   const processedMembers = processMembers();
 
+  
   // Helper functions
   const getRandomColor = (userId) => {
     const colors = [
@@ -159,6 +160,9 @@ const TeamCard = ({
   const handleJoinClick = () => {
     if (onJoinRequest) {
       onJoinRequest(teamId);
+    } else {
+      // This fallback should be removed as we want to use the parent's handler
+      console.error("No join request handler provided");
     }
   };
 

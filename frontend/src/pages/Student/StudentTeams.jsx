@@ -16,7 +16,7 @@ export default function StudentTeams() {
   const [userRole, setUserRole] = useState('student');
   const [userTeamId, setUserTeamId] = useState(null);
   const [userTeamStatus, setUserTeamStatus] = useState('Incomplete');
-  const [teams, setTeams] = useState([]);
+  const [allTeams, setAllTeams] = useState([]);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
@@ -30,67 +30,71 @@ export default function StudentTeams() {
         if (storedUser) {
           setUser(storedUser);
           
+          // Fetch all teams
+          const teamsResponse = await api.get('/teams', {
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+          });
+          
+          const formattedTeams = teamsResponse.data.teams.map(team => ({
+            id: team.id,
+            name: team.nom || `Team ${team.id}`,
+            status: team.status || 'Incomplete',
+            skills: team.skillsRequired || [],
+            members: [
+              ...(team.chefEquipe ? [{
+                id: team.chefEquipe.id,
+                nom: team.chefEquipe.nom,
+                prenom: team.chefEquipe.prenom,
+                chefEquipe: true,
+                email: team.chefEquipe.email,
+                skills: team.chefEquipe.skills,
+                profileImageUrl: team.chefEquipe.profileImageUrl,
+                name: `${team.chefEquipe.nom} ${team.chefEquipe.prenom}`,
+                role: 'Team Leader',
+                avatarUrl: team.chefEquipe.profileImageUrl || 
+                  `https://ui-avatars.com/api/?name=${team.chefEquipe.nom}+${team.chefEquipe.prenom}`
+              }] : []),
+              ...(team.membres?.map(member => ({
+                id: member.id,
+                nom: member.nom,
+                prenom: member.prenom,
+                chefEquipe: false,
+                email: member.email,
+                skills: member.skills,
+                profileImageUrl: member.profileImageUrl,
+                name: `${member.nom} ${member.prenom}`,
+                role: 'Member',
+                avatarUrl: member.profileImageUrl || 
+                  `https://ui-avatars.com/api/?name=${member.nom}+${member.prenom}`
+              })) || [])
+            ]
+          }));
+          
+          let sortedTeams = formattedTeams;
+
+if (equipeId) {
+  const myTeamId = parseInt(equipeId);
+  const myTeam = formattedTeams.find(team => team.id === myTeamId);
+  const otherTeams = formattedTeams
+    .filter(team => team.id !== myTeamId)
+    .sort((a, b) => a.id - b.id);
+
+  sortedTeams = [myTeam, ...otherTeams];
+} else {
+  sortedTeams = formattedTeams.sort((a, b) => a.id - b.id);
+}
+
+setAllTeams(sortedTeams);
+
+
+          
+          // Set user's team info if they have one
           if (equipeId) {
             setUserRole(isTeamLeader ? 'leader' : 'member');
             setUserTeamId(parseInt(equipeId));
             setUserTeamStatus(teamStatus || 'Incomplete');
-            
-            // Fetch the actual team data
-            const teamResponse = await api.get(`/equipes/${equipeId}`, {
-              headers: {
-                'Authorization': `Bearer ${localStorage.getItem('token')}`
-              }
-            });
-            
-            
-            const teamData = teamResponse.data;
-            
-            // Format the team data for the TeamCard component
-            // Dans votre fetchData, remplacez cette partie :
-const formattedTeam = {
-  id: teamData.id,
-  name: teamData.nom || `Team ${teamData.id}`,
-  status: teamData.status || 'Incomplete',
-  skills: teamData.skillsRequired || [],
-  members: teamData.membres?.map(member => ({
-    id: member.id,
-    nom: member.nom,  // Gardez le nom séparé
-    prenom: member.prenom,
-    chefEquipe: member.chefEquipe,  // Conservez le champ original
-    email: member.email,
-    skills: member.skills,
-    profileImageUrl: member.profileImageUrl,
-    name: `${member.nom} ${member.prenom}`,
-    role: member.chefEquipe ? 'Team Leader' : 'Member',
-    avatarUrl: member.profileImageUrl || 
-      `https://ui-avatars.com/api/?name=${member.nom}+${member.prenom}`
-  })) || []
-};
-            
-            setTeams([formattedTeam]);
-          } else {
-            // If user doesn't have a team, fetch available teams
-            const availableTeamsResponse = await api.get('/equipes/available', {
-              headers: {
-                'Authorization': `Bearer ${localStorage.getItem('token')}`
-              }
-            });
-            
-            const availableTeams = availableTeamsResponse.data.map(team => ({
-              id: team.id,
-              name: team.nom || `Team ${team.id}`,
-              status: team.status || 'Incomplete',
-              skills: team.skillsRequired || [],
-              members: team.membres?.map(member => ({
-                id: member.id,
-                name: `${member.nom} ${member.prenom}`,
-                role: member.id === team.chefId ? 'Team Leader' : 'Member',
-                avatarUrl: member.profileImageUrl || 
-                  `https://ui-avatars.com/api/?name=${member.nom}+${member.prenom}`
-              })) || []
-            }));
-            
-            setTeams(availableTeams);
           }
         }
       } catch (error) {
@@ -107,7 +111,7 @@ const formattedTeam = {
     try {
       const response = await api.put(`/equipes/${teamId}`, {
         status: newStatus,
-        skillsRequired: teams.find(t => t.id === teamId)?.skills || []
+        skillsRequired: allTeams.find(t => t.id === teamId)?.skills || []
       }, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
@@ -119,7 +123,7 @@ const formattedTeam = {
         localStorage.setItem("teamStatus", response.data.team.status);
         
         // Update the team in state
-        setTeams(teams.map(team => 
+        setAllTeams(allTeams.map(team => 
           team.id === teamId ? {...team, status: response.data.team.status} : team
         ));
       }
@@ -141,7 +145,7 @@ const formattedTeam = {
 
       if (response.data.team) {
         // Update the team in state
-        setTeams(teams.map(team => 
+        setAllTeams(allTeams.map(team => 
           team.id === teamId ? {...team, skillsRequired: response.data.team.skillsRequired} : team
         ));
       }
@@ -152,20 +156,26 @@ const formattedTeam = {
 
   const handleJoinRequest = async (teamId) => {
     try {
-      const response = await api.post('/invitations/send', {
-        equipeId: teamId
+      const response = await api.post('http://localhost:3000/api/invitations/send', {
+        equipeId: teamId,
+        // Add any additional required fields
+        senderId: user?.id,
+        status: "pending"
       }, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
       });
-
+  
       if (response.data.message) {
         alert(response.data.message);
       }
     } catch (error) {
       console.error("Error sending join request:", error);
-      alert(error.response?.data?.message || "Failed to send join request");
+      const errorMessage = error.response?.data?.message || 
+                          error.response?.data?.error || 
+                          "Failed to send join request";
+      alert(errorMessage);
     }
   };
 
@@ -187,24 +197,25 @@ const formattedTeam = {
           <Search page="Teams" />
           
           <div className="teams-grid">
-            {teams.map(team => (
+            {allTeams.map(team => (
               <TeamCard
                 key={team.id}
-                teamName={team.name}
+                teamName={userTeamId === team.id ? ` ${team.name}` : team.name}
                 userRole={userRole}
                 status={team.status}
                 skills={team.skills}
                 members={team.members}
+                currentUserId={user?.id}
                 isCurrentUserTeam={userTeamId === team.id}
                 teamId={team.id}
                 isUserTeamLeader={userRole === 'leader' && userTeamId === team.id}
-                onStatusUpdate={handleTeamStatusUpdate}
-                onSkillsUpdate={handleTeamSkillsUpdate}
-                onJoinRequest={handleJoinRequest}
+                onStatusUpdate={userTeamId === team.id ? handleTeamStatusUpdate : null}
+                onSkillsUpdate={userTeamId === team.id ? handleTeamSkillsUpdate : null}
+                onJoinRequest={!userTeamId ? handleJoinRequest : null}
               />
             ))}
             
-            {userRole === 'student' && teams.length === 0 && (
+            {!userTeamId && allTeams.length === 0 && (
               <div className="no-teams-message">
                 <p>No teams available to join at this time.</p>
                 <button className="create-team-btn">
