@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import { InCompleteStatus, RoleIcon, ChangePFP, ArrowCircleIcon, BlueX, CompleteStatus, OrangeReturnIcon } from '../../icons/projectIcons';
 import User from '../../images/User.png'
 import SidebarByUser from '../../components/SidebarByUser';
+import { Link } from 'react-router-dom';
 
 function Skill({ skill, edit, no, setSkills }) {
   const [showSkill, setShowSkill] = useState(true);
@@ -211,7 +212,7 @@ export default function Profile({ role }) {
                   <span className="arrow"><ArrowCircleIcon /></span>
                 </>
                 :
-                <div className='join-butn'><button>Join a Team</button></div>
+                <div className='join-butn'><Link to="./../Teams"><button>Join a Team</button></Link></div>
               }
             </div>
             <div className="info-card">
