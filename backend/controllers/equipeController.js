@@ -206,8 +206,8 @@ exports.deleteEquipe = async (req, res) => {
     const equipe = await prisma.equipe.findUnique({
       where: { id: parseInt(equipeId) },
       include: {
-        etudiants: true
-      }
+        etudiants: true,
+      },
     });
 
     if (!equipe) {
@@ -215,17 +215,19 @@ exports.deleteEquipe = async (req, res) => {
     }
 
     // Vérifier si l'utilisateur est le chef d'équipe
-    const isTeamLeader = equipe.etudiants.some(etudiant => 
-      etudiant.id === userId && etudiant.chefEquipe
+    const isTeamLeader = equipe.etudiants.some(
+      (etudiant) => etudiant.id === userId && etudiant.chefEquipe
     );
 
     if (!isTeamLeader) {
-      return res.status(403).json({ error: "Seul le chef d'équipe peut supprimer l'équipe" });
+      return res
+        .status(403)
+        .json({ error: "Seul le chef d'équipe peut supprimer l'équipe" });
     }
 
     // Supprimer toutes les invitations liées à l'équipe
     await prisma.invitation.deleteMany({
-      where: { equipeId: parseInt(equipeId) }
+      where: { equipeId: parseInt(equipeId) },
     });
 
     // Mettre à jour les étudiants pour qu'ils ne soient plus liés à l'équipe
@@ -233,25 +235,24 @@ exports.deleteEquipe = async (req, res) => {
       where: { equipeId: parseInt(equipeId) },
       data: {
         equipeId: null,
-        chefEquipe: false
-      }
+        chefEquipe: false,
+      },
     });
 
     // Supprimer l'équipe
     await prisma.equipe.delete({
-      where: { id: parseInt(equipeId) }
+      where: { id: parseInt(equipeId) },
     });
 
-    return res.status(200).json({ 
+    return res.status(200).json({
       success: true,
-      message: "L'équipe a été supprimée avec succès" 
+      message: "L'équipe a été supprimée avec succès",
     });
-
   } catch (error) {
     console.error("Erreur lors de la suppression de l'équipe:", error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       success: false,
-      error: "Erreur lors de la suppression de l'équipe" 
+      error: "Erreur lors de la suppression de l'équipe",
     });
   }
 };
@@ -548,6 +549,266 @@ exports.minMaxMembers = async (req, res) => {
     });
   } catch (error) {
     console.error("Error updating min/max members:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// gestion des etudiants sans equipe by admin
+
+// Get students without team
+exports.getStudentsWithoutTeam = async (req, res) => {
+  try {
+    const students = await prisma.etudiant.findMany({
+      where: {
+        equipeId: null,
+      },
+      select: {
+        id: true,
+        nom: true,
+        prenom: true,
+        email: true,
+        niveau: true,
+        specialite: true,
+        skills: true,
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      count: students.length,
+      students,
+    });
+  } catch (error) {
+    console.error("Error fetching students without team:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// Affect student to team by admin
+exports.affectStudentToTeam = async (req, res) => {
+  try {
+    const { studentId, equipeId } = req.body;
+
+    // Validation des données
+    if (!studentId || !equipeId) {
+      return res.status(400).json({
+        error: "Student ID and Team ID are required",
+      });
+    }
+
+    // Conversion des IDs en entiers
+    const studentIdInt = Number(studentId);
+    const equipeIdInt = Number(equipeId);
+
+    // Vérification que les IDs sont valides
+    if (isNaN(studentIdInt) || isNaN(equipeIdInt)) {
+      return res.status(400).json({
+        error: "Invalid ID format - IDs must be numbers",
+      });
+    }
+
+    // Vérifier si l'étudiant existe et n'a pas d'équipe
+    const student = await prisma.etudiant.findUnique({
+      where: { id: studentIdInt },
+      select: {
+        id: true,
+        equipeId: true,
+        niveau: true,
+        specialite: true,
+        nom: true,
+        prenom: true,
+        email: true,
+      },
+    });
+
+    if (!student) {
+      return res.status(404).json({ error: "Student not found" });
+    }
+
+    if (student.equipeId) {
+      return res.status(400).json({ error: "Student already has a team" });
+    }
+
+    // Vérifier si l'équipe existe et a le statut INCOMPLET
+    const team = await prisma.equipe.findUnique({
+      where: { id: equipeIdInt },
+      include: {
+        _count: { select: { etudiants: true } },
+        etudiants: true,
+      },
+    });
+
+    if (!team) {
+      return res.status(404).json({ error: "Team not found" });
+    }
+
+    if (team.status !== "INCOMPLET") {
+      return res
+        .status(400)
+        .json({ error: "Team is not accepting new members" });
+    }
+
+    if (team._count.etudiants >= team.maxMembers) {
+      return res.status(400).json({ error: "Team is already full" });
+    }
+
+    if (
+      team.niveau !== student.niveau ||
+      team.specialite !== student.specialite
+    ) {
+      return res.status(400).json({
+        error: "Student's level or speciality doesn't match with the team",
+      });
+    }
+
+    // Affecter l'étudiant à l'équipe
+    const updatedStudent = await prisma.etudiant.update({
+      where: { id: studentIdInt },
+      data: { equipeId: equipeIdInt },
+    });
+
+    // Vérifier si l'équipe doit passer en COMPLET
+    const updatedTeam = await prisma.equipe.findUnique({
+      where: { id: equipeIdInt },
+      include: {
+        _count: { select: { etudiants: true } },
+        etudiants: {
+          select: {
+            id: true,
+            nom: true,
+            prenom: true,
+            email: true,
+            chefEquipe: true,
+          },
+        },
+      },
+    });
+
+    // Mettre à jour le statut si nécessaire
+    if (updatedTeam._count.etudiants >= updatedTeam.minMembers) {
+      await prisma.equipe.update({
+        where: { id: equipeIdInt },
+        data: { status: "COMPLET" },
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Student successfully affected to team",
+      student: {
+        id: student.id,
+        nom: student.nom,
+        prenom: student.prenom,
+        email: student.email,
+      },
+      team: {
+        id: updatedTeam.id,
+        status:
+          updatedTeam._count.etudiants >= updatedTeam.minMembers
+            ? "COMPLET"
+            : "INCOMPLET",
+        currentMembers: updatedTeam._count.etudiants,
+        membres: updatedTeam.etudiants,
+      },
+    });
+  } catch (error) {
+    console.error("Error affecting student to team:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// Create team by admin
+exports.createTeamByAdmin = async (req, res) => {
+  try {
+    const { memberIds, leaderId, niveau, specialite } = req.body;
+
+    // Validation
+    if (!memberIds || !Array.isArray(memberIds) || memberIds.length === 0) {
+      return res.status(400).json({ error: "Members list is required" });
+    }
+
+    if (!leaderId || !memberIds.includes(leaderId)) {
+      return res.status(400).json({
+        error: "Team leader must be included in the members list",
+      });
+    }
+
+    const students = await prisma.etudiant.findMany({
+      where: {
+        id: { in: memberIds },
+      },
+    });
+
+    if (students.length !== memberIds.length) {
+      return res.status(400).json({ error: "Some students were not found" });
+    }
+
+    const studentsWithTeam = students.filter((s) => s.equipeId !== null);
+    if (studentsWithTeam.length > 0) {
+      return res.status(400).json({
+        error: "Some students already belong to a team",
+        students: studentsWithTeam.map((s) => ({
+          id: s.id,
+          email: s.email,
+        })),
+      });
+    }
+
+    const existingTeamConfig = await prisma.equipe.findFirst({
+      where: { niveau: niveau },
+      select: { minMembers: true, maxMembers: true },
+    });
+
+    const minMembers = existingTeamConfig?.minMembers ?? 2;
+    const maxMembers = existingTeamConfig?.maxMembers ?? 4;
+
+    if (memberIds.length < minMembers || memberIds.length > maxMembers) {
+      return res.status(400).json({
+        error: `Team size must be between ${minMembers} and ${maxMembers} members for this level`,
+      });
+    }
+
+    const newTeam = await prisma.equipe.create({
+      data: {
+        niveau,
+        specialite,
+        status: memberIds.length >= minMembers ? "COMPLET" : "INCOMPLET",
+        minMembers,
+        maxMembers,
+        etudiants: {
+          connect: memberIds.map((id) => ({ id })),
+        },
+      },
+    });
+
+    // chef d'equipe
+    await prisma.etudiant.update({
+      where: { id: leaderId },
+      data: { chefEquipe: true },
+    });
+
+    const teamWithMembers = await prisma.equipe.findUnique({
+      where: { id: newTeam.id },
+      include: {
+        etudiants: {
+          select: {
+            id: true,
+            nom: true,
+            prenom: true,
+            email: true,
+            chefEquipe: true,
+          },
+        },
+      },
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Team created successfully",
+      team: teamWithMembers,
+    });
+  } catch (error) {
+    console.error("Error creating team:", error);
     res.status(500).json({ error: "Internal server error" });
   }
 };
