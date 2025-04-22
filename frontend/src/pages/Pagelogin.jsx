@@ -30,8 +30,15 @@ export default function Pagelogin() {
       const { token, user } = response.data;
   
       // Store token and user data in localStorage
+      // après un login réussi
+      document.cookie = `jwt=${token}; path=/; secure; SameSite=Strict`;
+
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
+      if(user.role === "etudiant") {
+        localStorage.setItem("equipe", JSON.stringify(user.equipe));
+      }
+      
       localStorage.setItem("userEmail", user.email);
   
       // Redirect based on role

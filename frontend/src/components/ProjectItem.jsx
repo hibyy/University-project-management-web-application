@@ -23,9 +23,14 @@ export default function ProjectItem({sujetId,entreprise,enseignant,encadrants,ti
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [year, setYear] = useState('All');
+    const [modifyTitle, setModifyTitle] = useState("");
+    const [modifyDescription, setModifyDescription] = useState("");
+    const [modifyField, setModifyField] = useState("All");
+    const [uploadedFileName, setUploadedFileName] = useState("");
+
     const [reason, setReason] = useState(""); // ✅ State to store reason
     let supervior;
-    if (entreprise!==null){supervior=entreprise.nom;}else if (enseignant!==null){supervior=enseignant.nom+" "+enseignant.prenom;}
+    if (entreprise!==null){supervior=entreprise?.nom;}else if (enseignant!==null){supervior=enseignant?.nom+" "+enseignant?.prenom;}
     const hideDoYouWant = () => {
       setShowDoYouWant(false);
       setShowRefuse(false);
@@ -110,6 +115,21 @@ const handleRefuse = async () => {
       setLoading(false);
     }
   };
+  // handle delete 
+  const deleteSujet = async (sujetId) => {
+    try {
+      const response = await axios.delete(`http://localhost:3000/delete-sujet/${sujetId}`, {
+        withCredentials: true, // ⬅️ ajoute ça
+      });
+  
+      handleDelete(); // chwiya zwa9.
+      console.log(response.data.message); // "Good job Sara 😍" khalithalak hbb
+    } catch (error) {
+      console.error("Erreur lors de la suppression du sujet :", error.response?.data || error.message);
+    }
+  };
+  
+  
   
 
       let annee;
@@ -165,6 +185,10 @@ const handleRefuse = async () => {
     }
     function hideModify(){
         setShowModify(false);
+        setModifyDescription("");
+        setModifyTitle("");
+        setModifyField("All");
+        setUploadedFileName("");
     }
     if (role==='professor' || role==='company'){
         buttonscontent=(
@@ -276,18 +300,31 @@ const handleRefuse = async () => {
                 <p>Do you want to delete this project?</p>
                 <div className="yesno">
                     <button className="cancel" onClick={hideDelete}>Cancel</button>
-                    <button className="yes" onClick={handleDelete}>Yes</button>
+                    <button className="yes" onClick={() => deleteSujet(sujetId)}>Yes</button>
                 </div>
             </div>
             </div>}
-            {showModify &&  <div className="doyouwant">
-           
-               <div className="filterbox">
-               <label >Title:</label>
-                <input type="text" />
-                <label >Desription:</label>
-                <textarea name="description" id="description"></textarea>
-                <label>Year:</label>
+            {showModify && (
+  <div className="doyouwant">
+    <div className="filterbox">
+      <label>Title:</label>
+      <input
+        placeholder='Enter New title'
+        type="text"
+        value={modifyTitle}
+        onChange={(e) => setModifyTitle(e.target.value)}
+      />
+
+      <label>Description:</label>
+      <textarea
+      placeholder='Enter New description'
+        name="description"
+        id="description"
+        value={modifyDescription}
+        onChange={(e) => setModifyDescription(e.target.value)}
+      ></textarea>
+
+      <label>Year:</label>
       <select name="Year" id="Year" value={year} onChange={handleYearChange}>
         <option value="All">All</option>
         <option value="2nd">2nd</option>
@@ -296,34 +333,72 @@ const handleRefuse = async () => {
         <option value="5th">5th</option>
       </select>
 
-      {year === '4th' || year === '5th' ? (
+      {(year === '4th' || year === '5th') && (
         <>
           <label>Field:</label>
-          <select name="Field" id="Field">
+          <select
+            name="Field"
+            id="Field"
+            value={modifyField}
+            onChange={(e) => setModifyField(e.target.value)}
+          >
             <option value="All">All</option>
             <option value="SIW">SIW</option>
             <option value="ISI">ISI</option>
             <option value="AI">AI</option>
           </select>
         </>
-      ) : null}
-                <label >Project file:</label>
-                <div class="file-upload-container">
-    <label for="file-upload">
-        <span>Project File</span>
-        <i class="fas fa-file-alt"></i>
-    </label>
-    <input type="file" id="file-upload"/>
-    <i class="fas fa-paperclip icon" onclick={triggerFileInput}></i>
+      )}
+
+<label>Project file:</label>
+<div className="file-upload-container">
+  <label htmlFor="file-upload" className="custom-file-label">
+    {uploadedFileName === "" ? (
+      <>
+        <span>New File</span>
+        <i className="fas fa-file-alt"></i>
+      </>
+    ) : (
+      <div className="filename">{uploadedFileName}</div>
+    )}
+  </label>
+  <input
+    type="file"
+    id="file-upload"
+    style={{ display: "none" }}
+    onChange={(e) => {
+      const file = e.target.files[0];
+      if (file) {
+        setUploadedFileName(file.name);
+      } else {
+        setUploadedFileName("");
+      }
+    }}
+  />
 </div>
-                <div className="yesno">
-                    <button className="cancel" onClick={hideModify}>Cancel</button>
-                    <button className="yes">Modify</button>
-                </div>
-               
-            </div>
-            </div>
-            }
+
+
+      <div className="yesno">
+        <button className="cancel" onClick={hideModify}>
+          Cancel
+        </button>
+        <button className="yes" onClick={() => {
+          console.log("Modify clicked with values:");
+          console.log({
+            modifyTitle,
+            modifyDescription,
+            year,
+            modifyField,
+            uploadedFileName
+          });
+        }}>
+          Modify
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
             <div className={ProjectItemClass} onClick={handleProjectItemCLick}>
                 <div className="projectlistitem">
                    {(showSucces && ProjectItemClass==="bigprojectlistitemcontainer") ? 
