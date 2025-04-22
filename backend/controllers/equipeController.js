@@ -91,7 +91,14 @@ exports.createEquipe = async (req, res) => {
 
     const updatedTeam = await prisma.equipe.findUnique({
       where: { id: newTeam.id },
-      include: {
+      select: {
+        id: true, // 👈 This is the key! (it's the "equipeId")
+        niveau: true,
+        specialite: true,
+        status: true,
+        skillsRequired: true,
+        minMembers: true,
+        maxMembers: true,
         etudiants: {
           select: {
             id: true,
@@ -103,6 +110,7 @@ exports.createEquipe = async (req, res) => {
         },
       },
     });
+    
 
     res.status(201).json({
       success: true,

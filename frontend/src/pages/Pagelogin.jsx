@@ -32,6 +32,10 @@ export default function Pagelogin() {
       // Store token and user data in localStorage
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
+      if(user.role === "etudiant") {
+        localStorage.setItem("equipe", JSON.stringify(user.equipe));
+      }
+      
       localStorage.setItem("userEmail", user.email);
   
       // Redirect based on role

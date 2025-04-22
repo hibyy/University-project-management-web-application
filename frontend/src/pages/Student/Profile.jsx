@@ -31,6 +31,21 @@ function Skill({ skill, edit, no, setSkills }) {
 
 export default function Profile({ role }) {
   const [user, setUser] = useState(null);
+ const [equipe, setEquipe] = useState(() => {
+  try {
+    const storedEquipe = localStorage.getItem("equipe");
+    console.log("Raw storedEquipe:", storedEquipe);
+    const parsedEquipe = storedEquipe ? JSON.parse(storedEquipe) : null;
+    console.log("Parsed equipe:", parsedEquipe);
+    return parsedEquipe;
+  } catch (error) {
+    console.error("Error parsing equipe from localStorage:", error);
+    return null;
+  }
+});
+
+  
+  
   const [year, setYear] = useState(null);
   const [skill, setSkill] = useState("");
   const [skills, setSkills] = useState([]);
@@ -92,6 +107,7 @@ export default function Profile({ role }) {
     const storedUser = JSON.parse(localStorage.getItem("user"));
     if (storedUser) {
       console.log("Equipe object:", storedUser.equipe);
+      console.log("Stored equipe:", equipe);
       setUser(storedUser);
       setSkills(storedUser.skills || []);
       setYear(getYear(storedUser.niveau));
@@ -199,14 +215,14 @@ export default function Profile({ role }) {
               <div className="card-title">
                 My Team : {!user
                   ? "Loading..."
-                  : user.equipeId !== null && user.equipeId !== undefined
-                    ? user.equipeId
+                  : equipe?.id !== null && equipe?.id !== undefined
+                    ? equipe?.id
                     : "Not in a team, please join one!"}
-                {user?.equipe ? (
-                  user.equipe.status === "INCOMPLET" ? <InCompleteStatus /> : <CompleteStatus />
+                {equipe ? (
+                  equipe.status === "INCOMPLET" ? <InCompleteStatus /> : <CompleteStatus />
                 ) : null}
               </div>
-              {user?.equipe ?
+              {equipe ?
                 <>
                   <p>Manage your team and track the project status</p>
                   <span className="arrow"><ArrowCircleIcon /></span>
@@ -218,13 +234,13 @@ export default function Profile({ role }) {
             <div className="info-card">
               <div className="card-title">
                 My Project :
-                {user?.equipe?.projet ? (
+                {equipe?.projet ? (
                   <span>Title here</span>
                 ) : (
                   <span style={{ color: "grey" }}>Not Assigned Yet</span>
                 )}
               </div>
-              {user?.equipe?.projet ? (
+              {equipe?.projet ? (
                 <>
                   <p>Manage your project and track the project status</p>
                   <span className="arrow"><ArrowCircleIcon /></span>

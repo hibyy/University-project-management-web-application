@@ -42,10 +42,19 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
   }, []);
   const handleCreate = async () => {
     let success = false;
+  
     try {
       const result = await createEquipe(skills, user?.id, token);
       setMessage(result.message);
+  
       if (result.success) {
+        localStorage.setItem('equipe', JSON.stringify(result.team)); // ✅ still good
+  
+        // ✅ Update user.equipe in localStorage
+        const updatedUser = { ...user, equipe: result.team, equipeId: result.team.id, chefEquipe: result.team.chefEquipe };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        setUser(updatedUser); // update state too if needed
+  
         setShowSuccessCreate(true);
         success = true;
         console.log('Created team:', result.team);
@@ -63,6 +72,9 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
       }, 3000);
     }
   };
+  
+  
+  
   
   const handleKeyDown2 = (event) => {
       if (event.key === 'Enter') {
