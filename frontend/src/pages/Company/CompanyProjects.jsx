@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Header from "../../components/Header";
-import { getSujets } from "../Admin/getSujets";
+import axios from "axios";
 import Search from "../../components/Search";
 import { useLocation, useNavigate } from "react-router-dom"; 
 import ProjectItem from "../../components/ProjectItem";
@@ -41,25 +41,27 @@ export default function CompanyProjects() {
     const storedUser = JSON.parse(localStorage.getItem("user"));
     setUser(storedUser);
   }, []);
-
   useEffect(() => {
-    async function fetchData() {
+    const getSujets = async () => {
       try {
-        setIsLoading(true);
-        // Make sure user data exists before making the call
-        if (user?.id && user?.role) {
-          const data = await getSujets(user.id, user.role);
-          setSujets(data);
-        }
+        const response = await axios.get('http://localhost:3000/sujets-by-user', {
+          headers: {
+            'x-user-id': user?.id,
+            'x-user-role': user?.role,
+          },
+          withCredentials: true
+        });
+        console.log("Sujets:", response.data);
         setIsLoading(false);
+        setSujets(response.data);
       } catch (error) {
-        console.error("Failed to fetch sujets:", error);
-        setIsLoading(false);
+        console.error('Erreur:', error);
       }
-    }
+    };
+
+    getSujets();
+  }, []);
   
-    fetchData();
-  }, [user]); // Add user to dependency array
   
 
   const handleSearch = (searchTerm) => {
@@ -156,8 +158,8 @@ export default function CompanyProjects() {
                     sujetId={sujet.id}
                     role="company"
                     title={sujet.titre}
-                    entreprise={sujet.Entreprise}
-                    enseignant={sujet.Enseignant}
+                    entreprise={user}
+                    enseignant={null}
                     document={sujet.document}
                     encadrants={sujet.equipeEncadrants}
                     niveau={sujet.niveau}

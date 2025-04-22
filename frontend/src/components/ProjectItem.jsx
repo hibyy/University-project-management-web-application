@@ -25,7 +25,7 @@ export default function ProjectItem({sujetId,entreprise,enseignant,encadrants,ti
     const [year, setYear] = useState('All');
     const [reason, setReason] = useState(""); // ✅ State to store reason
     let supervior;
-    if (entreprise!==null){supervior=entreprise.nom;}else if (enseignant!==null){supervior=enseignant.nom+" "+enseignant.prenom;}
+    if (entreprise!==null){supervior=entreprise?.nom;}else if (enseignant!==null){supervior=enseignant?.nom+" "+enseignant?.prenom;}
     const hideDoYouWant = () => {
       setShowDoYouWant(false);
       setShowRefuse(false);
