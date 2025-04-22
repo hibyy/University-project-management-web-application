@@ -128,7 +128,7 @@ export default function ProfessorProjects() {
   return (
     <>
       <div className="admincontainer">
-        <SidebarByUser role="entreprise"/>
+        <SidebarByUser role="enseignant"/>
         <div className="adminwrapper">
           <div className="adwrapper">
             <div className="allcontains">

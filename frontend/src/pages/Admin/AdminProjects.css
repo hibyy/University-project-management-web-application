@@ -122,6 +122,7 @@
     }
     .file-upload-container {
         width: 85%;
+        cursor: pointer;
         height: 40px;
         line-height: 28px;
         padding: 0 1rem;
@@ -140,6 +141,7 @@
     
     .file-upload-container label {
         flex-grow: 1;
+        cursor: pointer;
         color: #999;
         font-size: 14px;
         display: flex;
