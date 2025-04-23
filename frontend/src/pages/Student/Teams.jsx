@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import "./Teams.css";
 
@@ -15,6 +16,8 @@ const TeamCard = ({
   onSkillsUpdate,
   onJoinRequest,
 }) => {
+  // Add loading state for join request
+  const [isJoining, setIsJoining] = useState(false);
   // Status options
   const statusOptions = [
     { value: "COMPLET", label: "Complete", color: "#E6F0E8", textColor: "#365D3D" },
@@ -157,17 +160,21 @@ const TeamCard = ({
     }
   };
 
-  const handleJoinClick = () => {
+  const handleJoinClick = async () => {
     if (onJoinRequest) {
-      onJoinRequest(teamId);
-    } else {
-      // This fallback should be removed as we want to use the parent's handler
-      console.error("No join request handler provided");
+      setIsJoining(true);
+      try {
+        await onJoinRequest(teamId);
+      } catch (error) {
+        console.error("Join request failed:", error);
+      } finally {
+        setIsJoining(false);
+      }
     }
   };
 
   // Determine if we should show the join button
-  const showJoinButton = userRole === "student" && !isCurrentUserTeam;
+  const showJoinButton = userRole === "student" && !isCurrentUserTeam && status !== "COMPLET";
   const isCompactCard = !showJoinButton;
 
   return (
@@ -371,21 +378,28 @@ const TeamCard = ({
       </div>
       </div>
 
-      {/* Join Button - only for students not in team */}
-      {showJoinButton && (
-        <div className="Join-new-team">
-          <button className="Join-new-btn" onClick={handleJoinClick}>
-            <span className="plus-icon">＋</span> Request to Join
-          </button>
-        </div>
-      )}
-
-      {/* Member message */}
-      {userRole === "member" && !isUserTeamLeader && (
-        <div className="member-message">
-          You are a member of this team
-        </div>
-      )}
+      {/* Join Button - only for students not in team and team is incomplete */}
+        {showJoinButton && (
+          <div className="Join-new-team">
+            <button 
+              className={`Join-new-btn ${isJoining ? 'joining' : ''}`} 
+              onClick={handleJoinClick}
+              disabled={isJoining}
+            >
+              {isJoining ? (
+                <span className="three-dots">
+                  <span className="dot">.</span>
+                  <span className="dot">.</span>
+                  <span className="dot">.</span>
+                </span>
+              ) : (
+                <>
+                  <span className="plus-icon">＋</span> Request to Join
+                </>
+              )}
+            </button>
+          </div>
+        )}
     </div>
   );
 };
