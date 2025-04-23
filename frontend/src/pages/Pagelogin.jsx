@@ -27,13 +27,17 @@ export default function Pagelogin() {
       
       const { token, user } = response.data;
 
-      // Store all necessary data in localStorage
+      // Set HTTP-only cookie for session management
+      document.cookie = `jwt=${token}; path=/; secure; SameSite=Strict`;
+
+      // Store token and user data in localStorage
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
       localStorage.setItem("userEmail", user.email);
       
       // Store team information if user is a student
       if (user.role === "etudiant") {
+        localStorage.setItem("equipe", JSON.stringify(user.equipe || {}));
         localStorage.setItem("equipeId", user.equipeId || '');
         localStorage.setItem("chefEquipe", user.chefEquipe ? 'true' : 'false');
         localStorage.setItem("teamStatus", user.equipe?.status || 'Incomplete');
@@ -43,6 +47,10 @@ export default function Pagelogin() {
           localStorage.setItem("teamSkills", JSON.stringify(user.equipe.skillsRequired));
         }
       }
+
+      // Clear any previous state that might conflict
+      localStorage.removeItem("searchTitle");
+      localStorage.removeItem("filterState");
 
       // Redirect based on role
       switch(user.role) {
@@ -65,6 +73,12 @@ export default function Pagelogin() {
     } catch (error) {
       console.error("Login error:", error.response?.data || error.message);
       setError(error.response?.data?.error || "Login failed. Please try again.");
+      
+      // Clear sensitive data on failed login
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      localStorage.removeItem("userEmail");
+      document.cookie = "jwt=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
     }
   };
 
@@ -102,16 +116,16 @@ export default function Pagelogin() {
             </div>
             <div className="remember-forgot">
               <div>
-                <input type="checkbox" />
-                <span>Remember me?</span>
+                <input type="checkbox" id="rememberMe" />
+                <label htmlFor="rememberMe">Remember me?</label>
               </div>
-              <a href="#">Forgot Password</a>
+              <a href="/forgot-password">Forgot Password</a>
             </div>
             <button type="submit" className="loginbtn">Log in</button>
           </form>
         </div>
         <div className="bottomright">
-          <a href="#">Help and support</a>
+          <a href="/support">Help and support</a>
         </div>
         <div className="bottomleft">
           <i className="bx bxs-phone"></i>

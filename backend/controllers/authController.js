@@ -132,11 +132,22 @@ exports.listeEnseignants = async (req, res) => {
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
+
+    // Fetch all roles in parallel (including nested data for etudiant)
     const [admin, entreprise, enseignant, etudiant] = await Promise.all([
-      prisma.admin.findFirst({ where: { email } }),
-      prisma.entreprise.findFirst({ where: { email } }),
-      prisma.enseignant.findFirst({ where: { email } }),
-      prisma.etudiant.findFirst({ where: { email } }),
+      prisma.admin.findUnique({ where: { email } }),
+      prisma.entreprise.findUnique({ where: { email } }),
+      prisma.enseignant.findUnique({ where: { email } }),
+      prisma.etudiant.findUnique({
+        where: { email },
+        include: {
+          equipe: {
+            include: {
+              projet: true, // Include the associated project with the team
+            },
+          },
+        },
+      }),
     ]);
 
     let user = null;
@@ -172,7 +183,6 @@ exports.login = async (req, res) => {
         nom: user.nom,
         prenom: user.prenom,
         email: user.email,
-        sujets: user.sujets, // Optionally you can include `projets`, `juryId`, etc.
       };
     } else if (etudiant) {
       user = etudiant;
@@ -186,7 +196,10 @@ exports.login = async (req, res) => {
         niveau: user.niveau,
         specialite: user.specialite,
         equipeId: user.equipeId,
+        equipe: user.equipe, // Includes the projet now
         chefEquipe: user.chefEquipe,
+        skills: user.skills,
+        profileImageUrl: user.profileImageUrl,
       };
     }
 
@@ -211,6 +224,7 @@ exports.login = async (req, res) => {
     };
 
     res.cookie("jwt", token, cookieOptions);
+
     return res.status(200).json({
       message: redirectionMessage,
       user: {
@@ -224,6 +238,8 @@ exports.login = async (req, res) => {
     return res.status(500).json({ error: "Erreur serveur" });
   }
 };
+
+
 
 //DECONNEXION
 

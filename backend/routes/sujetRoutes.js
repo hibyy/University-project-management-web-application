@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const sujetController = require("../Controllers/sujetController");
+const sujetController = require("../controllers/sujetController");
 const authenticateToken = require("../middleware/protect");
 const multer = require("multer");
 // Configuration de Multer (utiliser pour le path t3 doc li yzidha emseigmat ki ydeposer un sujet)

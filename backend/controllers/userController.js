@@ -25,7 +25,7 @@ exports.updateProfile = async (req, res) => {
 
     // Add profile image if provided
     if (req.file) {
-      updateData.profileImageUrl = `/uploads/${req.file.filename}`;
+      updateData.profileImageUrl = `/uploads-img/${req.file.filename}`;
     }
 
     // Update the student

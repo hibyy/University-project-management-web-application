@@ -7,6 +7,14 @@ const {
   createEquipe,
   updateEquipe,
   minMaxMembers,
+  leaveTeam,
+  getTeams,
+  getTeamsForAdmin,
+  transferLeadership,
+  deleteEquipe,
+  createTeamByAdmin,
+  affectStudentToTeam,
+  getStudentsWithoutTeam,
 } = require("../controllers/equipeController");
 const { isStudent } = require("../middleware/studentMiddleware");
 const isLeader = require("../middleware/LeaderMiddelware");
@@ -20,7 +28,7 @@ router.put(
   updateEquipe
 );
 
-router.post("/leave", authenticateToken, equipeController.leaveTeam);
+router.post("/leave", authenticateToken, leaveTeam);
 
 router.get("/teams", authenticateToken, equipeController.getTeams);
 router.get("/equipes/:equipeId", authenticateToken, equipeController.getEquipeById);
@@ -31,6 +39,33 @@ router.get(
   isAdmin,
   equipeController.getTeamsForAdmin
 );
+
+//router.get("/teams", authenticateToken, getTeams);
+router.get("/admin/teams", authenticateToken, isAdmin, getTeamsForAdmin);
+router.put("/transferLeadership", authenticateToken, transferLeadership);
 router.put("/minMaxMembers", authenticateToken, isAdmin, minMaxMembers);
+
+router.delete("/delete/:equipeId", authenticateToken, isLeader, deleteEquipe);
+
+router.get(
+  "/admin/students-without-team",
+  authenticateToken,
+  isAdmin,
+  getStudentsWithoutTeam
+);
+
+router.post(
+  "/admin/affect-student",
+  authenticateToken,
+  isAdmin,
+  affectStudentToTeam
+);
+
+router.post(
+  "/admin/create-team",
+  authenticateToken,
+  isAdmin,
+  createTeamByAdmin
+);
 
 module.exports = router;

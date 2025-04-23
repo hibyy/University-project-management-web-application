@@ -130,6 +130,17 @@
     align-items: center;
     font-size: 0.85rem;
   }
+  .no-skill-badge {
+    background-color: #22527528;
+    color: #112b3c;
+    padding: 5px 10px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    font-size: 0.85rem;
+    width: 100%;
+    margin-right: 50px;
+  }
   .skill-badge svg{
     margin-left: 5px;
   }
@@ -207,11 +218,13 @@
     font-weight: bold;
     color: #112b3c;
     font-size: 1.4rem;
-    width: 70%;
+    width: auto;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     margin-bottom: 0.5rem;
+  }
+  .card-title svg{
+    margin-left: 50px;
   }
   
   .info-card p{
@@ -312,4 +325,25 @@
         margin-left: 13.7vw;
         position: absolute;
         top:205px;
+    }
+    .join-butn{
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      height: auto;
+    }
+    .join-butn button{
+      background-color: #ff6600;
+      color: #EFEFEF;
+      font-family:"Inria Sans", serif;
+      font-size: 17px;
+      margin-top: 20px;
+      border: none;
+      padding: 0.6rem 1.5rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.5s ease;
+    }
+    .join-butn button:hover{
+      transform: scale(1.02);
     }
