@@ -1,7 +1,7 @@
 import './NotificationsDropdown.css';
 import { CheckIcon, XIcon } from '../icons/projectIcons';
 
-export default function NotificationsDropdown({ invitations, onAccept, onDecline }) {
+export default function NotificationsDropdown({ invitations, onAccept, onDecline, loading, error }) {
   // Helper functions for avatar display
   const getRandomColor = (userId) => {
     const colors = [
@@ -17,31 +17,43 @@ export default function NotificationsDropdown({ invitations, onAccept, onDecline
     return parts.map(part => part[0]?.toUpperCase() || '').join('').substring(0, 2);
   };
 
+  const getSenderName = (sender) => {
+    return `${sender.prenom} ${sender.nom}`;
+  };
+
+  const getTeamSkills = (equipe) => {
+    return equipe.skillsRequired?.join(', ') || 'No skills specified';
+  };
+
   return (
     <div className="notifications-dropdown">
       <div className="dropdown-content">
-        {invitations.map((invitation, index) => (
-          <div key={index} className="invitation-item">
+        {loading && <div className="loading-message">Loading notifications...</div>}
+        {error && <div className="error-message">{error}</div>}
+        
+        {!loading && !error && invitations.length === 0 && (
+          <div className="empty-message">No new notifications</div>
+        )}
+
+        {invitations.map((invitation) => (
+          <div key={invitation.id} className="invitation-item">
             <div className="invitation-info">
-              {/* Add the avatar before the sender name */}
               <div className="sender-avatar">
-                {invitation.profilURL ? (
-                  <img src={invitation.profilURL} alt={invitation.sender} />
-                ) : (
-                  <div 
-                    className="avatar-initials" 
-                    style={{ 
-                      backgroundColor: getRandomColor(invitation.id || index),
-                      color: '#fff'
-                    }}
-                  >
-                    {getInitials(invitation.sender)}
-                  </div>
-                )}
+                <div 
+                  className="avatar-initials" 
+                  style={{ 
+                    backgroundColor: getRandomColor(invitation.sender.id),
+                    color: '#fff'
+                  }}
+                >
+                  {getInitials(getSenderName(invitation.sender))}
+                </div>
               </div>
-              <span className="sender-name">{invitation.sender}</span>
-              <span className="invitation-message">sent you an invitation</span>
-              <div className="invitation-role">{invitation.role}</div>
+              <span className="sender-name">{getSenderName(invitation.sender)}</span>
+              <span className="invitation-message">Sent invitation request to join your team</span>
+              <div className="invitation-details">
+                <div className="team-skills">Skills: {getTeamSkills(invitation.equipe)}</div>
+              </div>
             </div>
             <div className="action-buttons">
               <button className="accept-btn" onClick={() => onAccept(invitation.id)}>
@@ -53,7 +65,6 @@ export default function NotificationsDropdown({ invitations, onAccept, onDecline
             </div>
           </div>
         ))}
-        <div className="see-more">See more</div>
       </div>
     </div>
   );

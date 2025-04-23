@@ -2,7 +2,7 @@
   position: absolute;
   top: 50px;
   right: 20px;
-  width: 400px;
+  width: 600px;
   background-color: #fff;
   border-radius: 12px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
@@ -51,7 +51,7 @@
 
 .accept-btn,
 .decline-btn {
-    all: unset; /* hadi li kharjtni mn ra7mt rabi bach rej3t circul WOW: OK i'm ok , i'm learing */
+    all: unset; /* hadi li kharjtni mn ra7mt rabi bach rej */
     width: 34px !important;
     height: 34px !important;
     border-radius: 50% !important;
