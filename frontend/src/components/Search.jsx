@@ -52,43 +52,54 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
 
   const handleAccept = async (invitationId) => {
     try {
-      // First get the invitation details to find equipeId
+      // 1. Immediately remove from local state
+      setInvitations(prev => prev.filter(inv => inv.id !== invitationId));
+      
       const invitation = invitations.find(inv => inv.id === invitationId);
       if (!invitation) {
         throw new Error("Invitation not found");
       }
-
-      await axios.post(
+  
+      // 2. Make API call
+      const response = await axios.post(
         `http://localhost:3000/api/invitations/accept/${invitation.equipeId}`,
-        { invitationId },  // Send invitationId in the body
+        { invitationId },
         { withCredentials: true }
       );
+  
+      // 3. Only refresh if API call was successful
+      // (No need to refresh here since we already updated locally)
       
-      // Refresh notifications
-      await fetchNotifications();
     } catch (err) {
+      // 4. If error occurs, restore the invitation
+      await fetchNotifications();
       console.error("Failed to accept invitation:", err);
       setError(err.response?.data?.message || "Failed to accept invitation");
     }
   };
-
+  
   const handleDecline = async (invitationId) => {
     try {
-      // First get the invitation details to find equipeId
+      // 1. Immediately remove from local state
+      setInvitations(prev => prev.filter(inv => inv.id !== invitationId));
+      
       const invitation = invitations.find(inv => inv.id === invitationId);
       if (!invitation) {
         throw new Error("Invitation not found");
       }
-
-      await axios.post(
+  
+      // 2. Make API call
+      const response = await axios.post(
         `http://localhost:3000/api/invitations/reject/${invitation.equipeId}`,
-        { invitationId },  // Send invitationId in the body
+        { invitationId },
         { withCredentials: true }
       );
+  
+      // 3. No refresh needed since we updated locally
       
-      // Refresh notifications
-      await fetchNotifications();
     } catch (err) {
+      // 4. Restore if error occurs
+      await fetchNotifications();
       console.error("Failed to decline invitation:", err);
       setError(err.response?.data?.message || "Failed to decline invitation");
     }
