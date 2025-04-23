@@ -1,9 +1,9 @@
 import './Teams.css';
-import Header from '/Users/mac/Gestion_Projets/frontend/src/components/Header';
-import SidebarByUser from '/Users/mac/Gestion_Projets/frontend/src/components/SidebarByUser';
+import Header from '../../components/Header';
+import SidebarByUser from '../../components/SidebarByUser';
 import { useEffect, useState } from 'react';
-import Search from '/Users/mac/Gestion_Projets/frontend/src/components/Search';
-import TeamCard from '/Users/mac/Gestion_Projets/frontend/src/pages/Student/Teams';
+import Search from '../../components/Search';
+import TeamCard from '../../pages/Student/Teams';
 import axios from 'axios';
 
 const api = axios.create({
