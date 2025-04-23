@@ -1,5 +1,6 @@
 import './Search.css';
 import { SearchIcon, PlusIcon, FilterIcon, NotificationIcon ,BlueX} from '../icons/projectIcons';
+import NotificationsDropdown from './NotificationsDropdown';
 import { useState, useEffect } from "react";
 function Skill({skill,edit}){
   return(
@@ -15,6 +16,26 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
   const [secondText,setSecondText]=useState(false);
   const [skill,setSkill]=useState("");
   const [skills,setSkills]=useState([]);
+  const [showNotifications, setShowNotifications] = useState(false); // Add this state
+  const [invitations, setInvitations] = useState([ // Sample invitations data
+    { id: 1, sender: "Manar", },
+    { id: 2, sender: "SERINE",}
+  ]);
+
+  // Toggle notifications dropdown
+  const toggleNotifications = () => {
+    setShowNotifications(!showNotifications);
+  };
+
+  // Handle accept invitation
+  const handleAccept = (id) => {
+    setInvitations(invitations.filter(inv => inv.id !== id));
+  };
+
+  // Handle decline invitation
+  const handleDecline = (id) => {
+    setInvitations(invitations.filter(inv => inv.id !== id));
+  };
   const handleKeyDown2 = (event) => {
       if (event.key === 'Enter') {
         handleSubmit();
@@ -92,33 +113,44 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
           </div>
         </div>
       }
-      {page==="Teams" && 
-       <div className="searchsection">
-       <div className="searchacc">
-         <SearchIcon onClick={handleSearchSubmit} />
-         <input
-           placeholder="Search a project"
-           type="text"
-           className="input"
-           value={inputValue}
-           onChange={handleSearchChange}
-           onKeyDown={handleKeyDown}
-         />
-       </div>
-       <div className="filteracc">
-         <button onClick={handleFilterClick}>
-           Filter
-           <FilterIcon />
-         </button>
-       </div>
-       <div className="createteam">
-        <NotificationIcon className="notif"/>
-         <button onClick={ShowCreate}>
-           <PlusIcon />
+{page === "Teams" && 
+    <div className="searchsection">
+      <div className="searchacc">
+        <SearchIcon onClick={handleSearchSubmit} />
+        <input
+          placeholder="Search a project"
+          type="text"
+          className="input"
+          value={inputValue}
+          onChange={handleSearchChange}
+          onKeyDown={handleKeyDown}
+        />
+      </div>
+      <div className="filteracc">
+        <button onClick={handleFilterClick}>
+          Filter
+          <FilterIcon />
+        </button>
+      </div>
+      <div className="createteam">
+        <div className="notification-icon-container" onClick={toggleNotifications}>
+          <NotificationIcon className="notif" />
+          {invitations.length > 0 && <div className="notification-badge"></div>}
+        </div>
+        <button onClick={ShowCreate}>
+          <PlusIcon />
           Create Team
-         </button>
-       </div>
-     </div>}
+        </button>
+      </div>
+      {showNotifications && (
+        <NotificationsDropdown 
+          invitations={invitations} 
+          onAccept={handleAccept} 
+          onDecline={handleDecline} 
+        />
+      )}
+    </div>
+  }
       {page==="Accounts" &&  <div className="searchsection">
           <div className="searchacc">
             <SearchIcon onClick={handleSearchSubmit} />
