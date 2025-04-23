@@ -1,7 +1,7 @@
 import './NotificationsDropdown.css';
 import { CheckIcon, XIcon } from '../icons/projectIcons';
 
-export default function NotificationsDropdown({ invitations, onAccept, onDecline, loading, error }) {
+export default function NotificationsDropdown({ invitations, onAccept, onDecline, loading, error,isTeamLeader }) {
   // Helper functions copied from TeamCard
   const getRandomColor = (userId) => {
     const colors = [
@@ -78,6 +78,7 @@ export default function NotificationsDropdown({ invitations, onAccept, onDecline
                 </div>
               </div>
             </div>
+            {isTeamLeader && (
             <div className="action-buttons">
               <button className="accept-btn" onClick={() => onAccept(invitation.id)}>
                 <CheckIcon className="icon" />
@@ -86,7 +87,9 @@ export default function NotificationsDropdown({ invitations, onAccept, onDecline
                 <XIcon className="icon" />
               </button>
             </div>
-          </div>
+            )} 
+            
+            </div>
         ))}
       </div>
     </div>
