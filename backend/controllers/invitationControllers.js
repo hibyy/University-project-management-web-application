@@ -191,26 +191,26 @@ exports.getMyNotifications = async (req, res) => {
   const studentId = req.user.userId;
 
   try {
-    // 1. Invitations received (all statuses)
+    // 1. Invitations received
     const receivedInvitations = await prisma.invitation.findMany({
       where: {
         receiverId: studentId,
+        status: "PENDING",
       },
       include: {
         sender: {
-          select: { id: true, nom: true, prenom: true },
+          select: { id: true, nom: true, prenom: true , skills: true,},
         },
         equipe: true,
       },
     });
 
-    // 2. Sent invitations that were accepted or rejected
+    // 2. Sent invitations 
     const sentStatusUpdates = await prisma.invitation.findMany({
       where: {
         senderId: studentId,
-        status: {
-          not: "PENDING",
-        },
+        status: "PENDING"
+       
       },
       include: {
         receiver: {
