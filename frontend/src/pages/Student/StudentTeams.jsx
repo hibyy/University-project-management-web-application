@@ -179,9 +179,7 @@ setAllTeams(sortedTeams);
     }
   };
 
-  if (loading) {
-    return <div className="loading-container">Loading teams...</div>;
-  }
+
 
   return (
     <div className="admincontainer">
