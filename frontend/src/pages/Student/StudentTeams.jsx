@@ -195,9 +195,17 @@ setAllTeams(sortedTeams);
           />
           
           <Search page="Teams" />
-          
-          <div className="teams-grid">
-            {allTeams.map(team => (
+          {loading? (
+                <div className="loadercontainer" >
+                  <div className="loader">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                  </div>
+                </div>
+              ) : <div className="teams-grid">
+               {allTeams.map(team => (
               <TeamCard
                 key={team.id}
                 teamName={userTeamId === team.id ? ` ${team.name}` : team.name}
@@ -222,8 +230,10 @@ setAllTeams(sortedTeams);
                   ＋ Create Team
                 </button>
               </div>
-            )}
-          </div>
+            )}</div>}
+          
+           
+          
         </div>
       </div>
     </div>

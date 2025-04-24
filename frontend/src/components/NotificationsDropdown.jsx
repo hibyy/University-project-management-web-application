@@ -80,10 +80,10 @@ export default function NotificationsDropdown({ invitations, onAccept, onDecline
             </div>
             <div className="action-buttons">
               <button className="accept-btn" onClick={() => onAccept(invitation.id)}>
-                <CheckIcon className="icon" />
+                <CheckIcon className="min-icon" />
               </button>
               <button className="decline-btn" onClick={() => onDecline(invitation.id)}>
-                <XIcon className="icon" />
+                <XIcon className="min-icon" />
               </button>
             </div>
           </div>
