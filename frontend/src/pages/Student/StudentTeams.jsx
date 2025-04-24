@@ -36,41 +36,43 @@ export default function StudentTeams() {
               'Authorization': `Bearer ${localStorage.getItem('token')}`
             }
           });
+          const baseUrl = "http://localhost:3000";
           
-          const formattedTeams = teamsResponse.data.teams.map(team => ({
+            const formattedTeams = teamsResponse.data.teams.map(team => ({
             id: team.id,
             name: team.nom || `Team ${team.id}`,
             status: team.status || 'Incomplete',
             skills: team.skillsRequired || [],
             members: [
               ...(team.chefEquipe ? [{
-                id: team.chefEquipe.id,
-                nom: team.chefEquipe.nom,
-                prenom: team.chefEquipe.prenom,
-                chefEquipe: true,
-                email: team.chefEquipe.email,
-                skills: team.chefEquipe.skills,
-                profileImageUrl: team.chefEquipe.profileImageUrl,
-                name: `${team.chefEquipe.nom} ${team.chefEquipe.prenom}`,
-                role: 'Team Leader',
-                avatarUrl: team.chefEquipe.profileImageUrl || 
-                  `https://ui-avatars.com/api/?name=${team.chefEquipe.nom}+${team.chefEquipe.prenom}`
+              id: team.chefEquipe.id,
+              nom: team.chefEquipe.nom,
+              prenom: team.chefEquipe.prenom,
+              chefEquipe: true,
+              email: team.chefEquipe.email,
+              skills: team.chefEquipe.skills,
+              profileImageUrl: team.chefEquipe.profileImageUrl,
+              name: `${team.chefEquipe.nom} ${team.chefEquipe.prenom}`,
+              role: 'Team Leader',
+              avatarUrl: team.chefEquipe.profileImageUrl 
+                ? baseUrl + team.chefEquipe.profileImageUrl 
+                : `https://ui-avatars.com/api/?name=${team.chefEquipe.nom}+${team.chefEquipe.prenom}`
               }] : []),
               ...(team.membres?.map(member => ({
-                id: member.id,
-                nom: member.nom,
-                prenom: member.prenom,
-                chefEquipe: false,
-                email: member.email,
-                skills: member.skills,
-                profileImageUrl: member.profileImageUrl,
-                name: `${member.nom} ${member.prenom}`,
-                role: 'Member',
-                avatarUrl: member.profileImageUrl || 
-                  `https://ui-avatars.com/api/?name=${member.nom}+${member.prenom}`
+              id: member.id,
+              nom: member.nom,
+              prenom: member.prenom,
+              chefEquipe: false,
+              email: member.email,
+              skills: member.skills,
+              profileImageUrl: member.profileImageUrl,
+              name: `${member.nom} ${member.prenom}`,
+              role: 'Member',
+              avatarUrl: member.profileImageUrl ? baseUrl + member.profileImageUrl : 
+                `https://ui-avatars.com/api/?name=${member.nom}+${member.prenom}`
               })) || [])
             ]
-          }));
+            }));
           
           let sortedTeams = formattedTeams;
 
