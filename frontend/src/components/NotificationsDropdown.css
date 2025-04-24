@@ -143,16 +143,16 @@
   transform: scale(1.05);
 }
 
-.icon {
+.min-icon {
   width: 18px;
   height: 18px;
 }
 
-.accept-btn .icon {
+.accept-btn .min-icon {
   color: #ffffff;
 }
 
-.decline-btn .icon {
+.decline-btn .min-icon {
   color: #4b5563;
 }
 
