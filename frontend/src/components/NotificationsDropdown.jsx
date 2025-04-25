@@ -1,7 +1,7 @@
 import './NotificationsDropdown.css';
 import { CheckIcon, XIcon } from '../icons/projectIcons';
 
-export default function NotificationsDropdown({ invitations, onAccept, onDecline, loading, error }) {
+export default function NotificationsDropdown({ invitations, onAccept, onDecline, loading, error, isTeamLeader }) {
   // Helper functions copied from TeamCard
   const getRandomColor = (userId) => {
     const colors = [
@@ -29,6 +29,7 @@ export default function NotificationsDropdown({ invitations, onAccept, onDecline
     return sender.skills?.join(', ') || 'No skills specified';
   };
 
+  
   return (
     <div className="notifications-dropdown">
       <div className="dropdown-content">
@@ -78,14 +79,16 @@ export default function NotificationsDropdown({ invitations, onAccept, onDecline
                 </div>
               </div>
             </div>
-            <div className="action-buttons">
-              <button className="accept-btn" onClick={() => onAccept(invitation.id)}>
-                <CheckIcon className="min-icon" />
-              </button>
-              <button className="decline-btn" onClick={() => onDecline(invitation.id)}>
-                <XIcon className="min-icon" />
-              </button>
-            </div>
+              {isTeamLeader && ( // Only show buttons if user is team leader
+              <div className="action-buttons">
+                <button className="accept-btn" onClick={() => onAccept(invitation.id)}>
+                  <CheckIcon className="min-icon" />
+                </button>
+                <button className="decline-btn" onClick={() => onDecline(invitation.id)}>
+                  <XIcon className="min-icon" />
+                </button>
+              </div>
+            )}
           </div>
         ))}
       </div>
