@@ -199,7 +199,7 @@ exports.getMyNotifications = async (req, res) => {
       },
       include: {
         sender: {
-          select: { id: true, nom: true, prenom: true , skills: true,},
+          select: { id: true, nom: true, prenom: true , skills: true, profileImageUrl: true},
         },
         equipe: true,
       },
@@ -214,7 +214,7 @@ exports.getMyNotifications = async (req, res) => {
       },
       include: {
         receiver: {
-          select: { id: true, nom: true, prenom: true },
+          select: { id: true, nom: true, prenom: true ,profileImageUrl: true},
         },
         equipe: true,
       },
