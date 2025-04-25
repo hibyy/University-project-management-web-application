@@ -1,45 +1,64 @@
 import './Search.css';
-import { SearchIcon, PlusIcon, FilterIcon, NotificationIcon, BlueX } from '../icons/projectIcons';
+import { SearchIcon, PlusIcon, FilterIcon, NotificationIcon, BlueX, MiniCheckPhoto, MiniRefusePhoto } from '../icons/projectIcons';
 import NotificationsDropdown from './NotificationsDropdown';
 import { useState, useEffect } from "react";
+import { createEquipe } from '../pages/Student/CreateEquipe';
 import axios from 'axios';
 
-function Skill({ skill, edit }) {
+function Skill({ skill, setSkills }) {
+  const [showSkill, setShowSkill] = useState(true);
+  const deleteSkill = (name) => {
+    setSkills(prev => prev.filter(s => s !== name));
+  };
+  const handleDelete = () => {
+    setShowSkill(false);
+    deleteSkill(skill);
+  };
   return (
-    <span className="skill-badge">{skill}{edit && <BlueX />}</span>
+    showSkill && (
+      <span className="skill-badge">
+        {skill}
+        <div onClick={handleDelete} style={{ cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <BlueX />
+        </div>
+      </span>
+    )
   );
 }
 
 export default function Search({ page, setAddcompanypage, setShowFilter, setSearchTitle, searchTitle }) {
   const [inputValue, setInputValue] = useState(searchTitle || "");
   const [showCreate, setShowCreate] = useState(false);
-  const [firstText, setFirstTexte] = useState(true);
+  const [firstText, setFirstText] = useState(true);
   const [secondText, setSecondText] = useState(false);
   const [skill, setSkill] = useState("");
   const [skills, setSkills] = useState([]);
+  const [user, setUser] = useState(null);
+  const [message, setMessage] = useState("");
+  const [showSuccessCreate, setShowSuccessCreate] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [invitations, setInvitations] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [user, setUser] = useState(null);
+  const token = localStorage.getItem("token");
 
-  // Fetch notifications when component mounts or when dropdown is shown
   useEffect(() => {
-    if (showNotifications) {
-      fetchNotifications();
-    }
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    setUser(storedUser);
+  }, []);
+
+  useEffect(() => {
+    if (showNotifications) fetchNotifications();
   }, [showNotifications]);
 
   const fetchNotifications = async () => {
     try {
       setLoading(true);
-      const response = await axios.get('http://localhost:3000/api/invitations/notifications', {
-        withCredentials: true
-      });
+      const response = await axios.get('http://localhost:3000/api/invitations/notifications', { withCredentials: true });
       setInvitations(response.data.receivedInvitations || []);
       setError(null);
     } catch (err) {
-      console.error("Failed to fetch notifications:", err);
+      console.error("Fetch notifications error:", err);
       setError("Failed to load notifications");
       setInvitations([]);
     } finally {
@@ -47,129 +66,62 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
     }
   };
 
-  const toggleNotifications = () => {
-    setShowNotifications(!showNotifications);
-  };
-
-  const handleAccept = async (invitationId) => {
+  const handleAccept = async (invId) => {
+    setInvitations(prev => prev.filter(inv => inv.id !== invId));
     try {
-      // 1. Immediately remove from local state
-      setInvitations(prev => prev.filter(inv => inv.id !== invitationId));
-      
-      const invitation = invitations.find(inv => inv.id === invitationId);
-      if (!invitation) {
-        throw new Error("Invitation not found");
-      }
-  
-      // 2. Make API call
-      const response = await axios.post(
-        `http://localhost:3000/api/invitations/accept/${invitation.equipeId}`,
-        { invitationId },
-        { withCredentials: true }
-      );
-  
-      // 3. Only refresh if API call was successful
-      // (No need to refresh here since we already updated locally)
-      
+      await axios.post(`http://localhost:3000/api/invitations/accept/${invId}`, { invitationId: invId }, { withCredentials: true });
     } catch (err) {
-      // 4. If error occurs, restore the invitation
       await fetchNotifications();
-      console.error("Failed to accept invitation:", err);
+      console.error("Accept failed:", err);
       setError(err.response?.data?.message || "Failed to accept invitation");
     }
   };
-  
-  const handleDecline = async (invitationId) => {
+
+  const handleDecline = async (invId) => {
+    setInvitations(prev => prev.filter(inv => inv.id !== invId));
     try {
-      // 1. Immediately remove from local state
-      setInvitations(prev => prev.filter(inv => inv.id !== invitationId));
-      
-      const invitation = invitations.find(inv => inv.id === invitationId);
-      if (!invitation) {
-        throw new Error("Invitation not found");
-      }
-  
-      // 2. Make API call
-      const response = await axios.post(
-        `http://localhost:3000/api/invitations/reject/${invitation.equipeId}`,
-        { invitationId },
-        { withCredentials: true }
-      );
-  
-      // 3. No refresh needed since we updated locally
-      
+      await axios.post(`http://localhost:3000/api/invitations/reject/${invId}`, { invitationId: invId }, { withCredentials: true });
     } catch (err) {
-      // 4. Restore if error occurs
       await fetchNotifications();
-      console.error("Failed to decline invitation:", err);
+      console.error("Decline failed:", err);
       setError(err.response?.data?.message || "Failed to decline invitation");
     }
   };
 
-  const handleKeyDown2 = (event) => {
-    if (event.key === 'Enter') {
-      handleSubmit();
+  const handleKeyDown2 = (e) => { if (e.key === 'Enter') handleSubmit(); };
+  const handleSubmit = () => { if (skill) setSkills([...skills, skill]); setSkill(""); };
+
+  const handleCreate = async () => {
+    let success = false;
+    try {
+      const result = await createEquipe(skills, user?.id, token);
+      setMessage(result.message);
+      if (result.success) {
+        localStorage.setItem('equipe', JSON.stringify(result.team));
+        const updatedUser = { ...user, equipe: result.team, equipeId: result.team.id, chefEquipe: result.team.chefEquipe };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        setUser(updatedUser);
+        setShowSuccessCreate(true);
+        success = true;
+      }
+    } catch (err) {
+      setMessage(err.response?.data?.error || 'Failed to create team');
+    } finally {
+      setTimeout(() => {
+        setShowCreate(false);
+        setShowSuccessCreate(false);
+        setSkills([]);
+        setFirstText(true);
+        setSecondText(false);
+        setMessage("");
+      }, 3000);
     }
   };
 
-  const handleSubmit = () => {
-    if (skill !== "") {
-      setSkills([...skills, skill]);
-    }
-    setSkill("");
-  };
-
-  function resetSkills() {
-    setSkills([]);
-  }
-
-  function handleSecondYes() {
-    setSecondText(false);
-  }
-
-  useEffect(() => {
-    setInputValue(searchTitle);
-  }, [searchTitle]);
-
-  function hideCreate() {
-    setShowCreate(false);
-  }
-
-  function handleFirstYes() {
-    setFirstTexte(false);
-    setSecondText(true);
-  }
-
-  function handleGoB() {
-    setSecondText(true);
-    setSkills([]);
-  }
-
-  function handleAddCompanyClick() {
-    setAddcompanypage && setAddcompanypage(true);
-  }
-
-  function ShowCreate() {
-    setShowCreate(true);
-  }
-
-  function handleFilterClick() {
-    setShowFilter && setShowFilter(true);
-  }
-
-  function handleSearchChange(event) {
-    setInputValue(event.target.value);
-  }
-
-  function handleSearchSubmit() {
-    setSearchTitle(inputValue.trim());
-  }
-
-  function handleKeyDown(event) {
-    if (event.key === "Enter") {
-      handleSearchSubmit();
-    }
-  }
+  const handleSearchSubmit = () => setSearchTitle(inputValue.trim());
+  const handleKeyDown = (e) => { if (e.key === "Enter") handleSearchSubmit(); };
+  const handleFilterClick = () => setShowFilter && setShowFilter(true);
+  const handleAddCompanyClick = () => setAddcompanypage && setAddcompanypage(true);
 
   return (
     <>
@@ -177,128 +129,69 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
         <div className="searchsection">
           <div className="search">
             <SearchIcon onClick={handleSearchSubmit} />
-            <input
-              placeholder="Search a project"
-              type="text"
-              className="input"
-              value={inputValue}
-              onChange={handleSearchChange}
-              onKeyDown={handleKeyDown}
-            />
+            <input placeholder="Search a project" type="text" className="input" value={inputValue} onChange={(e) => setInputValue(e.target.value)} onKeyDown={handleKeyDown} />
           </div>
           <div className="filter">
-            <button onClick={handleFilterClick}>
-              Filter
-              <FilterIcon />
-            </button>
+            <button onClick={handleFilterClick}>Filter<FilterIcon /></button>
           </div>
-        </div>
-      }
+        </div>}
 
-{page === "Teams" && 
+      {page === "Teams" &&
         <div className="searchsection">
           <div className="searchacc">
             <SearchIcon onClick={handleSearchSubmit} />
-            <input
-              placeholder="Search a project"
-              type="text"
-              className="input"
-              value={inputValue}
-              onChange={handleSearchChange}
-              onKeyDown={handleKeyDown}
-            />
+            <input placeholder="Search a project" type="text" className="input" value={inputValue} onChange={(e) => setInputValue(e.target.value)} onKeyDown={handleKeyDown} />
           </div>
           <div className="filteracc">
-            <button onClick={handleFilterClick}>
-              Filter
-              <FilterIcon />
-            </button>
+            <button onClick={handleFilterClick}>Filter<FilterIcon /></button>
           </div>
           <div className="createteam">
-            <div className="notification-icon-container" onClick={toggleNotifications}>
+            <div className="notification-icon-container" onClick={() => setShowNotifications(!showNotifications)}>
               <NotificationIcon className="notif" />
               {invitations.length > 0 && <div className="notification-badge"></div>}
             </div>
-            <button onClick={ShowCreate}>
-              <PlusIcon />
-              Create Team
-            </button>
+            <button onClick={() => setShowCreate(true)}><PlusIcon />Create Team</button>
           </div>
-          {showNotifications && (
-            <NotificationsDropdown 
-              invitations={invitations} 
-              onAccept={handleAccept} 
-              onDecline={handleDecline} 
-              loading={loading}
-              error={error}
-              isTeamLeader={user?.role === 'leader'}
-            />
-          )}
-        </div>
-      }
+          {showNotifications &&
+            <NotificationsDropdown invitations={invitations} onAccept={handleAccept} onDecline={handleDecline} loading={loading} error={error} isTeamLeader={user?.role === 'leader'} />
+          }
+        </div>}
+
       {page === "Accounts" &&
         <div className="searchsection">
           <div className="searchacc">
             <SearchIcon onClick={handleSearchSubmit} />
-            <input
-              placeholder="Search a project"
-              type="text"
-              className="input"
-              value={inputValue}
-              onChange={handleSearchChange}
-              onKeyDown={handleKeyDown}
-            />
+            <input placeholder="Search a project" type="text" className="input" value={inputValue} onChange={(e) => setInputValue(e.target.value)} onKeyDown={handleKeyDown} />
           </div>
           <div className="filteracc">
-            <button onClick={handleFilterClick}>
-              Filter
-              <FilterIcon />
-            </button>
+            <button onClick={handleFilterClick}>Filter<FilterIcon /></button>
           </div>
           <div className="addcompanyacc">
-            <button onClick={handleAddCompanyClick}>
-              <PlusIcon />
-              Add Company Account
-            </button>
+            <button onClick={handleAddCompanyClick}><PlusIcon />Add Company Account</button>
           </div>
-        </div>
-      }
+        </div>}
 
       {showCreate && <div className="doyouwant">
         <div className="doyouwantwrapper">
-          {firstText ?
-            <p>Do you want to create a team?</p>
-            : <>
-              {secondText ? <p>Do you want to add required skills to your team?</p> : <div className="editprofile">
-                <label>Required Skills:</label>
-                <div className="addskill">
-                  <input type="text" placeholder='Add skill' value={skill} onChange={(e) => setSkill(e.target.value)} onKeyDown={handleKeyDown2} />
-                  <button onClick={handleSubmit}>Add</button>
-                </div>
-                <div className='skills-list'>
-                  {(skills.length > 0) && skills.map((skill, index) => (
-                    <Skill key={index} skill={skill} edit="true" />
-                  ))}
-                </div>
-                <div className="blas"></div>
-              </div>}
-            </>
-          }
+          {firstText ? <p>Do you want to create a team?</p> :
+            secondText ? <>{message ? <><MiniRefusePhoto /><p style={{ color: '#ff6000' }}>{message}</p></> : <p>Do you want to add required skills to your team?</p>}</>
+              : showSuccessCreate ? <><MiniCheckPhoto /><p style={{ color: '#ff6000' }}>{message}</p></>
+                : message ? <><MiniRefusePhoto /><p style={{ color: '#ff6000' }}>{message}</p></>
+                  : <div className="editprofile">
+                    <label>Required Skills:</label>
+                    <div className="addskill">
+                      <input type="text" placeholder='Add skill' value={skill} onChange={(e) => setSkill(e.target.value)} onKeyDown={handleKeyDown2} />
+                      <button onClick={handleSubmit}>Add</button>
+                    </div>
+                    <div className='skills-list'>
+                      {skills.map(skill => <Skill key={skill} skill={skill} setSkills={setSkills} />)}
+                    </div>
+                  </div>}
+
           <div className="yesno">
-            {firstText ?
-              <> <button className="cancel" onClick={hideCreate}>Cancel</button>
-                <button className="yes" onClick={handleFirstYes}>Yes</button></>
-              :
-              <>
-                {secondText ? <>
-                  <button className="cancel" >No</button>
-                  <button className="yes" onClick={handleSecondYes}>Yes</button></> :
-                  <>
-                    <button className="cancel" onClick={handleGoB}>Go back</button>
-                    <button className="yes">Create</button>
-                  </>}
-              </>}
-          </div>
+            {firstText ? <><button className="cancel" onClick={() => setShowCreate(false)}>Cancel</button><button className="yes" onClick={() => { setFirstText(false); setSecondText(true); }}>Yes</button></>
+              : secondText ? (!showSuccessCreate && !message && <><button className="cancel" onClick={handleCreate}>No</button><button className="yes" onClick={() => setSecondText(false)}>Yes</button></>)
+                : (!showSuccessCreate && !message && <><button className="cancel" onClick={() => { setSecondText(true); setSkills([]); }}>Go back</button><button className="yes" onClick={handleCreate}>Create</button></>)}</div>
         </div>
       </div>}
     </>
