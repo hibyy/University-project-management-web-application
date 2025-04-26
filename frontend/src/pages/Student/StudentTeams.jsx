@@ -26,23 +26,23 @@ export default function StudentTeams() {
         const storedUser = JSON.parse(localStorage.getItem("user"));
         const equipeId = localStorage.getItem("equipeId");
         const isTeamLeader = localStorage.getItem("chefEquipe") === 'true';
-        const teamStatus = localStorage.getItem("teamStatus");
         
         if (storedUser) {
           setUser(storedUser);
           
-          // Fetch all teams
+          // Fetch all teams with updated status
           const teamsResponse = await api.get('/teams', {
             headers: {
               'Authorization': `Bearer ${localStorage.getItem('token')}`
             }
           });
+          
           const baseUrl = "http://localhost:3000";
           
-            const formattedTeams = teamsResponse.data.teams.map(team => ({
+          const formattedTeams = teamsResponse.data.teams.map(team => ({
             id: team.id,
             name: team.nom || `Team ${team.id}`,
-            status: team.status === "COMPLET" ? "Complete" : "Incomplete",
+            status: team.status, // Keep raw status (COMPLET/INCOMPLET)
             skills: team.skillsRequired || [],
             members: [
               ...(team.chefEquipe ? [{
@@ -75,38 +75,40 @@ export default function StudentTeams() {
             ]
             }));
           
-          let sortedTeams = formattedTeams;
+            let sortedTeams = formattedTeams;
 
-if (equipeId) {
-  const myTeamId = parseInt(equipeId);
-  const myTeam = formattedTeams.find(team => team.id === myTeamId);
-  const otherTeams = formattedTeams
-  .filter(team => team && team.id !== myTeamId)  // Added team existence check
-    .sort((a, b) => a.id - b.id);
-
-  sortedTeams = [myTeam, ...otherTeams];
-} else {
-  sortedTeams = formattedTeams.sort((a, b) => a.id - b.id);
-}
-
-setAllTeams(sortedTeams);
-
-
-          
-          // Set user's team info if they have one
-          if (equipeId) {
-            setUserRole(isTeamLeader ? 'leader' : 'member');
-            setUserTeamId(parseInt(equipeId));
-            setUserTeamStatus(teamStatus || 'Incomplete');
+            if (equipeId) {
+              const myTeamId = parseInt(equipeId);
+              const myTeam = formattedTeams.find(team => team.id === myTeamId);
+              const otherTeams = formattedTeams
+                .filter(team => team && team.id !== myTeamId)
+                .sort((a, b) => a.id - b.id);
+      
+              sortedTeams = [myTeam, ...otherTeams];
+              
+              // Update local storage with current status from backend
+              if (myTeam) {
+                localStorage.setItem("teamStatus", myTeam.status);
+                setUserTeamStatus(myTeam.status === "COMPLET" ? "Complete" : "Incomplete");
+              }
+            } else {
+              sortedTeams = formattedTeams.sort((a, b) => a.id - b.id);
+            }
+      
+            setAllTeams(sortedTeams);
+            
+            // Set user's team info
+            if (equipeId) {
+              setUserRole(isTeamLeader ? 'leader' : 'member');
+              setUserTeamId(parseInt(equipeId));
+            }
           }
+        } catch (error) {
+          console.error("Error loading data:", error);
+        } finally {
+          setLoading(false);
         }
-      } catch (error) {
-        console.error("Error loading data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
+      };
     fetchData();
   }, []);
 
