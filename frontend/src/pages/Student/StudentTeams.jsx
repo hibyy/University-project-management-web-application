@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import Search from '../../components/Search';
 import TeamCard from '../../pages/Student/Teams';
 import axios from 'axios';
+import { TeamsEmptyIcon } from '../../icons/projectIcons';
 
 const api = axios.create({
   baseURL: process.env.REACT_APP_API_URL,
@@ -80,7 +81,7 @@ if (equipeId) {
   const myTeamId = parseInt(equipeId);
   const myTeam = formattedTeams.find(team => team.id === myTeamId);
   const otherTeams = formattedTeams
-    .filter(team => team.id !== myTeamId)
+  .filter(team => team && team.id !== myTeamId)  // Added team existence check
     .sort((a, b) => a.id - b.id);
 
   sortedTeams = [myTeam, ...otherTeams];
@@ -205,7 +206,7 @@ setAllTeams(sortedTeams);
                   </div>
                 </div>
               ) : <div className="teams-grid">
-               {allTeams.map(team => (
+               {allTeams.filter(Boolean).map(team => (  // This removes any undefined/null values
               <TeamCard
                 key={team.id}
                 teamName={userTeamId === team.id ? ` ${team.name}` : team.name}
@@ -224,16 +225,11 @@ setAllTeams(sortedTeams);
             ))}
             
             {!userTeamId && allTeams.length === 0 && (
-              <div className="no-teams-message">
-                <p>No teams available to join at this time.</p>
-                <button className="create-team-btn">
-                  ＋ Create Team
-                </button>
-              </div>
-            )}</div>}
-          
-           
-          
+  <div className="no-teams-content">
+    <TeamsEmptyIcon />
+    </div>
+  )}
+          </div>}
         </div>
       </div>
     </div>

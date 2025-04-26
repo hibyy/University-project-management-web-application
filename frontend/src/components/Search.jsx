@@ -89,13 +89,24 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
   };
   
 
-  const handleDecline = async (invId) => {
-    setInvitations(prev => prev.filter(inv => inv.id !== invId));
+  const handleDecline = async (invitationId) => {
     try {
-      await axios.post(`http://localhost:3000/api/invitations/reject/${invId}`, { invitationId: invId }, { withCredentials: true });
+      setInvitations(prev => prev.filter(inv => inv.id !== invitationId));
+      
+      const invitation = invitations.find(inv => inv.id === invitationId);
+      if (!invitation) {
+        throw new Error("Invitation not found");
+      }
+  
+      const response = await axios.post(
+        `http://localhost:3000/api/invitations/reject/${invitation.equipeId}`,
+        { invitationId },
+        { withCredentials: true }
+      );
+      
     } catch (err) {
       await fetchNotifications();
-      console.error("Decline failed:", err);
+      console.error("Failed to decline invitation:", err);
       setError(err.response?.data?.message || "Failed to decline invitation");
     }
   };

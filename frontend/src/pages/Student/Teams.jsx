@@ -16,6 +16,7 @@ const TeamCard = ({
   onSkillsUpdate,
   onJoinRequest,
 }) => {
+  
   // Add loading state for join request
   const [isJoining, setIsJoining] = useState(false);
   // Status options
@@ -402,6 +403,7 @@ const TeamCard = ({
         )}
     </div>
   );
+  
 };
 
 export default TeamCard;
