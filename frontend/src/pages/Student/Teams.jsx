@@ -41,6 +41,7 @@ const TeamCard = ({
   const [selectedSkills, setSelectedSkills] = useState(skills);
   const [showSkillsDropdown, setShowSkillsDropdown] = useState(false);
   const [newSkillInput, setNewSkillInput] = useState("");
+  const [isSavingSkills, setIsSavingSkills] = useState(false);
 
   const processMembers = () => {
     if (!members || members.length === 0) return [];
@@ -130,20 +131,48 @@ const TeamCard = ({
     }
   };
 
-  const toggleSkill = (skill) => {
-    if (selectedSkills.includes(skill)) {
-      setSelectedSkills(selectedSkills.filter(s => s !== skill));
-    } else {
-      setSelectedSkills([...selectedSkills, skill]);
+  const toggleSkill = async (skill) => {
+    const newSkills = selectedSkills.includes(skill)
+      ? selectedSkills.filter(s => s !== skill)
+      : [...selectedSkills, skill];
+    
+    setSelectedSkills(newSkills);
+    
+    if (onSkillsUpdate) {
+      setIsSavingSkills(true);
+      try {
+        const success = await onSkillsUpdate(teamId, newSkills);
+        if (!success) {
+          // Revert if update failed
+          setSelectedSkills(selectedSkills);
+        }
+      } finally {
+        setIsSavingSkills(false);
+      }
     }
   };
-
-  const removeSkill = (skill, e) => {
+  
+  const removeSkill = async (skill, e) => {
     e.stopPropagation();
-    setSelectedSkills(selectedSkills.filter(s => s !== skill));
+    const newSkills = selectedSkills.filter(s => s !== skill);
+    setSelectedSkills(newSkills);
+    
+    if (onSkillsUpdate) {
+      setIsSavingSkills(true);
+      try {
+        const success = await onSkillsUpdate(teamId, newSkills);
+        if (!success) {
+          // Revert if update failed
+          setSelectedSkills(selectedSkills);
+        }
+      } finally {
+        setIsSavingSkills(false);
+      }
+    }
   };
+  
 
-  const addNewSkill = () => {
+  const addNewSkill = async () => {
     if (newSkillInput.trim() && !skillsOptions.some(s => s.value === newSkillInput)) {
       const { bg: color, text: textColor } = generateRandomColor();
       const newSkill = {
@@ -151,12 +180,25 @@ const TeamCard = ({
         color,
         textColor
       };
+      
+      const newSkills = [...selectedSkills, newSkillInput];
+      
       setSkillsOptions([...skillsOptions, newSkill]);
-      setSelectedSkills([...selectedSkills, newSkillInput]);
+      setSelectedSkills(newSkills);
       setNewSkillInput("");
       
       if (onSkillsUpdate) {
-        onSkillsUpdate(teamId, [...selectedSkills, newSkillInput]);
+        setIsSavingSkills(true);
+        try {
+          const success = await onSkillsUpdate(teamId, newSkills);
+          if (!success) {
+            // Revert if update failed
+            setSelectedSkills(selectedSkills.filter(s => s !== newSkillInput));
+            setSkillsOptions(skillsOptions.filter(s => s.value !== newSkillInput));
+          }
+        } finally {
+          setIsSavingSkills(false);
+        }
       }
     }
   };
@@ -183,7 +225,7 @@ const TeamCard = ({
       <div className={`team-info-card ${isCompactCard ? "compact" : ""}`}>
         <div className="card-header">
           <h3>
-            {isCurrentUserTeam ? `My Team: ${teamName}` : `Team: ${teamName}`}
+            {isCurrentUserTeam ? `My Team: ${teamName}` : `${teamName}`}
           </h3>
           
           {isUserTeamLeader && (
