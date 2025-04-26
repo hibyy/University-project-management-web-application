@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import './ProjectItem.css';
 import axios from "axios";
+import { updateSujet } from '../api/UpdateSujets';
 import {XIcon,CheckIcon,HatIcon,GoBackIcon,ProjectFileIcon,RefusePhoto,CheckPhoto} from '../icons/projectIcons'
 
   
@@ -25,12 +26,14 @@ export default function ProjectItem({sujetId,entreprise,enseignant,encadrants,ti
     const [year, setYear] = useState('All');
     const [modifyTitle, setModifyTitle] = useState("");
     const [modifyDescription, setModifyDescription] = useState("");
-    const [modifyField, setModifyField] = useState("All");
+    const [modifyField, setModifyField] = useState(feild);
     const [uploadedFileName, setUploadedFileName] = useState("");
+    const [uploadedFile, setUploadedFile] = useState(null); 
+
 
     const [reason, setReason] = useState(""); // ✅ State to store reason
     let supervior;
-    if (entreprise!==null){supervior=entreprise?.nom;}else if (enseignant!==null){supervior=enseignant?.nom+" "+enseignant?.prenom;}
+    if (entreprise!==null){supervior=entreprise?.nom;} else if (enseignant!==null){supervior=enseignant?.nom+" "+enseignant?.prenom;}
     const hideDoYouWant = () => {
       setShowDoYouWant(false);
       setShowRefuse(false);
@@ -128,6 +131,39 @@ const handleRefuse = async () => {
       console.error("Erreur lors de la suppression du sujet :", error.response?.data || error.message);
     }
   };
+  // handle update 
+  const handleUpdateSujet = async () => {
+    const modifyNiveau = { "1st": 1, "2nd": 2, "3rd": 3, "4th": 4, "5th": 5 }[year];
+    console.log(uploadedFile);
+   {year==="All" && setYear(annee)}
+  
+    const updatedData = {};
+  
+    if (modifyTitle?.trim()) updatedData.titre = modifyTitle.trim();
+    if (modifyDescription?.trim()) updatedData.description = modifyDescription.trim();
+    if (modifyNiveau) updatedData.niveau = modifyNiveau.toString();
+    if (modifyField?.trim()) updatedData.specialite = modifyField.trim();
+    if (uploadedFile) updatedData.document = uploadedFile;
+    // if (encadrantsEmails?.length > 0) updatedData.encadrantsEmails = encadrantsEmails;
+    console.log("Updated Data:", updatedData);
+    if (Object.keys(updatedData).length === 0) {
+      console.log("Aucune donnée modifiée.");
+      return;
+    }
+  
+    try {
+      const result = await updateSujet(sujetId, updatedData);
+      console.log("Success:", result);
+      setShowModify(false);
+    } catch (error) {
+      console.error("Update failed:", error);
+    }
+  };
+  
+  
+  
+  
+  
   
   
   
@@ -182,6 +218,7 @@ const handleRefuse = async () => {
     }
     function showmodifyPopUp(){
         setShowModify(true);
+        setYear(annee);
     }
     function hideModify(){
         setShowModify(false);
@@ -191,21 +228,43 @@ const handleRefuse = async () => {
         setUploadedFileName("");
     }
     if (role==='professor' || role==='company'){
-        buttonscontent=(
-            <>
-                <div id='btn1' className="button">
-                    <button className="modify" onClick={(e) => { e.stopPropagation(); showmodifyPopUp(); }}>Modify</button>
-                </div>
-                <div className="button">
-                    <button className="delete" onClick={(e) => { e.stopPropagation(); showDeletePopUp(); }}>Delete</button>
-                </div>
-            </>  
-        );
+      if (isValidated==="accepted" || validated) {
+        buttonscontent=( <div className="validated">
+            <button><CheckIcon/>Validated</button>
+        </div>);
+    } else if (isValidated==="rejected" || refused){
+       buttonscontent=( <div className="refused">
+        <button><XIcon/>Refused</button>
+    </div>);
+    } else {
+      buttonscontent=(
+        <>
+            <div id='btn1' className="button">
+                <button className="modify" onClick={(e) => { e.stopPropagation(); showmodifyPopUp(); }}>Modify</button>
+            </div>
+            <div className="button">
+                <button className="delete" onClick={(e) => { e.stopPropagation(); showDeletePopUp(); }}>Delete</button>
+            </div>
+        </>  
+    );
+    }
+       
     } else if (role==='admin') {
-        if (isValidated==="accepted" || validated) {
+        if ((isValidated==="accepted" || validated) && enseignant!==null) {
             buttonscontent=( <div className="validated">
                 <button><CheckIcon/>Validated</button>
             </div>);
+        } else if ((isValidated==="accepted" || validated) && enseignant===null) {
+          buttonscontent=( 
+            <><svg width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="25" cy="25" r="25" fill="#FF6600"/>
+            <path d="M18 25L22 31L32 16" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div className="addsupervisor">
+            <button>Add Supervisor</button>
+        </div>
+            </>);
+          
         } else if (isValidated==="rejected" || refused){
            buttonscontent=( <div className="refused">
             <button><XIcon/>Refused</button>
@@ -326,11 +385,11 @@ const handleRefuse = async () => {
 
       <label>Year:</label>
       <select name="Year" id="Year" value={year} onChange={handleYearChange}>
-        <option value="All">All</option>
-        <option value="2nd">2nd</option>
-        <option value="3rd">3rd</option>
-        <option value="4th">4th</option>
-        <option value="5th">5th</option>
+        <option value={annee}>{annee}</option>
+        {annee!=="2nd" && <option value="2nd">2nd</option>}
+        {annee!=="3rd" && <option value="3rd">3rd</option>}
+        {annee!=="4th" && <option value="4th">4th</option>}
+        {annee!=="5th" && <option value="5th">5th</option>}
       </select>
 
       {(year === '4th' || year === '5th') && (
@@ -341,11 +400,10 @@ const handleRefuse = async () => {
             id="Field"
             value={modifyField}
             onChange={(e) => setModifyField(e.target.value)}
-          >
-            <option value="All">All</option>
-            <option value="SIW">SIW</option>
-            <option value="ISI">ISI</option>
-            <option value="AI">AI</option>
+          > <option value={feild}>{feild}</option>
+            {(feild!=="AI" && feild!=="ai") && <option value="AI">AI</option>}
+            {(feild!=="ISI" && feild!=="isi") && <option value="ISI">ISI</option>}
+            {(feild!=="SIW" && feild!=="siw") && <option value="SIW">SIW</option>}
           </select>
         </>
       )}
@@ -363,18 +421,21 @@ const handleRefuse = async () => {
     )}
   </label>
   <input
-    type="file"
-    id="file-upload"
-    style={{ display: "none" }}
-    onChange={(e) => {
-      const file = e.target.files[0];
-      if (file) {
-        setUploadedFileName(file.name);
-      } else {
-        setUploadedFileName("");
-      }
-    }}
-  />
+  type="file"
+  id="file-upload"
+  style={{ display: "none" }}
+  onChange={(e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setUploadedFileName(file.name); // show name in UI
+      setUploadedFile(file); // store the actual file
+    } else {
+      setUploadedFileName("");
+      setUploadedFile(null);
+    }
+  }}
+/>
+
 </div>
 
 
@@ -382,16 +443,8 @@ const handleRefuse = async () => {
         <button className="cancel" onClick={hideModify}>
           Cancel
         </button>
-        <button className="yes" onClick={() => {
-          console.log("Modify clicked with values:");
-          console.log({
-            modifyTitle,
-            modifyDescription,
-            year,
-            modifyField,
-            uploadedFileName
-          });
-        }}>
+        <button className="yes" onClick={handleUpdateSujet}>
+
           Modify
         </button>
       </div>

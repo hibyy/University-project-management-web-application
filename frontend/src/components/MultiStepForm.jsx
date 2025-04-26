@@ -191,9 +191,9 @@ const MultiStepForm = () => {
           <label>Speciality</label>
           <CustomDropdown
             options={[
-              { value: "SI", label: "SI" },
+              { value: "SIW", label: "SIW" },
               { value: "ISI", label: "ISI" },
-              { value: "IL", label: "IL" },
+              { value: "AI", label: "AI" },
             ]}
             selectedValue={formData.speciality}
             onSelect={(value) => setFormData({ ...formData, speciality: value })}
