@@ -3,8 +3,29 @@ const prisma = new PrismaClient();
 
 const isLeader = async (req, res, next) => {
   try {
-    const equipeId = parseInt(req.params.equipeId);
     const userId = req.user.userId;
+    let equipeId;
+
+    // If equipeId is in params (team modification routes)
+    if (req.params.equipeId) {
+      equipeId = parseInt(req.params.equipeId);
+    }
+    // For project related routes where we need to get equipeId from projectId
+    else if (req.projectId) {
+      const project = await prisma.projet.findUnique({
+        where: { id: req.projectId },
+        select: { equipeId: true },
+      });
+
+      if (!project) {
+        return res.status(404).json({ error: "Project not found" });
+      }
+      equipeId = project.equipeId;
+    } else {
+      return res
+        .status(400)
+        .json({ error: "Missing team or project reference" });
+    }
 
     const student = await prisma.etudiant.findUnique({
       where: { id: userId },

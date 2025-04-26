@@ -15,12 +15,9 @@ exports.sendInvitations = async (req, res) => {
       return res.status(404).json({ message: "Team not found." });
     }
     if (equipe.status === "COMPLET") {
-      return res
-        .status(400)
-        .json({
-          message:
-            "Cannot send invitations. The team is already full (COMPLET).",
-        });
+      return res.status(400).json({
+        message: "Cannot send invitations. The team is already full.",
+      });
     }
 
     let invitationsSent = 0;
@@ -97,12 +94,9 @@ exports.acceptInvitation = async (req, res) => {
       },
     });
     if (invitation.equipe.status === "COMPLET") {
-      return res
-        .status(400)
-        .json({
-          message:
-            "Cannot accept invitation. The team is already full (COMPLET).",
-        });
+      return res.status(400).json({
+        message: "Cannot accept invitation. The team is already full.",
+      });
     }
 
     if (!invitation)
@@ -199,22 +193,27 @@ exports.getMyNotifications = async (req, res) => {
       },
       include: {
         sender: {
-          select: { id: true, nom: true, prenom: true , skills: true, profileImageUrl: true},
+          select: {
+            id: true,
+            nom: true,
+            prenom: true,
+            skills: true,
+            profileImageUrl: true,
+          },
         },
         equipe: true,
       },
     });
 
-    // 2. Sent invitations 
+    // 2. Sent invitations
     const sentStatusUpdates = await prisma.invitation.findMany({
       where: {
         senderId: studentId,
-        status: "PENDING"
-       
+        status: "PENDING",
       },
       include: {
         receiver: {
-          select: { id: true, nom: true, prenom: true ,profileImageUrl: true},
+          select: { id: true, nom: true, prenom: true, profileImageUrl: true },
         },
         equipe: true,
       },

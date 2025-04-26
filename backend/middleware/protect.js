@@ -5,7 +5,7 @@ const cookieParser = require("cookie-parser");
 
 const parseCookies = cookieParser();
 
-module.exports = (req, res, next) => {
+const authenticateToken = (req, res, next) => {
   parseCookies(req, res, () => {
     try {
       const token = req.cookies.jwt;
@@ -19,7 +19,7 @@ module.exports = (req, res, next) => {
         userId: decoded.userId,
         role: decoded.role,
         email: decoded.email,
-        equipeId: decoded.equipeId
+        equipeId: decoded.equipeId,
       };
       next();
     } catch (err) {
@@ -28,3 +28,5 @@ module.exports = (req, res, next) => {
     }
   });
 };
+
+module.exports = authenticateToken;
