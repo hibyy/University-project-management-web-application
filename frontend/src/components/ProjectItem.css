@@ -131,6 +131,14 @@
     align-items:center;
 }
 .projectlistitemcontainer .projectlistitem .buttonss 
+.addsupervisor  {
+    height: 100%;
+    width: 63%;
+    display: flex;
+    justify-content: center;
+    align-items:center;
+}
+.projectlistitemcontainer .projectlistitem .buttonss 
 .validated button{
     height: 80%;
     border: 1px solid #ff6000;
@@ -142,6 +150,22 @@
     background-color: #ff6000;
     font-size: 18px;
     width: 80%;
+    display: flex;
+    justify-content: center;
+    align-items:center;
+}
+.projectlistitemcontainer .projectlistitem .buttonss 
+.addsupervisor button{
+    height: 80%;
+    border: 1px solid #ff6000;
+    border-radius: 8px;
+    font-family:"Inria Sans", serif ;
+    cursor: pointer;
+    transition: 0.5s ease;
+    color: #EFEFEF;
+    background-color: #ff6000;
+    font-size: 18px;
+    width: 100%;
     display: flex;
     justify-content: center;
     align-items:center;
@@ -430,7 +454,22 @@ display: flex;
     justify-content: center;
     align-items:center;
 }
-
+.bigprojectlistitemcontainer .projectlistitem .buttonss 
+.addsupervisor button{
+    height: 80%;
+    border: 1px solid #ff6000;
+    border-radius: 8px;
+    font-family:"Inria Sans", serif ;
+    cursor: pointer;
+    transition: 0.5s ease;
+    color: #EFEFEF;
+    background-color: #ff6000;
+    font-size: 18px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items:center;
+}
 .bigprojectlistitemcontainer .projectlistitem .buttonss 
 .validated svg,.bigprojectlistitemcontainer .projectlistitem .buttonss 
 .refused svg{
@@ -465,4 +504,11 @@ display: none;
     background-color: #E7E8EB;
     width: 86%;
     margin-bottom: 20px;
+}
+.bigprojectlistitemcontainer .projectlistitem .buttonss .addsupervisor{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 63%;
+    height: 100%;
 }

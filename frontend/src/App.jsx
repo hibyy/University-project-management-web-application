@@ -10,6 +10,8 @@ import AdminAccounts from './pages/Admin/AdminAccounts';
 import SubEnseignant from './pages/Professor/SubmissionEnseignant';
 import Professor from './pages/Professor/Professor';
 import ProfessorProjects from './pages/Professor/ProfesorProjects';
+import TrackingProfessor from './pages/Professor/TrackingProfessor';
+import TeamTracking from './pages/Professor/TeamTracking';
 import SubEntreprise from './pages/Company/SubEntreprise';
 import Company from './pages/Company/Company';
 import CompanyProjects from './pages/Company/CompanyProjects';
@@ -30,6 +32,8 @@ function App() {
         <Route path="/Admin/Projects" element={<AdminProjects />} />
         <Route path="/Professor/Submission" element={<SubEnseignant />} />
         <Route path="/Professor/Projects" element={<ProfessorProjects />} />
+        <Route path="/Professor/Tracking" element={<TrackingProfessor />} />
+        <Route path="/Professor/Tracking/:id" element={<TeamTracking/>} />
         <Route path="/Company" element={<Company/>}/>
         <Route path="/Company/Submission" element={<SubEntreprise />} />
         <Route path="/Company/Projects" element={<CompanyProjects />} />

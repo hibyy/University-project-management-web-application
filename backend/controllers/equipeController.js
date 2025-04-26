@@ -23,7 +23,7 @@ exports.createEquipe = async (req, res) => {
     }
     //sidSara : ajout verification du nombre d'equipes maximal
     // calcul max teams bach nchoufou si on peut creer
-    const studentNiveau = parseInt(student.niveau);
+    const studentNiveau = student.niveau;
     const currentTeamsCount = await prisma.equipe.count({
       where: { niveau: studentNiveau },
     });
@@ -110,7 +110,6 @@ exports.createEquipe = async (req, res) => {
         },
       },
     });
-    
 
     res.status(201).json({
       success: true,
@@ -234,18 +233,18 @@ exports.deleteEquipe = async (req, res) => {
     }
 
     // Supprimer toutes les invitations liées à l'équipe
-    await prisma.invitation.deleteMany({
-      where: { equipeId: parseInt(equipeId) },
-    });
+    // await prisma.invitation.deleteMany({
+    //   where: { equipeId: parseInt(equipeId) },
+    // });
 
     // Mettre à jour les étudiants pour qu'ils ne soient plus liés à l'équipe
-    await prisma.etudiant.updateMany({
-      where: { equipeId: parseInt(equipeId) },
-      data: {
-        equipeId: null,
-        chefEquipe: false,
-      },
-    });
+    // await prisma.etudiant.updateMany({
+    //   where: { equipeId: parseInt(equipeId) },
+    //   data: {
+    //     equipeId: null,
+    //     chefEquipe: false,
+    //   },
+    // });
 
     // Supprimer l'équipe
     await prisma.equipe.delete({
@@ -334,7 +333,7 @@ exports.getTeams = async (req, res) => {
     const { niveau, specialite } = req.query;
 
     let whereClause = {};
-    if (niveau) whereClause.niveau = parseInt(niveau);
+    if (niveau) whereClause.niveau = niveau;
     if (specialite) whereClause.specialite = specialite;
 
     const teams = await prisma.equipe.findMany({
@@ -604,19 +603,16 @@ exports.affectStudentToTeam = async (req, res) => {
       });
     }
 
-    // Conversion des IDs en entiers
     const studentIdInt = Number(studentId);
     const equipeIdInt = Number(equipeId);
 
-    // Vérification que les IDs sont valides
     if (isNaN(studentIdInt) || isNaN(equipeIdInt)) {
       return res.status(400).json({
         error: "Invalid ID format - IDs must be numbers",
       });
     }
 
-    // Vérifier si l'étudiant existe et n'a pas d'équipe
-    const student = await prisma.etudiant.findUnique({
+    dent = await prisma.etudiant.findUnique({
       where: { id: studentIdInt },
       select: {
         id: true,
@@ -669,7 +665,7 @@ exports.affectStudentToTeam = async (req, res) => {
       });
     }
 
-    // Affecter l'étudiant à l'équipe
+    // Affecter
     const updatedStudent = await prisma.etudiant.update({
       where: { id: studentIdInt },
       data: { equipeId: equipeIdInt },
@@ -693,7 +689,7 @@ exports.affectStudentToTeam = async (req, res) => {
     });
 
     // Mettre à jour le statut si nécessaire
-    if (updatedTeam._count.etudiants >= updatedTeam.minMembers) {
+    if ((updatedTeam._count.etudiants = updatedTeam.maxMembers)) {
       await prisma.equipe.update({
         where: { id: equipeIdInt },
         data: { status: "COMPLET" },
@@ -711,10 +707,7 @@ exports.affectStudentToTeam = async (req, res) => {
       },
       team: {
         id: updatedTeam.id,
-        status:
-          updatedTeam._count.etudiants >= updatedTeam.minMembers
-            ? "COMPLET"
-            : "INCOMPLET",
+        status: updatedTeam.status,
         currentMembers: updatedTeam._count.etudiants,
         membres: updatedTeam.etudiants,
       },
@@ -821,7 +814,6 @@ exports.createTeamByAdmin = async (req, res) => {
   }
 };
 
-
 exports.getEquipeById = async (req, res) => {
   try {
     // Récupération de l'ID de l'équipe à partir des paramètres de la requête
@@ -881,19 +873,23 @@ exports.getEquipeById = async (req, res) => {
       maxMembers: equipe.maxMembers,
       membres: equipe.etudiants.map((etudiant) => ({
         ...etudiant,
-        role: etudiant.chefEquipe ? 'Chef d\'équipe' : 'Membre', // Ajout du rôle à chaque membre
+        role: etudiant.chefEquipe ? "Chef d'équipe" : "Membre", // Ajout du rôle à chaque membre
       })),
-      projet: equipe.projet ? {
-        id: equipe.projet.id,
-        sujetId: equipe.projet.sujetId,
-        encadrantId: equipe.projet.encadrantId,
-        dateDebut: equipe.projet.dateDebut,
-        dateFin: equipe.projet.dateFin,
-        sujet: equipe.projet.Sujet ? {
-          titre: equipe.projet.Sujet.titre,
-          description: equipe.projet.Sujet.description,
-        } : null,
-      } : null,
+      projet: equipe.projet
+        ? {
+            id: equipe.projet.id,
+            sujetId: equipe.projet.sujetId,
+            encadrantId: equipe.projet.encadrantId,
+            dateDebut: equipe.projet.dateDebut,
+            dateFin: equipe.projet.dateFin,
+            sujet: equipe.projet.Sujet
+              ? {
+                  titre: equipe.projet.Sujet.titre,
+                  description: equipe.projet.Sujet.description,
+                }
+              : null,
+          }
+        : null,
     };
 
     // Envoi de la réponse avec les données formatées
