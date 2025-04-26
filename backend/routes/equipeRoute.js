@@ -1,7 +1,6 @@
 // backend/routes/equipeRoute.js
 const express = require("express");
 const router = express.Router();
-const equipeController = require("../controllers/equipeController");
 const authenticateToken = require("../middleware/protect");
 const {
   createEquipe,
@@ -15,6 +14,7 @@ const {
   createTeamByAdmin,
   affectStudentToTeam,
   getStudentsWithoutTeam,
+  getEquipeById,
 } = require("../controllers/equipeController");
 const { isStudent } = require("../middleware/studentMiddleware");
 const isLeader = require("../middleware/LeaderMiddelware");
@@ -30,15 +30,10 @@ router.put(
 
 router.post("/leave", authenticateToken, leaveTeam);
 
-router.get("/teams", authenticateToken, equipeController.getTeams);
-router.get("/equipes/:equipeId", authenticateToken, equipeController.getEquipeById);
+router.get("/teams", authenticateToken, getTeams);
+router.get("/equipes/:equipeId", authenticateToken, getEquipeById);
 
-router.get(
-  "/admin/teams",
-  authenticateToken,
-  isAdmin,
-  equipeController.getTeamsForAdmin
-);
+router.get("/admin/teams", authenticateToken, isAdmin, getTeamsForAdmin);
 
 //router.get("/teams", authenticateToken, getTeams);
 router.get("/admin/teams", authenticateToken, isAdmin, getTeamsForAdmin);

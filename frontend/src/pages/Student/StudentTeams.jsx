@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import Search from '../../components/Search';
 import TeamCard from '../../pages/Student/Teams';
 import axios from 'axios';
+import { TeamsEmptyIcon } from '../../icons/projectIcons';
 
 const api = axios.create({
   baseURL: process.env.REACT_APP_API_URL,
@@ -25,23 +26,23 @@ export default function StudentTeams() {
         const storedUser = JSON.parse(localStorage.getItem("user"));
         const equipeId = localStorage.getItem("equipeId");
         const isTeamLeader = localStorage.getItem("chefEquipe") === 'true';
-        const teamStatus = localStorage.getItem("teamStatus");
         
         if (storedUser) {
           setUser(storedUser);
           
-          // Fetch all teams
+          // Fetch all teams with updated status
           const teamsResponse = await api.get('/teams', {
             headers: {
               'Authorization': `Bearer ${localStorage.getItem('token')}`
             }
           });
+          
           const baseUrl = "http://localhost:3000";
           
-            const formattedTeams = teamsResponse.data.teams.map(team => ({
+          const formattedTeams = teamsResponse.data.teams.map(team => ({
             id: team.id,
             name: team.nom || `Team ${team.id}`,
-            status: team.status || 'Incomplete',
+            status: team.status, // Keep raw status (COMPLET/INCOMPLET)
             skills: team.skillsRequired || [],
             members: [
               ...(team.chefEquipe ? [{
@@ -74,44 +75,46 @@ export default function StudentTeams() {
             ]
             }));
           
-          let sortedTeams = formattedTeams;
+            let sortedTeams = formattedTeams;
 
-if (equipeId) {
-  const myTeamId = parseInt(equipeId);
-  const myTeam = formattedTeams.find(team => team.id === myTeamId);
-  const otherTeams = formattedTeams
-    .filter(team => team.id !== myTeamId)
-    .sort((a, b) => a.id - b.id);
-
-  sortedTeams = [myTeam, ...otherTeams];
-} else {
-  sortedTeams = formattedTeams.sort((a, b) => a.id - b.id);
-}
-
-setAllTeams(sortedTeams);
-
-
-          
-          // Set user's team info if they have one
-          if (equipeId) {
-            setUserRole(isTeamLeader ? 'leader' : 'member');
-            setUserTeamId(parseInt(equipeId));
-            setUserTeamStatus(teamStatus || 'Incomplete');
+            if (equipeId) {
+              const myTeamId = parseInt(equipeId);
+              const myTeam = formattedTeams.find(team => team.id === myTeamId);
+              const otherTeams = formattedTeams
+                .filter(team => team && team.id !== myTeamId)
+                .sort((a, b) => a.id - b.id);
+      
+              sortedTeams = [myTeam, ...otherTeams];
+              
+              // Update local storage with current status from backend
+              if (myTeam) {
+                localStorage.setItem("teamStatus", myTeam.status);
+                setUserTeamStatus(myTeam.status === "COMPLET" ? "Complete" : "Incomplete");
+              }
+            } else {
+              sortedTeams = formattedTeams.sort((a, b) => a.id - b.id);
+            }
+      
+            setAllTeams(sortedTeams);
+            
+            // Set user's team info
+            if (equipeId) {
+              setUserRole(isTeamLeader ? 'leader' : 'member');
+              setUserTeamId(parseInt(equipeId));
+            }
           }
+        } catch (error) {
+          console.error("Error loading data:", error);
+        } finally {
+          setLoading(false);
         }
-      } catch (error) {
-        console.error("Error loading data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
+      };
     fetchData();
   }, []);
 
   const handleTeamStatusUpdate = async (teamId, newStatus) => {
     try {
-      const response = await api.put(`/equipes/${teamId}`, {
+      const response = await api.put(`/updateEquipe/${teamId}`, {
         status: newStatus,
         skillsRequired: allTeams.find(t => t.id === teamId)?.skills || []
       }, {
@@ -119,6 +122,11 @@ setAllTeams(sortedTeams);
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
       });
+  
+      if (response.data.warning) {
+        // Afficher un avertissement mais continuer
+        alert(response.data.warning);
+      }
 
       if (response.data.team) {
         setUserTeamStatus(response.data.team.status);
@@ -131,31 +139,53 @@ setAllTeams(sortedTeams);
       }
     } catch (error) {
       console.error("Error updating team status:", error);
+      alert(error.response?.data?.error || "Failed to update team status");
     }
   };
 
   const handleTeamSkillsUpdate = async (teamId, newSkills) => {
     try {
-      const response = await api.put(`/equipes/${teamId}`, {
-        status: userTeamStatus,
-        skillsRequired: newSkills
+      console.log("Updating skills for team:", teamId, "with skills:", newSkills);
+      
+      const response = await api.put(`/updateEquipe/${teamId}`, {
+        skillsRequired: newSkills,
+        status: userTeamStatus // Keep current status
       }, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
       });
-
+  
       if (response.data.team) {
-        // Update the team in state
+        // Update both skills and status in case they changed
         setAllTeams(allTeams.map(team => 
-          team.id === teamId ? {...team, skillsRequired: response.data.team.skillsRequired} : team
+          team.id === teamId ? {
+            ...team,
+            skillsRequired: response.data.team.skillsRequired,
+            status: response.data.team.status
+          } : team
         ));
+        
+        // Update local storage if it's the user's team
+        if (teamId === parseInt(localStorage.getItem("equipeId"))) {
+          localStorage.setItem("teamStatus", response.data.team.status);
+          setUserTeamStatus(response.data.team.status);
+        }
+        
+        return true; // Indicate success
       }
+      return false;
     } catch (error) {
-      console.error("Error updating team skills:", error);
+      console.error("Error updating team skills:", {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status
+      });
+      
+      alert(`Failed to update skills: ${error.response?.data?.error || error.message}`);
+      return false;
     }
   };
-
   const handleJoinRequest = async (teamId) => {
     try {
       const response = await api.post('http://localhost:3000/api/invitations/send', {
@@ -205,7 +235,7 @@ setAllTeams(sortedTeams);
                   </div>
                 </div>
               ) : <div className="teams-grid">
-               {allTeams.map(team => (
+               {allTeams.filter(Boolean).map(team => (  // This removes any undefined/null values
               <TeamCard
                 key={team.id}
                 teamName={userTeamId === team.id ? ` ${team.name}` : team.name}
@@ -224,16 +254,11 @@ setAllTeams(sortedTeams);
             ))}
             
             {!userTeamId && allTeams.length === 0 && (
-              <div className="no-teams-message">
-                <p>No teams available to join at this time.</p>
-                <button className="create-team-btn">
-                  ＋ Create Team
-                </button>
-              </div>
-            )}</div>}
-          
-           
-          
+  <div className="no-teams-content">
+    <TeamsEmptyIcon />
+    </div>
+  )}
+          </div>}
         </div>
       </div>
     </div>

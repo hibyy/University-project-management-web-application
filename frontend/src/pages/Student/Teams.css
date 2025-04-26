@@ -643,3 +643,18 @@ border-color: rgba(46, 204, 113, 0.2);
 .Join-new-btn.joining {
   min-width: 120px; /* Keep consistent width when loading */
 }
+
+
+
+.no-teams-content {
+  position: absolute;
+  right: 32%; 
+  top: 60%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center; 
+  text-align: center; 
+  max-width: 500px;
+  padding: 20px;
+}

@@ -3,7 +3,7 @@ import { Link,useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Logo from './Logo'; 
 import './Sidebar.css'; 
-import {Whiteline,DashboardIcon,TeamsIcon,AccountsIcon,ProjectsIcon,SubmissionsIcon,SettingsIcon,LogoutIcon,ProfileIcon} from '../icons/projectIcons'
+import {Whiteline,DashboardIcon,TeamsIcon,AccountsIcon,ProjectsIcon,SubmissionsIcon,SettingsIcon,LogoutIcon,ProfileIcon, TrackingIcon} from '../icons/projectIcons'
 
 // SidebarByUser Component
 function SidebarByUser({ role }) {
@@ -39,6 +39,7 @@ function SidebarByUser({ role }) {
         { path: "/Professor", icon: <DashboardIcon />, label: "Dashboard" },
         { path: "/Professor/Submission", icon: <SubmissionsIcon />, label: "Submission" },
         { path: "/Professor/Projects", icon: <ProjectsIcon />, label: "Projects" },
+        { path: "/Professor/Tracking", icon: <TrackingIcon />, label: "Tracking" },
         { path: "/Professor/Profile", icon: <ProfileIcon />, label: "My Profile" },
 
       ];
