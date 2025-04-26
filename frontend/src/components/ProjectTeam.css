@@ -2,22 +2,19 @@
 .team-card {
     border: 1px solid rgba(0, 0, 0, 0.06);
     border-radius: 16px;
-    padding: 12px;
+    padding: 10px;
     width: 300px;
-    font-family:"Inria Sans", serif ;
-
+    font-family:"Inria Sans", serif;
     display: flex;
     flex-direction: column;
     gap: 8px;
     box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.03);
-    /* Default background (for incomplete) */
     background-color: rgba(255, 102, 0, 0.1);
   }
   
   .start-tracking-btn {
     border: 1px solid rgba(0, 0, 0, 0.06);
     box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.03);
-    /* Default background (for incomplete) */
     background-color: rgba(255, 102, 0, 0.1);
     color: #ff6600;
     font-weight: bold;
@@ -30,7 +27,7 @@
     border-radius: 8px;
     cursor: pointer;
     font-size: 16px;
-    margin-bottom: 16px;
+    margin-bottom: 2px;
   }
   .start-tracking-btn svg {
     margin-left: 20px;
@@ -60,8 +57,9 @@ box-shadow: 0 1px 2px rgba(15, 15, 15, 0.04);
   
   .member-item {
     display: flex;
+    width: 100%;
+    gap: 2px;
     align-items: center;
-    gap: 8px;
   }
   
 
@@ -92,11 +90,14 @@ box-shadow: 0 1px 2px rgba(15, 15, 15, 0.04);
     background-color: #f3d9fa;
     color: #ae3ec9;
   }
-  
+  .role-badge.orange {
+    background-color: #ff66003e;
+    color: #ff6600;
+  }
   .avatar-wrapper {
-    width: 34px;
+    width: 30px;
     font-family: "Inria Sans", serif ;
-    height: 34px;
+    height: 30px;
     margin-right: 10px;
   }
   
@@ -108,8 +109,8 @@ box-shadow: 0 1px 2px rgba(15, 15, 15, 0.04);
   }
   
   .avatar-initialss {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     background-color: #bbb;
     color: black;
     font-family: "Inria Sans", serif ;
@@ -128,10 +129,10 @@ box-shadow: 0 1px 2px rgba(15, 15, 15, 0.04);
     border: 4px solid #FFE438; /* highlight first member */
   }
   .projectteaminfo .prjtitle{
-    font-size: 18px;
+    font-size: 16px;
     font-weight: bold;
     margin-left: 1rem;
     margin-top: 0;
-    margin-bottom: 10px;
+    margin-bottom: 5px;
   }
   

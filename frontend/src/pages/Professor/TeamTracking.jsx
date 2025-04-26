@@ -5,8 +5,9 @@ import { GoBackCircle } from '../../icons/projectIcons';
 import { useNavigate } from 'react-router-dom';
 import SidebarByUser from '../../components/SidebarByUser';
 import ProjectTeam from '../../components/ProjectTeam';
+import TrackBar from '../../components/TrackBar';
 export default function Professor() {
-
+    const [side, setSide] = useState("Schedules");
      const [user, setUser] = useState(null);
        const navigate=useNavigate();
   function goback() {
@@ -22,6 +23,18 @@ export default function Professor() {
        <div className="adminwrapper">
         <div className="adwrapper">
             <Header page={page} userrole="Professor" username={user?.nom + " " + user?.prenom}/>
+            <div className="trackteamcontent">
+            <div className="trackingside">
+                <TrackBar setPage={setSide}/>
+                <div className="trackhead">
+                    <p>{side}</p>
+                </div>
+            </div>
+            <div className="projectteamside">
+                <p>Project Informations</p>
+                <ProjectTeam team={true} />
+            </div>
+            </div>
           
         </div>
         </div> 

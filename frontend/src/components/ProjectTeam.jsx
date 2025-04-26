@@ -8,15 +8,20 @@ const members = [
   { id: 1, name: 'Nom1 Prenom1', role: 'Frontend', avatarUrl: null },
   { id: 2, name: 'Nom2 Prenom2', role: 'Backend', avatarUrl: null },
   { id: 3, name: 'Nom3 Prenom3', role: 'Frontend', avatarUrl: null },
-  { id: 4, name: 'Nom4 Prenom4', role: 'UI/UX design', avatarUrl: null },
+  { id: 4, name: 'Nom4 Prenom4', role: 'UI/UX', avatarUrl: null },
   { id: 5, name: 'Nom5 Prenom5', role: 'Backend', avatarUrl: null },
   { id: 6, name: 'Nom6 Prenom6', role: 'Backend', avatarUrl: null },
+];
+const supervisors = [
+  { id: 1, name: 'Nom7 Prenom7', role: 'proposer', avatarUrl: null },
+  { id: 2, name: 'Nom8 Prenom8', role: null , avatarUrl: null },
 ];
 
 const roleColors = {
   Frontend: 'green',
   Backend: 'blue',
-  'UI/UX design': 'pink',
+  'UI/UX': 'pink',
+  proposer: 'orange',
 };
 
 // Generate a random color based on the user ID
@@ -35,13 +40,13 @@ const getInitials = (name) => {
   return parts.map(part => part[0]?.toUpperCase() || '').join('').substring(0, 2);
 };
 
-export default function ProjectTeam()  {
+export default function ProjectTeam({team})  {
  
   return (
     <div className="team-card">
-     <Link to="/Professor/Tracking/10" style={{textDecoration:'none'}}> <button className="start-tracking-btn">
+    {!team && ( <Link to="/Professor/Tracking/10" style={{textDecoration:'none'}}> <button className="start-tracking-btn">
         Start Tracking Team 10 <ArrowCercle />
-      </button></Link>
+      </button></Link>)}
 
       <div className="projectteaminfo">
         <div className="team-title">Team: 10</div>
@@ -73,6 +78,32 @@ export default function ProjectTeam()  {
         <div className="team-title">Project Title:</div>
         <p className="prjtitle">Projet PFE</p>
       </div>
+      <div className="projectteaminfo">
+        <div className="team-title">Supervisors:</div>
+        <div className="members-list">
+          {supervisors.map((supervisor, index) => (
+            <div className="member-item" key={index}>
+              <div className="avatar-wrapper">
+                {supervisor.avatarUrl ? (
+                  <img className="avatar-img" src={supervisor.avatarUrl} alt={supervisor.name} />
+                ) : (
+                  <div
+                    className={`avatar-initialss ${index === 0 ? 'avatar-highlighted' : ''}`}
+                    style={{ backgroundColor: '#D9D9D9', color: 'black' }}
+                  >
+                    {getInitials(supervisor.name)}
+                  </div>
+                )}
+              </div>
+              <span className="member-name">{supervisor.name}</span>
+              <span className={`role-badge ${roleColors[supervisor.role]}`}>
+                {supervisor.role}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+      
     </div>
   );
 };
