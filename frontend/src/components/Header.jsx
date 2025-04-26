@@ -3,7 +3,7 @@ import userimage from "../images/User.png";
 import './Header.css';
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-export default function Header({page,username,userrole,goback}) {
+export default function Header({page,username,userrole}) {
   const [picture,setPicture] = useState(userimage);
   const [user,setUser] = useState(null);
   useEffect(() => {
@@ -14,9 +14,10 @@ export default function Header({page,username,userrole,goback}) {
       setPicture(storedUser.profileImageUrl ? baseUrl + storedUser.profileImageUrl : userimage);
     }
   }, []);
+
     return(
         <div className="adheader">
-                 <span className="pagename" style={{ display: 'flex', alignItems: 'center' }}><GoBackCircle/><b style={{ marginLeft: '8px' }}>{page}</b></span> 
+                 <span className="pagename" ><b style={{ display: 'flex', alignItems: 'center' }}> {page}</b></span> 
                  <div className="profile">
                    <Link to="./Profile">
                    <img src={picture} alt="user" />
