@@ -1,8 +1,9 @@
+import { GoBackCircle } from "../icons/projectIcons";
 import userimage from "../images/User.png";
 import './Header.css';
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-export default function Header({page,username,userrole}){
+export default function Header({page,username,userrole,goback}) {
   const [picture,setPicture] = useState(userimage);
   const [user,setUser] = useState(null);
   useEffect(() => {
@@ -15,7 +16,7 @@ export default function Header({page,username,userrole}){
   }, []);
     return(
         <div className="adheader">
-                 <span className="pagename"><b>{page}</b></span> 
+                 <span className="pagename" style={{ display: 'flex', alignItems: 'center' }}><GoBackCircle/><b style={{ marginLeft: '8px' }}>{page}</b></span> 
                  <div className="profile">
                    <Link to="./Profile">
                    <img src={picture} alt="user" />

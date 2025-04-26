@@ -2,6 +2,7 @@ import React from 'react';
 import './ProjectTeam.css';
 import { ArrowCercle } from '../icons/projectIcons';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const members = [
   { id: 1, name: 'Nom1 Prenom1', role: 'Frontend', avatarUrl: null },
@@ -34,15 +35,13 @@ const getInitials = (name) => {
   return parts.map(part => part[0]?.toUpperCase() || '').join('').substring(0, 2);
 };
 
-export default function ProjectTeam({setTrackThisTeam})  {
-  const handleStartTracking = () => {
-    setTrackThisTeam(true);
-  };
+export default function ProjectTeam()  {
+ 
   return (
     <div className="team-card">
-      <button className="start-tracking-btn" onClick={handleStartTracking}>
+     <Link to="/Professor/Tracking/10" style={{textDecoration:'none'}}> <button className="start-tracking-btn">
         Start Tracking Team 10 <ArrowCercle />
-      </button>
+      </button></Link>
 
       <div className="projectteaminfo">
         <div className="team-title">Team: 10</div>
