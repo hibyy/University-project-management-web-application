@@ -43,7 +43,7 @@ async function connectWithRetry(retries = 5, delay = 5000) {
   return false;
 }
 
-app.use('/uploads-img', express.static('uploads-img'));
+app.use("/uploads-img", express.static("uploads-img"));
 app.use("/uploads", express.static("uploads"));
 app.use(express.json());
 app.use(cookieParser());
@@ -62,15 +62,18 @@ const adminRoutes = require("./routes/AdminRoute");
 const dataRoutes = require("./routes/dataRoute");
 const equipeRoutes = require("./routes/equipeRoute");
 const userRoutes = require("./routes/user"); // ou authRoutes.js
-const invitationRoutes = require('./routes/invitationRoutes');
+const invitationRoutes = require("./routes/invitationRoutes");
+const projectRoutes = require("./routes/projectRoute");
+
 app.use("/", userRoutes);
 app.use("/", sujetAffecRoutes);
 app.use("/", adminRoutes);
 app.use("/", authRoutes);
 app.use("/", sujetRoutes);
 app.use("/", dataRoutes);
-app.use('/', equipeRoutes);
-app.use('/api/invitations',invitationRoutes);
+app.use("/", equipeRoutes);
+app.use("/api/invitations", invitationRoutes);
+app.use("/", projectRoutes);
 // Start server only after successful database connection
 const PORT = 3000;
 connectWithRetry().then((connected) => {
