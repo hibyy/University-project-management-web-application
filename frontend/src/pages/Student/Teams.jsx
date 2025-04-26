@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Teams.css";
 
 const TeamCard = ({ 
@@ -203,11 +202,14 @@ const TeamCard = ({
     }
   };
 
+  const [invitationSent, setInvitationSent] = useState(false);
+
   const handleJoinClick = async () => {
-    if (onJoinRequest) {
+    if (onJoinRequest && !invitationSent) {
       setIsJoining(true);
       try {
         await onJoinRequest(teamId);
+        setInvitationSent(true);
       } catch (error) {
         console.error("Join request failed:", error);
       } finally {
@@ -215,6 +217,9 @@ const TeamCard = ({
       }
     }
   };
+  useEffect(() => {
+    setInvitationSent(false);
+  }, [teamId]);
 
   // Determine if we should show the join button
   const showJoinButton = userRole === "student" && !isCurrentUserTeam && status !== "COMPLET";
@@ -422,27 +427,29 @@ const TeamCard = ({
       </div>
 
       {/* Join Button - only for students not in team and team is incomplete */}
-        {showJoinButton && (
-          <div className="Join-new-team">
-            <button 
-              className={`Join-new-btn ${isJoining ? 'joining' : ''}`} 
-              onClick={handleJoinClick}
-              disabled={isJoining}
-            >
-              {isJoining ? (
-                <span className="three-dots">
-                  <span className="dot">.</span>
-                  <span className="dot">.</span>
-                  <span className="dot">.</span>
-                </span>
-              ) : (
-                <>
-                  <span className="plus-icon">＋</span> Request to Join
-                </>
-              )}
-            </button>
-          </div>
+      {showJoinButton && (
+    <div className="Join-new-team">
+      <button 
+        className={`Join-new-btn ${isJoining ? 'joining' : ''} ${invitationSent ? 'invitation-sent' : ''}`} 
+        onClick={handleJoinClick}
+        disabled={isJoining || invitationSent}
+      >
+        {isJoining ? (
+          <span className="three-dots">
+            <span className="dot">.</span>
+            <span className="dot">.</span>
+            <span className="dot">.</span>
+          </span>
+        ) : invitationSent ? (
+          "Invitation Sent"
+        ) : (
+          <>
+            <span className="plus-icon">＋</span> Request to Join
+          </>
         )}
+      </button>
+    </div>
+  )}
     </div>
   );
   
