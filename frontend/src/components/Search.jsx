@@ -153,7 +153,7 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
             <button onClick={() => setShowCreate(true)}><PlusIcon />Create Team</button>
           </div>
           {showNotifications &&
-            <NotificationsDropdown invitations={invitations} onAccept={handleAccept} onDecline={handleDecline} loading={loading} error={error} isTeamLeader={user?.role === 'leader'} />
+            <NotificationsDropdown invitations={invitations} onAccept={handleAccept} onDecline={handleDecline} loading={loading} error={error} isTeamLeader={user?.chefEquipe} />
           }
         </div>}
 

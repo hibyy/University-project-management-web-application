@@ -1,29 +1,21 @@
 import './NotificationsDropdown.css';
 import { CheckIcon, XIcon } from '../icons/projectIcons';
 
-export default function NotificationsDropdown({ invitations, onAccept, onDecline, loading, error }) {
-  // Helper functions copied from TeamCard
+export default function NotificationsDropdown({ invitations, onAccept, onDecline, loading, error, isTeamLeader }) {
+  const baseUrl = "http://localhost:3000";
+  
+  // Helper functions
   const getRandomColor = (userId) => {
     const colors = [
-      '#DCDCDC', '	#DCDCDC', '	#DCDCDC', '	#DCDCDC', '	#DCDCDC',
-      '	#DCDCDC', '	#DCDCDC', '	#DCDCDC', '	#DCDCDC', '	#DCDCDC'
+      '#FFB6C1', '#FFD700', '#98FB98', '#ADD8E6', '#DDA0DD', 
+      '#FFA07A', '#87CEFA', '#90EE90', '#FFC0CB', '#FFA500'
     ];
     return colors[userId.toString().split('').reduce((a,b) => a + parseInt(b), 0) % colors.length];
-  };
-
-  const getInitials = (name) => {
-    if (!name) return '?';
-    const parts = name.split(' ');
-    return parts.map(part => part[0]?.toUpperCase() || '').join('').substring(0, 2);
   };
 
   const getSenderName = (sender) => {
     return `${sender.prenom} ${sender.nom}`;
   };
-
-  /*const getTeamSkills = (equipe) => {
-    return equipe.skillsRequired?.join(', ') || 'No skills specified';
-  }; */
 
   const getSenderSkills = (sender) => {
     return sender.skills?.join(', ') || 'No skills specified';
@@ -49,23 +41,19 @@ export default function NotificationsDropdown({ invitations, onAccept, onDecline
                   title={getSenderName(invitation.sender)}
                 >
                   <span className="avatar">
-                    {invitation.sender.avatarUrl ? (
-                      <img 
-                        src={invitation.sender.avatarUrl} 
-                        alt={getSenderName(invitation.sender)} 
-                        className="avatar-image"
-                      />
-                    ) : (
-                      <div 
-                        className="avatar-initials" 
-                        style={{ 
-                          backgroundColor: getRandomColor(invitation.sender.id),
-                          color: '#fff'
-                        }}
-                      >
-                        {getInitials(getSenderName(invitation.sender))}
-                      </div>
-                    )}
+                    <img 
+                      src={
+                        invitation.sender.profileImageUrl 
+                          ? baseUrl + invitation.sender.profileImageUrl 
+                          : `https://ui-avatars.com/api/?name=${invitation.sender.nom}+${invitation.sender.prenom}`
+                      } 
+                      alt={getSenderName(invitation.sender)} 
+                      className="avatar-image"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = `https://ui-avatars.com/api/?name=${invitation.sender.nom}+${invitation.sender.prenom}`;
+                      }}
+                    />
                   </span>
                 </a>
               </div>
@@ -74,18 +62,19 @@ export default function NotificationsDropdown({ invitations, onAccept, onDecline
                 <span className="invitation-message">Sent invitation request to join your team</span>
                 <div className="invitation-details">
                   <div className="sender-skills">Skills: {getSenderSkills(invitation.sender)}</div>
-                 
                 </div>
               </div>
             </div>
-            <div className="action-buttons">
-              <button className="accept-btn" onClick={() => onAccept(invitation.id)}>
-                <CheckIcon className="min-icon" />
-              </button>
-              <button className="decline-btn" onClick={() => onDecline(invitation.id)}>
-                <XIcon className="min-icon" />
-              </button>
-            </div>
+            {isTeamLeader && (
+              <div className="action-buttons">
+                <button className="accept-btn" onClick={() => onAccept(invitation.id)}>
+                  <CheckIcon className="min-icon" />
+                </button>
+                <button className="decline-btn" onClick={() => onDecline(invitation.id)}>
+                  <XIcon className="min-icon" />
+                </button>
+              </div>
+            )}
           </div>
         ))}
       </div>
