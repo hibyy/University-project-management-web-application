@@ -256,7 +256,7 @@ export default function Profile({ role }) {
               <div className="addskill">
                 <input type="text" placeholder='Add skill' value={skill} onChange={(e) => setSkill(e.target.value)} onKeyDown={handleKeyDown} />
                 <button onClick={handleSubmit}>Add</button>
-    -          </div>
+             </div>
               <div className='skills-list'>
                 {(skills.length > 0) && skills.map((skill) => (
                   <Skill skill={skill} edit="true" setSkills={setSkills} key={skill} />

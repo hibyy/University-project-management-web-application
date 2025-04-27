@@ -17,7 +17,7 @@ export default function Professor() {
         <div className="adwrapper">
             <Header page="Tracking" userrole="Professor" username={user?.nom + " " + user?.prenom}/>
           <div className="projectteamwrap">
-           <ProjectTeam />
+           <ProjectTeam team={false}/>
             <ProjectTeam />
             <ProjectTeam />
             <ProjectTeam />

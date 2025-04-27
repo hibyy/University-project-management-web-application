@@ -78,7 +78,7 @@ export default function ProjectTeam({team})  {
         <div className="team-title">Project Title:</div>
         <p className="prjtitle">Projet PFE</p>
       </div>
-      <div className="projectteaminfo">
+    {team && (  <div className="projectteaminfo">
         <div className="team-title">Supervisors:</div>
         <div className="members-list">
           {supervisors.map((supervisor, index) => (
@@ -102,7 +102,7 @@ export default function ProjectTeam({team})  {
             </div>
           ))}
         </div>
-      </div>
+      </div>)}
       
     </div>
   );
