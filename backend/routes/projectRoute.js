@@ -11,6 +11,8 @@ const {
   updateTaskStatus,
   addRemark,
   getAllRemarks,
+  createTache,
+  getTaches
 } = require("../controllers/projectController");
 
 const projectController = require("../controllers/projectController");
@@ -45,5 +47,9 @@ router.post(
 );
 
 router.get("/getAllRemarks", authenticateToken, getProjectId, getAllRemarks);
+
+// Routes pour la gestion des tâches
+router.post("/createTache", authenticateToken, isEncadrant, createTache);
+router.get("/getTaches", authenticateToken, getTaches);
 
 module.exports = router;

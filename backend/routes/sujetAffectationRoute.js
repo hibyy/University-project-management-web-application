@@ -1,0 +1,16 @@
+const express = require('express');
+const router = express.Router();
+const { getSujetsDisponibles } = require('../controllers/sujetAffectationController');
+const authenticateToken = require('../middleware/protect');
+const { isStudent } = require('../middleware/studentMiddleware');
+const { studentInTeam } = require('../middleware/studentInTeamMiddleware');
+
+// Route pour obtenir les sujets disponibles avec filtrage par niveau et recherche
+router.get('/sujets-disponibles', 
+    authenticateToken, 
+    isStudent,
+    studentInTeam,
+    getSujetsDisponibles
+);
+
+module.exports = router;

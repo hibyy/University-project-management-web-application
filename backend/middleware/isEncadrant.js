@@ -2,27 +2,22 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
 const isEncadrant = async (req, res, next) => {
-  try {
-    const userId = req.user.userId;
-    const { projetId } = req.params;
-
-    // Check if the user is an encadrant for the given project
-    const encadrant = await prisma.projet.findUnique({
-      where: { id: parseInt(projetId) },
-      select: {
-        encadrantId: true,
-      },
-    });
-
-    if (!encadrant || encadrant.encadrantId !== userId) {
-      return res.status(403).json({ message: "You are not authorized" });
+  const { projetId } = req.params;
+  
+  // Convertir projetId en entier
+  const projetIdInt = parseInt(projetId);
+  
+  // Check if the user is an encadrant for the given project
+  const projet = await prisma.projet.findUnique({
+    where: {
+      id: projetIdInt
+    },
+    select: {
+      encadrantId: true
     }
+  });
 
-    next();
-  } catch (error) {
-    console.error("Error in isEncadrant middleware:", error);
-    return res.status(500).json({ message: "Internal server error" });
-  }
-};
+  // Reste de ton code...
+}
 
 module.exports = isEncadrant;
