@@ -78,31 +78,7 @@ export default function ProjectTeam({team})  {
         <div className="team-title">Project Title:</div>
         <p className="prjtitle">Projet PFE</p>
       </div>
-    {team && (  <div className="projectteaminfo">
-        <div className="team-title">Supervisors:</div>
-        <div className="members-list">
-          {supervisors.map((supervisor, index) => (
-            <div className="member-item" key={index}>
-              <div className="avatar-wrapper">
-                {supervisor.avatarUrl ? (
-                  <img className="avatar-img" src={supervisor.avatarUrl} alt={supervisor.name} />
-                ) : (
-                  <div
-                    className={`avatar-initialss ${index === 0 ? 'avatar-highlighted' : ''}`}
-                    style={{ backgroundColor: '#D9D9D9', color: 'black' }}
-                  >
-                    {getInitials(supervisor.name)}
-                  </div>
-                )}
-              </div>
-              <span className="member-name">{supervisor.name}</span>
-              <span className={`role-badge ${roleColors[supervisor.role]}`}>
-                {supervisor.role}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>)}
+  
       
     </div>
   );
