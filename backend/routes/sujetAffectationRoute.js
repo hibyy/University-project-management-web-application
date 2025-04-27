@@ -4,12 +4,14 @@ const { getSujetsDisponibles } = require('../controllers/sujetAffectationControl
 const authenticateToken = require('../middleware/protect');
 const { isStudent } = require('../middleware/studentMiddleware');
 const { studentInTeam } = require('../middleware/studentInTeamMiddleware');
+const  verificationEtudiant  = require('../middleware/verifyEtudiantMiddleware');
 
 // Route pour obtenir les sujets disponibles avec filtrage par niveau et recherche
 router.get('/sujets-disponibles', 
     authenticateToken, 
     isStudent,
     studentInTeam,
+    verificationEtudiant,
     getSujetsDisponibles
 );
 
