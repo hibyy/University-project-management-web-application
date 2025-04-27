@@ -56,6 +56,7 @@ app.use(
 
 // Routes
 const authRoutes = require("./routes/authRoute");
+const sujetAffecRoutes= require("./routes/sujetAffectationRoute");
 const sujetRoutes = require("./routes/sujetRoutes");
 const adminRoutes = require("./routes/AdminRoute");
 const dataRoutes = require("./routes/dataRoute");

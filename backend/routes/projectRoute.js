@@ -17,36 +17,25 @@ const {
 
 const projectController = require("../controllers/projectController");
 
-//REMARQUE : IL FAUT TJR METTRE GETPROJECTID AVANT ISENCADRANT
+router.get("/myProjects", authenticateToken, getMyProjects);
 
-router.get("/myProjects", authenticateToken, getProjectId, getMyProjects);
-
-// Use a simple handler temporarily to isolate the issue
 router.post(
-  "/createAppointment",
+  "/createAppointment/:projectId",
   authenticateToken,
-  getProjectId,
   isEncadrant,
   createAppointment
 );
 
 router.put(
-  "/updateTaskStatus/:taskId",
+  "/updateTaskStatus/:projectId/:taskId",
   authenticateToken,
-  getProjectId,
   isLeader,
   updateTaskStatus
 );
 
-router.post(
-  "/addRemark",
-  authenticateToken,
-  getProjectId,
-  isEncadrant,
-  addRemark
-);
+router.post("/addRemark/:projectId", authenticateToken, isEncadrant, addRemark);
 
-router.get("/getAllRemarks", authenticateToken, getProjectId, getAllRemarks);
+router.get("/getAllRemarks", authenticateToken, getAllRemarks);
 
 // Routes pour la gestion des tâches
 router.post("/createTache/:projetID", authenticateToken, isEncadrant, createTache);

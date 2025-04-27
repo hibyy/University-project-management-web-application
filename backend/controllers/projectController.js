@@ -47,7 +47,7 @@ const getMyProjects = async (req, res) => {
 const createAppointment = async (req, res) => {
   try {
     const { date, heure, salle } = req.body;
-    const projetId = req.projectId;
+    const projetId = req.params.projectId;
 
     if (!date || !heure || !salle) {
       return res.status(400).json({ message: "All fields are required" });
@@ -96,7 +96,7 @@ const updateTaskStatus = async (req, res) => {
 const addRemark = async (req, res) => {
   try {
     const { remark } = req.body;
-    const projetId = req.projectId;
+    const projetId = req.params.projectId;
 
     if (!remark) {
       return res.status(400).json({ message: "Remark is required" });
@@ -119,7 +119,7 @@ const addRemark = async (req, res) => {
 //get all remarks (equipe)
 const getAllRemarks = async (req, res) => {
   try {
-    const projetId = req.projectId;
+    const projetId = req.params.projectId;
 
     const remarks = await prisma.Remarque.findMany({
       where: { projetId: projetId },

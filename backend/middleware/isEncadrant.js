@@ -3,21 +3,14 @@ const prisma = new PrismaClient();
 
 const isEncadrant = async (req, res, next) => {
   try {
-    const { projetId } = req.params;
-    const { userId } = req.user;
-    
-    // Convertir projetId en entier
-    const projetIdInt = parseInt(projetId);
-    
-    // Vérifier que projetIdInt est un nombre valide
-    if (isNaN(projetIdInt)) {
-      return res.status(400).json({ message: "ID de projet invalide" });
-    }
-    
-    // Utiliser findFirst au lieu de findUnique pour éviter les problèmes
-    const projet = await prisma.projet.findFirst({
-      where: {
-        id: projetIdInt
+    const userId = req.user.userId;
+    const { projectId } = req.params;
+
+    // Check if the user is an encadrant for the given project
+    const encadrant = await prisma.projet.findUnique({
+      where: { id: parseInt(projectId) },
+      select: {
+        encadrantId: true,
       },
       select: {
         encadrantId: true
