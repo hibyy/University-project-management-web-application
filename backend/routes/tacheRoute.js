@@ -1,18 +1,22 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const authenticateToken = require('../middleware/protect');
-const { isEncadrant } = require('../middleware/isEncadrant');
+const authenticateToken = require("../middleware/protect");
+const { isEncadrant } = require("../middleware/isEncadrant");
 const {
   createTache,
   getTaches,
   updateTacheStatus,
-  deleteTache
-} = require('../controllers/tacheController');
+  deleteTache,
+} = require("../controllers/tacheController");
 
 // Routes protégées nécessitant une authentification
-router.post('/', authenticateToken, isEncadrant, createTache);
-router.get('/', authenticateToken, isEncadrant, getTaches);
-router.patch('/:id', authenticateToken, isEncadrant, updateTacheStatus);
-router.delete('/:id', authenticateToken, isEncadrant, deleteTache);
+router.post(
+  "/createTask/:projectId",
+  authenticateToken,
+  isEncadrant,
+  createTache
+);
+router.get("/getTasks/:projectId", authenticateToken, getTaches);
+router.delete("/:taskId", authenticateToken, isEncadrant, deleteTache);
 
 module.exports = router;
