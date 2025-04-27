@@ -142,47 +142,6 @@ const getAllRemarks = async (req, res) => {
 
 
 
-const createTache = asyncHandler(async (req, res) => {
-  const { description, deadline, projetId } = req.body;
-  const encadrantId = req.user.userId;
-
-  try {
-    // Vérifier si le projet existe et si l'encadrant est bien l'encadrant du projet
-    const projet = await prisma.projet.findFirst({
-      where: {
-        id: parseInt(projetId),
-        encadrantId: encadrantId
-      },
-      include: {
-        Equipe: true
-      }
-    });
-
-    if (!projet) {
-      return res.status(403).json({ message: "Vous n'êtes pas autorisé à créer des tâches pour ce projet ou le projet n'existe pas" });
-    }
-
-    // Vérifier si l'équipe est bien associée au projet
-    if (!projet.Equipe) {
-      return res.status(400).json({ message: "Aucune équipe n'est associée à ce projet" });
-    }
-
-    // Dans ton schéma, le modèle s'appelle "Task" mais Prisma génère généralement des noms en minuscules
-    const task = await prisma.Task.create({
-      data: {
-        description,
-        deadline: new Date(deadline),
-        projetId: projet.id,
-        status: "TODO"
-      }
-    });
-
-    res.status(201).json(task);
-  } catch (error) {
-    console.error("Erreur lors de la création de la tâche:", error);
-    res.status(500).json({ message: "Erreur lors de la création de la tâche" });
-  }
-});
 
 
 
@@ -193,7 +152,7 @@ module.exports = {
   updateTaskStatus,
   addRemark,
   getAllRemarks,
-  createTache,
+
 
 
 };

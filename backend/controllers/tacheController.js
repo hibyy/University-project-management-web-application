@@ -11,7 +11,7 @@ exports.createTache = asyncHandler(async (req, res) => {
       data: {
         description,
         deadline: new Date(deadline),
-        projetId: projectId,
+        projetId: parseInt(projectId, 10),
         status: "TODO",
       },
     });
