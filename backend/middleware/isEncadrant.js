@@ -4,11 +4,11 @@ const prisma = new PrismaClient();
 const isEncadrant = async (req, res, next) => {
   try {
     const userId = req.user.userId;
-    const { projetId } = req.params;
+    const { projectId } = req.params;
 
     // Check if the user is an encadrant for the given project
     const encadrant = await prisma.projet.findUnique({
-      where: { id: parseInt(projetId) },
+      where: { id: parseInt(projectId) },
       select: {
         encadrantId: true,
       },

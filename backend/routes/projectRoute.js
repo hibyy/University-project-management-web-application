@@ -1,49 +1,81 @@
 const express = require("express");
 const router = express.Router();
-//middlewares
+
+// Middlewares
 const authenticateToken = require("../middleware/protect");
 const isLeader = require("../middleware/LeaderMiddelware");
-const getProjectId = require("../middleware/projectId");
 const isEncadrant = require("../middleware/isEncadrant");
+const upload = require("../outilles/multerLivrable");
+
 const {
   getMyProjects,
   createAppointment,
   updateTaskStatus,
   addRemark,
   getAllRemarks,
+  updateAppointmentStatus,
+  createTache,
+  getTaches,
+  deleteTache,
+  deposerLivrable,
+  getLivrables,
 } = require("../controllers/projectController");
 
-const projectController = require("../controllers/projectController");
+// Project routes
+router.get("/myProjects", authenticateToken, getMyProjects);
 
-//REMARQUE : IL FAUT TJR METTRE GETPROJECTID AVANT ISENCADRANT
-
-router.get("/myProjects", authenticateToken, getProjectId, getMyProjects);
-
-// Use a simple handler temporarily to isolate the issue
+// Appointment routes
 router.post(
-  "/createAppointment",
+  "/createAppointment/:projectId",
   authenticateToken,
-  getProjectId,
   isEncadrant,
   createAppointment
 );
 
 router.put(
-  "/updateTaskStatus/:taskId",
+  "/updateAppointmentStatus/:projectId/:appointmentId",
   authenticateToken,
-  getProjectId,
+  isEncadrant,
+  updateAppointmentStatus
+);
+
+// Task routes
+router.post(
+  "/createTask/:projectId",
+  authenticateToken,
+  isEncadrant,
+  createTache
+);
+
+router.get("/getTasks/:projectId", authenticateToken, getTaches);
+
+router.put(
+  "/updateTaskStatus/:projectId/:taskId",
+  authenticateToken,
   isLeader,
   updateTaskStatus
 );
 
-router.post(
-  "/addRemark",
+router.delete(
+  "/deleteTask/:taskId",
   authenticateToken,
-  getProjectId,
   isEncadrant,
-  addRemark
+  deleteTache
 );
 
-router.get("/getAllRemarks", authenticateToken, getProjectId, getAllRemarks);
+// Remarks routes
+router.post("/addRemark/:projectId", authenticateToken, isEncadrant, addRemark);
+
+router.get("/getAllRemarks/:projectID", authenticateToken, getAllRemarks);
+
+// Livrable routes
+router.post(
+  "/depositLivrable/:projectId",
+  authenticateToken,
+  isLeader,
+  upload.single("fichier"),
+  deposerLivrable
+);
+router.get("/getLivrables/:projectId", authenticateToken, getLivrables);
 
 module.exports = router;
