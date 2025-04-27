@@ -1,5 +1,6 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
+const asyncHandler = require("express-async-handler");
 
 //projects encadrant
 exports.getMyProjects = async (req, res) => {
@@ -45,23 +46,51 @@ exports.getMyProjects = async (req, res) => {
 //Encadrant : fixer des rdv
 exports.createAppointment = async (req, res) => {
   try {
-    const { date, heure, salle } = req.body;
+    const { title, date, heure, salle, duration, type } = req.body;
     const projetId = req.params.projectId;
 
-    if (!date || !heure || !salle) {
+    if (!date || !heure || !salle || !duration || !type || !title) {
       return res.status(400).json({ message: "All fields are required" });
     }
 
-    const rdv = await prisma.RendezVous.create({
+    const rdv = await prisma.rendezVous.create({
       data: {
         date: date,
+        title: title,
         heure: heure,
         salle: salle,
+        duration: duration,
+        type: type,
         projetId: projetId,
       },
     });
   } catch (error) {
     console.error("Error creating appointment:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+//update status ta3 appointment (encadrant)
+exports.updateAppointmentStatus = async (req, res) => {
+  try {
+    const { appointmentId } = req.params;
+    const { status } = req.body;
+
+    if (!status) {
+      return res.status(400).json({ message: "Status is required" });
+    }
+
+    const appointment = await prisma.rendezVous.update({
+      where: { id: parseInt(appointmentId) },
+      data: { status: status },
+    });
+
+    return res.status(200).json({
+      status: "success",
+      data: appointment,
+    });
+  } catch (error) {
+    console.error("Error updating appointment status:", error);
     return res.status(500).json({ message: "Internal server error" });
   }
 };
@@ -137,3 +166,119 @@ exports.getAllRemarks = async (req, res) => {
     return res.status(500).json({ message: "Internal server error" });
   }
 };
+
+//deposer un livrable (chef dequipe)
+exports.deposerLivrable = async (req, res) => {
+  try {
+    const projetId = parseInt(req.params.projectId);
+    const { nom } = req.body;
+
+    if (!req.file) {
+      return res.status(400).json({
+        message: "Please provide a file",
+      });
+    }
+
+    // Create
+    const livrable = await prisma.livrable.create({
+      data: {
+        nom: nom || req.file.originalname,
+        fichier: req.file.path,
+        projetId: projetId,
+        status: "PENDING",
+      },
+    });
+
+    return res.status(201).json({
+      status: "success",
+      message: "Deliverable submitted successfully",
+      data: livrable,
+    });
+  } catch (error) {
+    console.error("Error submitting deliverable:", error);
+    return res.status(500).json({
+      message: "Error while submitting deliverable",
+    });
+  }
+};
+
+exports.createTache = asyncHandler(async (req, res) => {
+  const { description, deadline } = req.body;
+  const { projectId } = req.params;
+
+  try {
+    const task = await prisma.task.create({
+      data: {
+        description,
+        deadline: new Date(deadline),
+        projetId: projectId,
+        status: "TODO",
+      },
+    });
+
+    res.status(201).json(task);
+  } catch (error) {
+    console.error("Erreur lors de la création de la tâche:", error);
+    res.status(500).json({ message: "Erreur lors de la création de la tâche" });
+  }
+});
+
+exports.getTaches = asyncHandler(async (req, res) => {
+  const { projectId } = req.params;
+
+  try {
+    const tasks = await prisma.task.findMany({
+      where: {
+        projetId: projectId,
+      },
+      include: {
+        projet: {
+          include: {
+            equipe: true,
+          },
+        },
+      },
+    });
+
+    res.json(tasks);
+  } catch (error) {
+    console.error("Error while fetching tasks:", error);
+    res.status(500).json({ message: "Error while fetching tasks" });
+  }
+});
+
+// Supprimer une tâche
+exports.deleteTache = asyncHandler(async (req, res) => {
+  const { taskId } = req.params;
+
+  try {
+    await prisma.task.delete({
+      where: {
+        id: parseInt(taskId),
+      },
+    });
+
+    res.json({ message: "Task deleted succesfully" });
+  } catch (error) {
+    console.error("Error while deleting the task:", error);
+    res.status(500).json({ message: "Error while deleting the task" });
+  }
+});
+
+//afficher les livrables
+exports.getLivrables = asyncHandler(async (req, res) => {
+  const { projectId } = req.params;
+
+  try {
+    const livrables = await prisma.livrable.findMany({
+      where: {
+        projetId: parseInt(projectId),
+      },
+    });
+
+    res.json(livrables);
+  } catch (error) {
+    console.error("Error while fetching deliverables:", error);
+    res.status(500).json({ message: "Error while fetching deliverables" });
+  }
+});
