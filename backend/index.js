@@ -64,7 +64,7 @@ const equipeRoutes = require("./routes/equipeRoute");
 const userRoutes = require("./routes/user"); // ou authRoutes.js
 const invitationRoutes = require("./routes/invitationRoutes");
 const projectRoutes = require("./routes/projectRoute");
-const sujetAffecRoutes = require("./routes/sujetAffectationRoute");
+
 app.use("/", userRoutes);
 app.use("/", sujetAffecRoutes);
 app.use("/", adminRoutes);
