@@ -76,6 +76,7 @@ app.use("/", dataRoutes);
 app.use("/", equipeRoutes);
 app.use("/api/invitations", invitationRoutes);
 app.use("/", projectRoutes);
+app.use("/api/demandes",demandesRoutes)
 
 // Start server only after successful database connection
 const PORT = 3000;
