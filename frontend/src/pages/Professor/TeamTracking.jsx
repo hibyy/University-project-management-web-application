@@ -8,6 +8,8 @@ import SidebarByUser from '../../components/SidebarByUser';
 import ProjectTeam from '../../components/ProjectTeam';
 import ScheduleCard from '../../components/ScheduleCard';
 import TrackBar from '../../components/TrackBar';
+import TaskList from '../../components/TaskList';
+
 export default function Professor() {
     const [side, setSide] = useState("Schedules");
      const [user, setUser] = useState(null);
@@ -33,11 +35,13 @@ export default function Professor() {
                      {side==="Schedules" && 
                     <button className='add-button'><AddSchedule/> Add Schedule</button>
                 }
+                
                  { side==="Feedbacks" && 
                     <button className='add-button'><AddFeedbackIcon/> Add Feedback</button>
                  }
 
                 </div>
+                
                 {side==="Schedules" && (
                     <div className='schedules-list'>
       <ScheduleCard
@@ -96,7 +100,9 @@ export default function Professor() {
     </div>
 
   )
+  
 }
+{side === "Tasks" && <TaskList />} {/* <-- Add this line */}
             </div> 
             <div className="projectteamside">
                 <p>Project Informations</p>
