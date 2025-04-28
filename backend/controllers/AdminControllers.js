@@ -151,4 +151,54 @@ const affecterSujetsAleatoirement = asyncHandler(async (req, res) => {
   }
 });
 
-module.exports = { getSujets, validateSujet, getAcceptedSujets, affecterSujetsAleatoirement };
+
+ const assignEnseignantToEntrepriseSujet = async (req, res) => {
+  try {
+    const { enseignantId, sujetId } = req.body;
+
+    
+    const sujet = await prisma.sujet.findUnique({
+      where: { id: sujetId },
+      include: { Entreprise: true }, 
+    });
+
+    if (!sujet) {
+      return res.status(404).json({ message: "Sujet non trouvé" });
+    }
+
+
+    if (!sujet.entrepriseId || !sujet.Entreprise) {
+      return res.status(400).json({ message: "Le sujet n'appartient pas à une entreprise" });
+    }
+
+
+    if (sujet.status.toLowerCase() !== "accepted") {
+      return res.status(400).json({ message: "Le sujet n'est pas accepté" });
+    }
+
+
+    const enseignant = await prisma.enseignant.findUnique({
+      where: { id: enseignantId },
+    });
+
+    if (!enseignant) {
+      return res.status(404).json({ message: "Enseignant non trouvé" });
+    }
+
+    await prisma.sujet.update({
+      where: { id: sujetId },
+      data: {
+        enseignantId: enseignant.id,
+      },
+    });
+
+    res.status(200).json({ message: "Enseignant assigné avec succès au sujet de l'entreprise" });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Erreur lors de l'assignation", error: error.message });
+  }
+};
+
+
+module.exports = { getSujets, validateSujet, getAcceptedSujets, affecterSujetsAleatoirement,assignEnseignantToEntrepriseSujet };
