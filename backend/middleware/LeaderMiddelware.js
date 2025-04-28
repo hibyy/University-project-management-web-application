@@ -3,30 +3,15 @@ const prisma = new PrismaClient();
 
 const isLeader = async (req, res, next) => {
   try {
-    const userId = req.user.userId;
-    let equipeId;
+    const userId = req.user.userId; // From token
+    const equipeIdFromToken = req.user.equipeId; // Getting equipeId from the token
 
-    // If equipeId is in params (team modification routes)
-    if (req.params.equipeId) {
-      equipeId = parseInt(req.params.equipeId);
-    }
-    // For project related routes where we need to get equipeId from projectId
-    else if (req.projectId) {
-      const project = await prisma.projet.findUnique({
-        where: { id: req.projectId },
-        select: { equipeId: true },
-      });
-
-      if (!project) {
-        return res.status(404).json({ error: "Project not found" });
-      }
-      equipeId = project.equipeId;
-    } else {
-      return res
-        .status(400)
-        .json({ error: "Missing team or project reference" });
+    // If no equipeId is available in the token, return an error
+    if (!equipeIdFromToken) {
+      return res.status(400).json({ error: "You are not yet in a team." });
     }
 
+    // Check the student in the specified team (from token)
     const student = await prisma.etudiant.findUnique({
       where: { id: userId },
       select: {
@@ -35,13 +20,14 @@ const isLeader = async (req, res, next) => {
       },
     });
 
-    if (!student || student.equipeId !== equipeId || !student.chefEquipe) {
+    // If the student doesn't exist or is not the leader of the team, return an error
+    if (!student || student.equipeId !== equipeIdFromToken || !student.chefEquipe) {
       return res
         .status(403)
         .json({ error: "You are not the leader of this team" });
     }
 
-    next();
+    next(); // Proceed to the next middleware if the check passes
   } catch (error) {
     console.error("Error in isLeader middleware:", error);
     return res.status(500).json({ error: "Internal server error" });
