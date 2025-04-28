@@ -19,7 +19,7 @@
 .adminwrapper .adwrapper{
     background-color: #EFEFEF;
     height: 93vh;
-    padding: 2vh 2vw;
+    padding: 2vh 2vw 0 2vw ;
     width: 93%;
     border-radius: 30px;
     display: flex;
