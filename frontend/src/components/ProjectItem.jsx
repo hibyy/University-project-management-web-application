@@ -400,7 +400,7 @@ const handleRefuse = async () => {
             id="Field"
             value={modifyField}
             onChange={(e) => setModifyField(e.target.value)}
-          > <option value={feild}>{feild}</option>
+          > {(feild!==null || feild!=="") && <option value={feild}>{feild}</option>}
             {(feild!=="AI" && feild!=="ai") && <option value="AI">AI</option>}
             {(feild!=="ISI" && feild!=="isi") && <option value="ISI">ISI</option>}
             {(feild!=="SIW" && feild!=="siw") && <option value="SIW">SIW</option>}

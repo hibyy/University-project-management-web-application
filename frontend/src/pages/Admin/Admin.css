@@ -28,7 +28,7 @@
     scrollbar-width: thin;
   /* Enable scrolling when content overflows */
   overflow-y: auto;
-  scrollbar-width: thin; /* For Firefox */
+  scrollbar-width: none; /* For Firefox */
   -ms-overflow-style: none; /* Hide scrollbar for IE/Edge */
 }
 .adminwrapper .adwrapper .allcontains{

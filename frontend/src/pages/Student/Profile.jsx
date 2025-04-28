@@ -6,7 +6,7 @@ import User from '../../images/User.png'
 import SidebarByUser from '../../components/SidebarByUser';
 import { Link } from 'react-router-dom';
 
-function Skill({ skill, edit, no, setSkills }) {
+function Skill({ skill, edit, no, setSkills,background, text }) {
   const [showSkill, setShowSkill] = useState(true);
 
   const deleteSkill = (name) => {
@@ -23,7 +23,7 @@ function Skill({ skill, edit, no, setSkills }) {
   return (
     <>
       {showSkill &&
-        <span className={className}>{skill}{edit && <div onClick={handleDeleteSkill} style={{ cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center' }}><BlueX /></div>}</span>
+        <span className={className} style={{ backgroundColor: background, color: text }}>{skill}{edit && <div onClick={handleDeleteSkill} style={{ cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center' }}><BlueX /></div>}</span>
       }
     </>
   );
@@ -52,7 +52,17 @@ export default function Profile({ role }) {
   const [picture, setPicture] = useState(User);
   const [showEditProfile, setShowEditProfile] = useState(false);
   const fileInputRef = useRef(null);
-
+  const getRandomSkillColor  = (index) => {
+    const colors = [
+      { background: "#BBF7D0", text: "#166534" },
+      { background: "#BFDBFE", text: "#1E40AF" },
+      { background: "#FECACA", text: "#B91C1C" },
+      { background: "#FED7AA", text: "#9A3412" },
+      { background: "#FEF08A", text: "#854D0E" },
+    ];
+    return colors[index % colors.length]; 
+  };
+  
   function handleEditClick() {
     setShowEditProfile(true);
   }
@@ -184,9 +194,12 @@ export default function Profile({ role }) {
                     <Skill skill="No skills added yet" no={true} />
                   ) : (
                     <>
-                      {user?.skills?.map((skill) => (
-                        <Skill skill={skill} no={false} key={skill} />
-                      ))}
+                      {user?.skills?.map((skill, index) => {
+                         const { background, text } = getRandomSkillColor(index);
+                          return (
+                        
+                        <Skill skill={skill} no={false} key={skill} background={background} text={text}/>
+                      )})}
                     </>
                   )}
                 </div></>}
@@ -258,9 +271,11 @@ export default function Profile({ role }) {
                 <button onClick={handleSubmit}>Add</button>
              </div>
               <div className='skills-list'>
-                {(skills.length > 0) && skills.map((skill) => (
-                  <Skill skill={skill} edit="true" setSkills={setSkills} key={skill} />
-                ))}
+                {(skills.length > 0) && skills.map((skill,index) =>{ 
+                         const { background, text } = getRandomSkillColor(index);
+                  return(
+                  <Skill skill={skill} edit="true" setSkills={setSkills} key={skill} background={background} text={text}/>
+                )})}
               </div>
               <div className="bn">
                 <button className='cancel' onClick={resetSkills}>Cancel</button>
