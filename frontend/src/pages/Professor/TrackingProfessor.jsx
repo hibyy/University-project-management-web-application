@@ -4,7 +4,6 @@ import { useEffect,useState } from 'react';
 import SidebarByUser from '../../components/SidebarByUser';
 import ProjectTeam from '../../components/ProjectTeam';
 export default function Professor() {
-    const [trackThisTeam, setTrackThisTeam] = useState(false);
      const [user, setUser] = useState(null);
          
           useEffect(() => {
@@ -17,13 +16,13 @@ export default function Professor() {
        <div className="adminwrapper">
         <div className="adwrapper">
             <Header page="Tracking" userrole="Professor" username={user?.nom + " " + user?.prenom}/>
-          {!trackThisTeam && ( <div className="projectteamwrap">
-           <ProjectTeam setTrackThisTeam={setTrackThisTeam}/>
-            <ProjectTeam setTrackThisTeam={setTrackThisTeam}/>
-            <ProjectTeam setTrackThisTeam={setTrackThisTeam}/>
-            <ProjectTeam setTrackThisTeam={setTrackThisTeam}/>
-            <ProjectTeam setTrackThisTeam={setTrackThisTeam}/>
-           </div>)}
+          <div className="projectteamwrap">
+           <ProjectTeam team={false}/>
+            <ProjectTeam />
+            <ProjectTeam />
+            <ProjectTeam />
+            <ProjectTeam />
+           </div>
         </div>
         </div> 
     </div>

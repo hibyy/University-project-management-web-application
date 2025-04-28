@@ -19,12 +19,6 @@ const getProjectId = async (req, res, next) => {
           },
         },
       });
-    } else if (role === "enseignant") {
-      project = await prisma.projet.findFirst({
-        where: {
-          encadrantId: userId,
-        },
-      });
     }
 
     if (!project) {
