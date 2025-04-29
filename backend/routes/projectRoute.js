@@ -1,22 +1,27 @@
 const express = require("express");
 const router = express.Router();
-//middlewares
+
+// Middlewares
 const authenticateToken = require("../middleware/protect");
 const isLeader = require("../middleware/LeaderMiddelware");
-const getProjectId = require("../middleware/projectId");
 const isEncadrant = require("../middleware/isEncadrant");
+const upload = require("../outilles/multerLivrable");
+
 const {
   getMyProjects,
   createAppointment,
   updateTaskStatus,
   addRemark,
-  getAllRemarks
+  getAllRemarks,
+  updateAppointmentStatus,
+  deposerLivrable,
+  getLivrables,
 } = require("../controllers/projectController");
 
-const projectController = require("../controllers/projectController");
-
+// Project routes
 router.get("/myProjects", authenticateToken, getMyProjects);
 
+// Appointment routes
 router.post(
   "/createAppointment/:projectId",
   authenticateToken,
@@ -25,15 +30,28 @@ router.post(
 );
 
 router.put(
-  "/updateTaskStatus/:projectId/:taskId",
+  "/updateAppointmentStatus/:projectId/:appointmentId",
   authenticateToken,
-  isLeader,
-  updateTaskStatus
+  isEncadrant,
+  updateAppointmentStatus
 );
 
+
+
+// Remarks routes
 router.post("/addRemark/:projectId", authenticateToken, isEncadrant, addRemark);
 
-router.get("/getAllRemarks", authenticateToken, getAllRemarks);
+router.get("/getAllRemarks/:projectID", authenticateToken, getAllRemarks);
+
+// Livrable routes
+router.post(
+  "/depositLivrable/:projectId",
+  authenticateToken,
+  isLeader,
+  upload.single("fichier"),
+  deposerLivrable
+);
+router.get("/getLivrables/:projectId", authenticateToken, getLivrables);
 
 
 

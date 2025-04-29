@@ -1,10 +1,12 @@
 import './TeamTracking.css';
 import Header from '../../components/Header';
 import { useEffect,useState } from 'react';
-import { GoBackCircle } from '../../icons/projectIcons';
+import { AddFeedbackIcon, GoBackCircle } from '../../icons/projectIcons';
 import { useNavigate } from 'react-router-dom';
+import { AddSchedule } from '../../icons/projectIcons';
 import SidebarByUser from '../../components/SidebarByUser';
 import ProjectTeam from '../../components/ProjectTeam';
+import ScheduleCard from '../../components/ScheduleCard';
 import TrackBar from '../../components/TrackBar';
 export default function Professor() {
     const [side, setSide] = useState("Schedules");
@@ -28,8 +30,74 @@ export default function Professor() {
                 <TrackBar setPage={setSide}/>
                 <div className="trackhead">
                     <p>{side}</p>
+                     {side==="Schedules" && 
+                    <button className='add-button'><AddSchedule/> Add Schedule</button>
+                }
+                 { side==="Feedbacks" && 
+                    <button className='add-button'><AddFeedbackIcon/> Add Feedback</button>
+                 }
+
                 </div>
-            </div>
+                {side==="Schedules" && (
+                    <div className='schedules-list'>
+      <ScheduleCard
+        type="Online"
+        title="Sprint Planning"
+        date="29/04/2025"
+        time="01:00pm"
+        duration="1h30min"
+        locationOrLink="meet.com"
+        status="Upcoming"
+      />
+      <ScheduleCard
+        type="Presential"
+        title="Sprint Planning"
+        date="29/04/2025"
+        time="01:00pm"
+        duration="1h30min"
+        locationOrLink="Salle A2"
+        status="Completed"
+      />
+       <ScheduleCard
+        type="Presential"
+        title="Sprint Planning"
+        date="29/04/2025"
+        time="01:00pm"
+        duration="1h30min"
+        locationOrLink="Salle A2"
+        status="Ongoing"
+      />
+      <ScheduleCard
+        type="Online"
+        title="Sprint Planning"
+        date="29/04/2025"
+        time="01:00pm"
+        duration="1h30min"
+        locationOrLink="meet.com"
+        status="Upcoming"
+      />      <ScheduleCard
+      type="Presential"
+      title="Sprint Planning"
+      date="29/04/2025"
+      time="01:00pm"
+      duration="1h30min"
+      locationOrLink="Salle A2"
+      status="Ongoing"
+    />
+    <ScheduleCard
+      type="Online"
+      title="Sprint Planning"
+      date="29/04/2025"
+      time="01:00pm"
+      duration="1h30min"
+      locationOrLink="meet.com"
+      status="Upcoming"
+    />
+    </div>
+
+  )
+}
+            </div> 
             <div className="projectteamside">
                 <p>Project Informations</p>
                 <ProjectTeam team={true} />
