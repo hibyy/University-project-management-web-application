@@ -20,6 +20,7 @@ const {
   createTache,
   getTaches,
   deleteTache,
+  getRendezVous,
 } = require("../controllers/projectController");
 const verificationEtudiant = require("../middleware/verifyEtudiantMiddleware");
 
@@ -58,10 +59,13 @@ router.get(
 router.delete(
   "/deleteTache/:taskId",
   authenticateToken,
-  isEncadrant,
   deleteTache
 );
-
+router.get(
+  "/appointments/:projectId",
+  authenticateToken,
+  getRendezVous
+);
 // Routes pour les remarques
 router.post("/addRemark/:projectId", authenticateToken, isEncadrant, addRemark);
 
