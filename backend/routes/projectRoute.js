@@ -70,7 +70,7 @@ router.get("/getAllRemarks/:projectID", authenticateToken, getAllRemarks);
 
 // Livrable routes
 router.post(
-  "/depositLivrable/:projectId",
+  "/deposerLivrable/:projectId",
   authenticateToken,
   isLeader,
   upload.single("fichier"),

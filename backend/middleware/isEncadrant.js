@@ -6,16 +6,26 @@ const isEncadrant = async (req, res, next) => {
     const userId = req.user.userId;
     const { projectId } = req.params;
 
+    console.log("Checking encadrant access:", { userId, projectId });
+
     // Check if the user is an encadrant for the given project
-    const encadrant = await prisma.projet.findUnique({
+    const projet = await prisma.projet.findUnique({
       where: { id: parseInt(projectId) },
       select: {
         encadrantId: true,
       },
     });
 
-    if (!encadrant || encadrant.encadrantId !== userId) {
-      return res.status(403).json({ message: "You are not authorized" });
+    if (!projet) {
+      return res.status(404).json({
+        message: "Projet non trouvé",
+      });
+    }
+
+    if (projet.encadrantId !== userId) {
+      return res.status(403).json({
+        message: "Vous n'êtes pas l'encadrant de ce projet",
+      });
     }
 
     next();

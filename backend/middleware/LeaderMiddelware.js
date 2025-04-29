@@ -6,27 +6,31 @@ const isLeader = async (req, res, next) => {
     const userId = req.user.userId;
     let equipeId;
 
-    // If equipeId is in params (team modification routes)
+    // Si equipeId est dans les params (routes de modification d'équipe)
     if (req.params.equipeId) {
       equipeId = parseInt(req.params.equipeId);
     }
-    // For project related routes where we need to get equipeId from projectId
-    else if (req.projectId) {
+    // Pour les routes liées aux projets où nous devons obtenir equipeId à partir de projectId
+    else if (req.params.projectId) {
+      // Changed from req.projectId to req.params.projectId
       const project = await prisma.projet.findUnique({
-        where: { id: req.projectId },
+        where: { id: parseInt(req.params.projectId) }, // Added parseInt
         select: { equipeId: true },
       });
 
       if (!project) {
-        return res.status(404).json({ error: "Project not found" });
+        return res.status(404).json({
+          message: "Projet non trouvé",
+        });
       }
       equipeId = project.equipeId;
     } else {
-      return res
-        .status(400)
-        .json({ error: "Missing team or project reference" });
+      return res.status(400).json({
+        message: "Référence d'équipe ou de projet manquante",
+      });
     }
 
+    // Vérification du chef d'équipe
     const student = await prisma.etudiant.findUnique({
       where: { id: userId },
       select: {
@@ -36,15 +40,17 @@ const isLeader = async (req, res, next) => {
     });
 
     if (!student || student.equipeId !== equipeId || !student.chefEquipe) {
-      return res
-        .status(403)
-        .json({ error: "You are not the leader of this team" });
+      return res.status(403).json({
+        message: "Vous n'êtes pas le chef de cette équipe",
+      });
     }
 
     next();
   } catch (error) {
     console.error("Error in isLeader middleware:", error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({
+      message: "Erreur serveur interne",
+    });
   }
 };
 

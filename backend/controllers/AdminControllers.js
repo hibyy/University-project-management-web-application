@@ -56,38 +56,42 @@ const getAcceptedSujets = asyncHandler(async (req, res) => {
 
 const affecterSujetsAleatoirement = asyncHandler(async (req, res) => {
   try {
-   
-
     // Récupérer tous les sujets acceptés de niveau 3
     const sujetsAcceptes = await prisma.Sujet.findMany({
-      where: { 
-        status: 'accepted',
-        niveau: 3
+      where: {
+        status: "accepted",
+        niveau: 3,
       },
-      include: { Enseignant: true }
+      include: { Enseignant: true },
     });
 
     // Récupérer toutes les équipes de niveau 3 sans projet affecté
     const equipesNiveau3 = await prisma.Equipe.findMany({
       where: {
-        niveau: 3,
-        projet: null
+        niveau: "3",
+        projet: null,
       },
       include: {
-        projet: true
-      }
+        projet: true,
+      },
     });
 
     if (sujetsAcceptes.length === 0) {
-      return res.status(400).json({ message: 'Aucun sujet accepté disponible' });
+      return res
+        .status(400)
+        .json({ message: "Aucun sujet accepté disponible" });
     }
 
     if (equipesNiveau3.length === 0) {
-      return res.status(400).json({ message: 'Aucune équipe de niveau 3 sans sujet' });
+      return res
+        .status(400)
+        .json({ message: "Aucune équipe de niveau 3 sans sujet" });
     }
 
     // Calculer le nombre d'équipes par sujet
-    const equipesParSujet = Math.ceil(equipesNiveau3.length / sujetsAcceptes.length);
+    const equipesParSujet = Math.ceil(
+      equipesNiveau3.length / sujetsAcceptes.length
+    );
 
     // Mélanger les équipes aléatoirement
     const equipesShuffled = equipesNiveau3.sort(() => Math.random() - 0.5);
@@ -97,8 +101,11 @@ const affecterSujetsAleatoirement = asyncHandler(async (req, res) => {
     let equipeIndex = 0;
 
     for (const sujet of sujetsAcceptes) {
-      const equipesForSujet = equipesShuffled.slice(equipeIndex, equipeIndex + equipesParSujet);
-      
+      const equipesForSujet = equipesShuffled.slice(
+        equipeIndex,
+        equipeIndex + equipesParSujet
+      );
+
       for (const equipe of equipesForSujet) {
         if (equipeIndex < equipesNiveau3.length) {
           // Créer un nouveau projet pour l'équipe
@@ -112,14 +119,14 @@ const affecterSujetsAleatoirement = asyncHandler(async (req, res) => {
               sujetId: sujet.id,
               encadrantId: sujet.enseignantId,
               dateDebut,
-              dateFin
-            }
+              dateFin,
+            },
           });
 
           affectations.push({
             equipeId: equipe.id,
             sujetId: sujet.id,
-            encadrantId: sujet.enseignantId
+            encadrantId: sujet.enseignantId,
           });
         }
       }
@@ -127,23 +134,23 @@ const affecterSujetsAleatoirement = asyncHandler(async (req, res) => {
     }
 
     res.status(200).json({
-      message: 'Affectation des sujets réussie',
-      affectations
+      message: "Affectation des sujets réussie",
+      affectations,
     });
-
   } catch (error) {
-    console.error('Erreur lors de l\'affectation des sujets:', error);
+    console.error("Erreur lors de l'affectation des sujets:", error);
     await prisma.$disconnect();
-    
-    if (error.errorCode === 'P1001' || error.errorCode === 'P1002') {
-      res.status(503).json({ 
-        message: 'Service temporairement indisponible. Veuillez réessayer plus tard.',
-        error: 'Database connection failed'
+
+    if (error.errorCode === "P1001" || error.errorCode === "P1002") {
+      res.status(503).json({
+        message:
+          "Service temporairement indisponible. Veuillez réessayer plus tard.",
+        error: "Database connection failed",
       });
     } else {
-      res.status(500).json({ 
-        message: 'Erreur lors de l\'affectation des sujets',
-        error: error.message
+      res.status(500).json({
+        message: "Erreur lors de l'affectation des sujets",
+        error: error.message,
       });
     }
   } finally {
@@ -151,4 +158,16 @@ const affecterSujetsAleatoirement = asyncHandler(async (req, res) => {
   }
 });
 
-module.exports = { getSujets, validateSujet, getAcceptedSujets, affecterSujetsAleatoirement };
+module.exports = {
+  getSujets,
+  validateSujet,
+  getAcceptedSujets,
+  affecterSujetsAleatoirement,
+};
+
+module.exports = {
+  getSujets,
+  validateSujet,
+  getAcceptedSujets,
+  affecterSujetsAleatoirement,
+};

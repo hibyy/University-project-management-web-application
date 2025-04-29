@@ -11,15 +11,17 @@ exports.getMyProjects = async (req, res) => {
         encadrantId: userId,
       },
       include: {
-        sujet: {
+        Sujet: {
           select: {
-            title: true,
+            titre: true,
+            description: true,
           },
         },
-        equipe: {
+        Equipe: {
           select: {
             id: true,
-            members: {
+            etudiants: {
+              // Changed from 'members' to 'etudiants'
               select: {
                 nom: true,
                 prenom: true,
@@ -29,8 +31,11 @@ exports.getMyProjects = async (req, res) => {
         },
       },
     });
-    if (!projects) {
-      return res.status(404).json({ message: "Aucun projet trouvé" });
+
+    if (!projects || projects.length === 0) {
+      return res.status(404).json({
+        message: "Aucun projet trouvé",
+      });
     }
 
     return res.status(200).json({
@@ -39,34 +44,63 @@ exports.getMyProjects = async (req, res) => {
     });
   } catch (error) {
     console.error("Error fetching projects:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    return res.status(500).json({
+      message: "Erreur lors de la récupération des projets",
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
+    });
   }
 };
 
 //Encadrant : fixer des rdv
 exports.createAppointment = async (req, res) => {
   try {
-    const { title, date, heure, salle, duration, type } = req.body;
+    const { titre, date, heure, salle, duration, type } = req.body;
     const projetId = req.params.projectId;
 
-    if (!date || !heure || !salle || !duration || !type || !title) {
-      return res.status(400).json({ message: "All fields are required" });
+    // Validation des champs requis
+    if (!titre || !date || !heure || !salle || !duration) {
+      return res.status(400).json({
+        message:
+          "Tous les champs sont requis (titre, date, heure, salle, duration)",
+      });
     }
+
+    // Convertir la date et l'heure en format ISO
+    const [jour, mois, annee] = date.split("/");
+    const [heures, minutes] = heure.replace("h", ":").split(":");
+
+    // Créer un objet Date
+    const dateTime = new Date(
+      parseInt(annee),
+      parseInt(mois) - 1,
+      parseInt(jour),
+      parseInt(heures),
+      minutes ? parseInt(minutes) : 0
+    );
 
     const rdv = await prisma.rendezVous.create({
       data: {
-        date: date,
-        title: title,
-        heure: heure,
-        salle: salle,
-        duration: duration,
-        type: type,
-        projetId: projetId,
+        titre,
+        date: dateTime.toISOString(),
+        heure,
+        salle,
+        duration,
+        type: type || "ONSITE",
+        projetId: parseInt(projetId),
+        // status will default to UPCOMING as defined in schema
       },
     });
+
+    return res.status(201).json({
+      status: "success",
+      data: rdv,
+    });
   } catch (error) {
-    console.error("Error creating appointment:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    console.error("Erreur lors de la création du rendez-vous:", error);
+    return res.status(500).json({
+      message: "Erreur lors de la création du rendez-vous",
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
+    });
   }
 };
 
@@ -98,25 +132,58 @@ exports.updateAppointmentStatus = async (req, res) => {
 //update status ta3 task (chef dequipe)
 exports.updateTaskStatus = async (req, res) => {
   try {
-    const { taskId } = req.params;
+    const { projectId, taskId } = req.params;
     const { status } = req.body;
 
+    // Validate required fields
     if (!status) {
-      return res.status(400).json({ message: "Status is required" });
+      return res.status(400).json({ message: "Le statut est requis" });
     }
 
-    const task = await prisma.tache.update({
+    // First check if task exists and belongs to the project
+    const task = await prisma.task.findFirst({
+      where: {
+        AND: [{ id: parseInt(taskId) }, { projetId: parseInt(projectId) }],
+      },
+      include: {
+        projet: {
+          include: {
+            Equipe: true,
+          },
+        },
+      },
+    });
+
+    if (!task) {
+      return res.status(404).json({
+        message: "Tâche non trouvée ou n'appartient pas à ce projet",
+      });
+    }
+
+    // Update task status
+    const updatedTask = await prisma.task.update({
       where: { id: parseInt(taskId) },
-      data: { status: status },
+      data: { status },
+      include: {
+        projet: {
+          include: {
+            Equipe: true,
+          },
+        },
+      },
     });
 
     return res.status(200).json({
       status: "success",
-      data: task,
+      message: "Statut de la tâche mis à jour avec succès",
+      data: updatedTask,
     });
   } catch (error) {
-    console.error("Error updating task status:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    console.error("Erreur lors de la mise à jour du statut:", error);
+    return res.status(500).json({
+      message: "Erreur lors de la mise à jour du statut",
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
+    });
   }
 };
 
@@ -124,7 +191,7 @@ exports.updateTaskStatus = async (req, res) => {
 exports.addRemark = async (req, res) => {
   try {
     const { remark } = req.body;
-    const projetId = req.params.projectId;
+    const projetId = parseInt(req.params.projectId);
 
     if (!remark) {
       return res.status(400).json({ message: "Remark is required" });
@@ -175,11 +242,10 @@ exports.deposerLivrable = async (req, res) => {
 
     if (!req.file) {
       return res.status(400).json({
-        message: "Please provide a file",
+        message: "Veuillez fournir un fichier",
       });
     }
 
-    // Create
     const livrable = await prisma.livrable.create({
       data: {
         nom: nom || req.file.originalname,
@@ -191,13 +257,14 @@ exports.deposerLivrable = async (req, res) => {
 
     return res.status(201).json({
       status: "success",
-      message: "Deliverable submitted successfully",
+      message: "Livrable déposé avec succès",
       data: livrable,
     });
   } catch (error) {
-    console.error("Error submitting deliverable:", error);
+    console.error("Erreur lors du dépôt du livrable:", error);
     return res.status(500).json({
-      message: "Error while submitting deliverable",
+      message: "Erreur lors du dépôt du livrable",
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };
@@ -211,7 +278,7 @@ exports.createTache = asyncHandler(async (req, res) => {
       data: {
         description,
         deadline: new Date(deadline),
-        projetId: projectId,
+        projetId: parseInt(projectId),
         status: "TODO",
       },
     });
@@ -229,21 +296,33 @@ exports.getTaches = asyncHandler(async (req, res) => {
   try {
     const tasks = await prisma.task.findMany({
       where: {
-        projetId: projectId,
+        projetId: parseInt(projectId), // Convert string to integer
       },
       include: {
         projet: {
           include: {
-            equipe: true,
+            Equipe: true,
           },
         },
       },
     });
 
-    res.json(tasks);
+    if (!tasks || tasks.length === 0) {
+      return res.status(404).json({
+        message: "Aucune tâche trouvée pour ce projet",
+      });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      data: tasks,
+    });
   } catch (error) {
     console.error("Error while fetching tasks:", error);
-    res.status(500).json({ message: "Error while fetching tasks" });
+    return res.status(500).json({
+      message: "Erreur lors de la récupération des tâches",
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
+    });
   }
 });
 
