@@ -70,7 +70,7 @@ const affecterSujetsAleatoirement = asyncHandler(async (req, res) => {
     // Récupérer toutes les équipes de niveau 3 sans projet affecté
     const equipesNiveau3 = await prisma.Equipe.findMany({
       where: {
-        niveau: 3,
+        niveau:"3",
         projet: null
       },
       include: {

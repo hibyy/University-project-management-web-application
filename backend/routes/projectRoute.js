@@ -7,21 +7,26 @@ const isLeader = require("../middleware/LeaderMiddelware");
 const isEncadrant = require("../middleware/isEncadrant");
 const upload = require("../outilles/multerLivrable");
 
+// Contrôleurs
 const {
   getMyProjects,
   createAppointment,
+  updateAppointmentStatus,
   updateTaskStatus,
   addRemark,
   getAllRemarks,
-  updateAppointmentStatus,
   deposerLivrable,
   getLivrables,
+  createTache,
+  getTaches,
+  deleteTache,
 } = require("../controllers/projectController");
+const verificationEtudiant = require("../middleware/verifyEtudiantMiddleware");
 
-// Project routes
+// Routes pour les projets
 router.get("/myProjects", authenticateToken, getMyProjects);
 
-// Appointment routes
+// Routes pour les rendez-vous
 router.post(
   "/createAppointment/:projectId",
   authenticateToken,
@@ -36,14 +41,33 @@ router.put(
   updateAppointmentStatus
 );
 
+// Routes pour les tâches
+router.post(
+  "/createTache/:projectId",
+  authenticateToken,
+  isEncadrant,
+  createTache
+);
 
+router.get(
+  "/getTaches/:projectId",
+  authenticateToken,
+  getTaches
+);
 
-// Remarks routes
+router.delete(
+  "/deleteTache/:taskId",
+  authenticateToken,
+  isEncadrant,
+  deleteTache
+);
+
+// Routes pour les remarques
 router.post("/addRemark/:projectId", authenticateToken, isEncadrant, addRemark);
 
-router.get("/getAllRemarks/:projectID", authenticateToken, getAllRemarks);
+router.get("/getAllRemarks/:projectId", authenticateToken, getAllRemarks);
 
-// Livrable routes
+// Routes pour les livrables
 router.post(
   "/depositLivrable/:projectId",
   authenticateToken,
@@ -51,9 +75,7 @@ router.post(
   upload.single("fichier"),
   deposerLivrable
 );
+
 router.get("/getLivrables/:projectId", authenticateToken, getLivrables);
-
-
-
 
 module.exports = router;
