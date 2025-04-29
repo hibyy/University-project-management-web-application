@@ -15,7 +15,7 @@ const sendEmail = async (options) => {
     from: "E-project Team <" + process.env.EMAIL_USERNAME + ">",
     to: options.email,
     subject: options.subject,
-    text: options.message,
+    html: options.message,
   };
 
   // Envoyer l'email

@@ -122,10 +122,8 @@
   }
   
   .skill-badge {
-    background-color: #ffc2a1;
-    color: #112b3c;
     padding: 5px 10px;
-    border-radius: 10px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     font-size: 0.85rem;

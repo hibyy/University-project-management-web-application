@@ -57,7 +57,12 @@ align-items: center;}
     color: #EFEFEF;
     padding: 8px 20px;
     font-family:"Inria Sans", serif;
+    transition: 0.3s;
+    cursor: pointer;
 
+}
+.add-button:hover{
+    transform: scale(1.02);
 }
 .add-button svg{
     margin-right: 10px;
