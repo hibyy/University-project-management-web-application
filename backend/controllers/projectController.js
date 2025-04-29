@@ -458,3 +458,39 @@ exports.getRendezVous = asyncHandler(async (req, res) => {
     res.status(500).json({ message: "Error while fetching appointments" });
   }
 });
+
+exports.updateLivrableStatus = asyncHandler(async (req, res) => {
+  const { livrableId } = req.params;
+  const { status } = req.body; // 🟢 Validated / 🟠 Needs improvement / 🔴 Rejected
+
+  try {
+    // Vérifier si le statut est valide
+    const validStatuses = ["VALIDATED", "NEEDS_IMPROVEMENT", "REJECTED"];
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({ message: "Invalid status" });
+    }
+
+    // Vérifier si le livrable existe
+    const livrable = await prisma.livrable.findUnique({
+      where: { id: parseInt(livrableId, 10) },
+    });
+
+    if (!livrable) {
+      return res.status(404).json({ message: "Livrable not found" });
+    }
+
+    // Mettre à jour le statut du livrable
+    const updatedLivrable = await prisma.livrable.update({
+      where: { id: parseInt(livrableId, 10) },
+      data: { status },
+    });
+
+    res.status(200).json({
+      message: "Livrable status updated successfully",
+      data: updatedLivrable,
+    });
+  } catch (error) {
+    console.error("Error while updating livrable status:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+});

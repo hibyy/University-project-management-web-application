@@ -21,6 +21,7 @@ const {
   getTaches,
   deleteTache,
   getRendezVous,
+  updateLivrableStatus,
 } = require("../controllers/projectController");
 const verificationEtudiant = require("../middleware/verifyEtudiantMiddleware");
 
@@ -50,22 +51,11 @@ router.post(
   createTache
 );
 
-router.get(
-  "/getTaches/:projectId",
-  authenticateToken,
-  getTaches
-);
+router.get("/getTaches/:projectId", authenticateToken, getTaches);
 
-router.delete(
-  "/deleteTache/:taskId",
-  authenticateToken,
-  deleteTache
-);
-router.get(
-  "/appointments/:projectId",
-  authenticateToken,
-  getRendezVous
-);
+router.delete("/deleteTache/:taskId", authenticateToken, deleteTache);
+router.get("/appointments/:projectId", authenticateToken, getRendezVous);
+
 // Routes pour les remarques
 router.post("/addRemark/:projectId", authenticateToken, isEncadrant, addRemark);
 
@@ -81,5 +71,7 @@ router.post(
 );
 
 router.get("/getLivrables/:projectId", authenticateToken, getLivrables);
+
+router.put("/livrables/:livrableId", authenticateToken, updateLivrableStatus);
 
 module.exports = router;
