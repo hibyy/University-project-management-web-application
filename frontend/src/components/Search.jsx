@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { createEquipe } from '../pages/Student/CreateEquipe';
 import axios from 'axios';
 
-function Skill({ skill, setSkills }) {
+function Skill({ skill, setSkills,background,text }) {
   const [showSkill, setShowSkill] = useState(true);
   const deleteSkill = (name) => {
     setSkills(prev => prev.filter(s => s !== name));
@@ -16,7 +16,7 @@ function Skill({ skill, setSkills }) {
   };
   return (
     showSkill && (
-      <span className="skill-badge">
+      <span className="skill-badge" style={{ backgroundColor: background, color: text }}>
         {skill}
         <div onClick={handleDelete} style={{ cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
           <BlueX />
@@ -41,6 +41,7 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const token = localStorage.getItem("token");
+  const [createIcon, setCreateIcon] = useState((<MiniRefusePhoto />));
 
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
@@ -113,7 +114,16 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
 
   const handleKeyDown2 = (e) => { if (e.key === 'Enter') handleSubmit(); };
   const handleSubmit = () => { if (skill) setSkills([...skills, skill]); setSkill(""); };
-
+  const getRandomSkillColor  = (index) => {
+    const colors = [
+      { background: "#BBF7D0", text: "#166534" },
+      { background: "#BFDBFE", text: "#1E40AF" },
+      { background: "#FECACA", text: "#B91C1C" },
+      { background: "#FED7AA", text: "#9A3412" },
+      { background: "#FEF08A", text: "#854D0E" },
+    ];
+    return colors[index % colors.length]; 
+  };
   const handleCreate = async () => {
     let success = false;
     try {
@@ -121,11 +131,12 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
       setMessage(result.message);
       if (result.success) {
         localStorage.setItem('equipe', JSON.stringify(result.team));
-        const updatedUser = { ...user, equipe: result.team, equipeId: result.team.id, chefEquipe: result.team.chefEquipe };
+        const updatedUser = { ...user, equipe: result.team, equipeId: result.team.id, chefEquipe: true };
         localStorage.setItem('user', JSON.stringify(updatedUser));
         setUser(updatedUser);
         setShowSuccessCreate(true);
         success = true;
+        setCreateIcon(<MiniCheckPhoto />);
       }
     } catch (err) {
       setMessage(err.response?.data?.error || 'Failed to create team');
@@ -197,17 +208,20 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
       {showCreate && <div className="doyouwant">
         <div className="doyouwantwrapper">
           {firstText ? <p>Do you want to create a team?</p> :
-            secondText ? <>{message ? <><MiniRefusePhoto /><p style={{ color: '#ff6000' }}>{message}</p></> : <p>Do you want to add required skills to your team?</p>}</>
-              : showSuccessCreate ? <><MiniCheckPhoto /><p style={{ color: '#ff6000' }}>{message}</p></>
-                : message ? <><MiniRefusePhoto /><p style={{ color: '#ff6000' }}>{message}</p></>
+            secondText ? 
+            <>{message ? <>{createIcon}<p style={{ color: '#ff6000' }}>{message}</p></> : <p>Do you want to add required skills to your team?</p>}</>
+              : showSuccessCreate ? <>{createIcon}<p style={{ color: '#ff6000' }}>{message}</p></>
+                : message ? <>{createIcon}<p style={{ color: '#ff6000' }}>{message}</p></>
                   : <div className="editprofile">
                     <label>Required Skills:</label>
                     <div className="addskill">
                       <input type="text" placeholder='Add skill' value={skill} onChange={(e) => setSkill(e.target.value)} onKeyDown={handleKeyDown2} />
                       <button onClick={handleSubmit}>Add</button>
                     </div>
-                    <div className='skills-list'>
-                      {skills.map(skill => <Skill key={skill} skill={skill} setSkills={setSkills} />)}
+                    <div className='skills-list' style={{marginBottom:'10px'}}>
+                      {skills.map((skill,index)  => { 
+                         const { background, text } = getRandomSkillColor(index);
+                         return (<Skill key={skill} skill={skill} setSkills={setSkills} background={background} text={text}/>)})}
                     </div>
                   </div>}
 

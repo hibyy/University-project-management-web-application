@@ -19,16 +19,16 @@
 .adminwrapper .adwrapper{
     background-color: #EFEFEF;
     height: 93vh;
-    padding: 2vh 2vw;
+    padding: 2vh 2vw 0 2vw ;
     width: 93%;
     border-radius: 30px;
     display: flex;
     flex-direction: column;
     scrollbar-color: #112b3c #ddd; /* Thumb color, Track color */
-    scrollbar-width: thin;
+    scrollbar-width: 1px;
   /* Enable scrolling when content overflows */
   overflow-y: auto;
-  scrollbar-width: thin; /* For Firefox */
+  scrollbar-width: none; /* For Firefox */
   -ms-overflow-style: none; /* Hide scrollbar for IE/Edge */
 }
 .adminwrapper .adwrapper .allcontains{

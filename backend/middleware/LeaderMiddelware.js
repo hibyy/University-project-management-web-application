@@ -3,9 +3,7 @@ const prisma = new PrismaClient();
 
 const isLeader = async (req, res, next) => {
   try {
-    const userId = req.user.userId;
-    let equipeId;
-
+    const userId = req.user.userId; // From token
     // Si equipeId est dans les params (routes de modification d'équipe)
     if (req.params.equipeId) {
       equipeId = parseInt(req.params.equipeId);
@@ -45,7 +43,7 @@ const isLeader = async (req, res, next) => {
       });
     }
 
-    next();
+    next(); // Proceed to the next middleware if the check passes
   } catch (error) {
     console.error("Error in isLeader middleware:", error);
     return res.status(500).json({

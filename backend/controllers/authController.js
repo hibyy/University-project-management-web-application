@@ -212,7 +212,7 @@ exports.login = async (req, res) => {
       return res.status(401).json({ error: "Mot de passe incorrect" });
     }
 
-    const token = jwt.sign({ userId: user.id, role }, JWT_SECRET, {
+    const token = jwt.sign({ userId: user.id, role ,equipeId: user.equipeId }, JWT_SECRET, {
       expiresIn: "2h",
     });
 

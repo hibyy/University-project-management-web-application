@@ -1,7 +1,6 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 const asyncHandler = require("express-async-handler");
-
 //projects encadrant
 exports.getMyProjects = async (req, res) => {
   try {
@@ -359,5 +358,103 @@ exports.getLivrables = asyncHandler(async (req, res) => {
   } catch (error) {
     console.error("Error while fetching deliverables:", error);
     res.status(500).json({ message: "Error while fetching deliverables" });
+  }
+});
+
+exports.getTaches = asyncHandler(async (req, res) => {
+  const { projectId } = req.params;
+
+  try {
+    // Convertir projectId en entier
+    const projectIdInt = parseInt(projectId, 10);
+
+    if (isNaN(projectIdInt)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+
+    const tasks = await prisma.task.findMany({
+      where: {
+        projetId: projectIdInt, // Utiliser l'entier converti
+      },
+      include: {
+        projet: {
+          include: {
+            Equipe: true,
+          },
+        },
+      },
+    });
+
+    res.json(tasks);
+  } catch (error) {
+    console.error("Error while fetching tasks:", error);
+    res.status(500).json({ message: "Error while fetching tasks" });
+  }
+});
+
+// Supprimer une tâche
+exports.deleteTache = asyncHandler(async (req, res) => {
+  const { taskId } = req.params;
+
+  try {
+    // Vérifier si la tâche existe
+    const task = await prisma.task.findUnique({
+      where: {
+        id: parseInt(taskId, 10),
+      },
+    });
+
+    if (!task) {
+      return res.status(404).json({ message: "Task not found" });
+    }
+
+    // Supprimer la tâche
+    await prisma.task.delete({
+      where: {
+        id: parseInt(taskId, 10),
+      },
+    });
+
+    res.json({ message: "Task deleted successfully" });
+  } catch (error) {
+    console.error("Error while deleting the task:", error);
+    res.status(500).json({ message: "Error while deleting the task" });
+  }
+});
+
+exports.getRendezVous = asyncHandler(async (req, res) => {
+  const { projectId } = req.params;
+
+  try {
+    // Convertir projectId en entier
+    const projectIdInt = parseInt(projectId, 10);
+
+    if (isNaN(projectIdInt)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+
+    // Récupérer les rendez-vous associés au projet
+    const rendezVous = await prisma.rendezVous.findMany({
+      where: {
+        projetId: projectIdInt,
+      },
+      orderBy: {
+        date: "asc", // Trier par date croissante
+      },
+    });
+
+    if (rendezVous.length === 0) {
+      return res
+        .status(404)
+        .json({ message: "No appointments found for this project" });
+    }
+
+    res.status(200).json({
+      status: "success",
+      data: rendezVous,
+    });
+  } catch (error) {
+    console.error("Error while fetching appointments:", error);
+    res.status(500).json({ message: "Error while fetching appointments" });
   }
 });
