@@ -45,15 +45,15 @@ router.put(
 
 // Routes pour les tâches
 router.post(
-  "/createTache/:projectId",
+  "/createTask/:projectId",
   authenticateToken,
   isEncadrant,
   createTache
 );
 
-router.get("/getTaches/:projectId", authenticateToken, getTaches);
+router.get("/getTasks/:projectId", authenticateToken, getTaches);
 
-router.delete("/deleteTache/:taskId", authenticateToken, deleteTache);
+router.delete("/deleteTask/:taskId", authenticateToken, deleteTache);
 router.get("/appointments/:projectId", authenticateToken, getRendezVous);
 
 // Routes pour les remarques
