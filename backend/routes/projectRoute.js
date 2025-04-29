@@ -6,7 +6,7 @@ const authenticateToken = require("../middleware/protect");
 const isLeader = require("../middleware/LeaderMiddelware");
 const isEncadrant = require("../middleware/isEncadrant");
 const upload = require("../outilles/multerLivrable");
-
+const verificationEtudiant = require("../middleware/verifyEtudiantMiddleware");
 // Contrôleurs
 const {
   getMyProjects,
@@ -23,8 +23,13 @@ const {
   getRendezVous,
   updateLivrableStatus,
 } = require("../controllers/projectController");
-const verificationEtudiant = require("../middleware/verifyEtudiantMiddleware");
 
+router.put(
+  "/updateTaskStatus/:projectId/:tasktId/",
+  authenticateToken,
+  isLeader,
+  updateTaskStatus
+);
 // Routes pour les projets
 router.get("/myProjects", authenticateToken, getMyProjects);
 
