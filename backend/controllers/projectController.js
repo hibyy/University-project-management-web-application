@@ -213,13 +213,19 @@ exports.addRemark = async (req, res) => {
 //get all remarks (equipe)
 exports.getAllRemarks = async (req, res) => {
   try {
-    const projetId = req.params.projectId;
+    const projetId = parseInt(req.params.projectId, 10); // Convertir en entier
 
-    const remarks = await prisma.Remarque.findMany({
-      where: { projetId: projetId },
+    if (isNaN(projetId)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+
+    const remarks = await prisma.remarque.findMany({
+      where: {
+        projetId: projetId, // Utiliser l'entier converti
+      },
     });
 
-    if (!remarks) {
+    if (!remarks || remarks.length === 0) {
       return res.status(404).json({ message: "No remarks found" });
     }
 
