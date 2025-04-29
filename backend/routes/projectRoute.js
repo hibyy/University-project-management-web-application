@@ -21,6 +21,7 @@ const {
   getTaches,
   deleteTache,
   getRendezVous,
+  updateLivrableStatus,
 } = require("../controllers/projectController");
 const verificationEtudiant = require("../middleware/verifyEtudiantMiddleware");
 
@@ -65,6 +66,11 @@ router.get(
   "/appointments/:projectId",
   authenticateToken,
   getRendezVous
+);
+router.put(
+  "/livrables/:livrableId",
+  authenticateToken,
+  updateLivrableStatus
 );
 // Routes pour les remarques
 router.post("/addRemark/:projectId", authenticateToken, isEncadrant, addRemark);
