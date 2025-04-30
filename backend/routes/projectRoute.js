@@ -6,25 +6,34 @@ const authenticateToken = require("../middleware/protect");
 const isLeader = require("../middleware/LeaderMiddelware");
 const isEncadrant = require("../middleware/isEncadrant");
 const upload = require("../outilles/multerLivrable");
-
+const verificationEtudiant = require("../middleware/verifyEtudiantMiddleware");
+// Contrôleurs
 const {
   getMyProjects,
   createAppointment,
+  updateAppointmentStatus,
   updateTaskStatus,
   addRemark,
   getAllRemarks,
-  updateAppointmentStatus,
+  deposerLivrable,
+  getLivrables,
   createTache,
   getTaches,
   deleteTache,
-  deposerLivrable,
-  getLivrables,
+  getRendezVous,
+  updateLivrableStatus,
 } = require("../controllers/projectController");
 
-// Project routes
+router.put(
+  "/updateTaskStatus/:projectId/:tasktId/",
+  authenticateToken,
+  isLeader,
+  updateTaskStatus
+);
+// Routes pour les projets
 router.get("/myProjects", authenticateToken, getMyProjects);
 
-// Appointment routes
+// Routes pour les rendez-vous
 router.post(
   "/createAppointment/:projectId",
   authenticateToken,
@@ -39,7 +48,7 @@ router.put(
   updateAppointmentStatus
 );
 
-// Task routes
+// Routes pour les tâches
 router.post(
   "/createTask/:projectId",
   authenticateToken,
@@ -49,33 +58,25 @@ router.post(
 
 router.get("/getTasks/:projectId", authenticateToken, getTaches);
 
-router.put(
-  "/updateTaskStatus/:projectId/:taskId",
-  authenticateToken,
-  isLeader,
-  updateTaskStatus
-);
+router.delete("/deleteTask/:taskId", authenticateToken, deleteTache);
+router.get("/appointments/:projectId", authenticateToken, getRendezVous);
 
-router.delete(
-  "/deleteTask/:taskId",
-  authenticateToken,
-  isEncadrant,
-  deleteTache
-);
-
-// Remarks routes
+// Routes pour les remarques
 router.post("/addRemark/:projectId", authenticateToken, isEncadrant, addRemark);
 
-router.get("/getAllRemarks/:projectID", authenticateToken, getAllRemarks);
+router.get("/getAllRemarks/:projectId", authenticateToken, getAllRemarks);
 
-// Livrable routes
+// Routes pour les livrables
 router.post(
-  "/depositLivrable/:projectId",
+  "/deposerLivrable/:projectId",
   authenticateToken,
   isLeader,
   upload.single("fichier"),
   deposerLivrable
 );
+
 router.get("/getLivrables/:projectId", authenticateToken, getLivrables);
+
+router.put("/livrables/:livrableId", authenticateToken, updateLivrableStatus);
 
 module.exports = router;

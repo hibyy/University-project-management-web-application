@@ -1,0 +1,35 @@
+.document-card{
+    background-color: #E7E8EB;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 50px;
+    border: rgb(0,0, 0,0.06) solid 1px;
+    border-radius: 10px;
+    box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.03);
+    padding: 0.5rem 1.5rem 1rem 1.5rem;
+    margin: 5px 0;
+}
+.document-card:hover{
+    background-color:rgba(32, 83, 117, 0.1);
+    transition: 0.3s;
+}
+.document-card .document-content{
+    display: flex;
+    height: 70%;
+    flex-direction: column;
+    gap: 0px;
+}
+.document-card .document-content span{
+    font-size: 16px;
+    font-weight: bold;
+    color: #ff6000;
+    font-family: "Inria Sans", serif;
+}
+.document-card .document-content p{
+    font-size: 16px;
+    color: #225375;
+    font-family: "Inria Sans", serif;
+    margin: 0;
+    padding: 0;
+}

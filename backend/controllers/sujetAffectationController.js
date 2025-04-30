@@ -6,20 +6,7 @@ const prisma = new PrismaClient();
 const getSujetsDisponibles = asyncHandler(async (req, res) => {
     try {
         const { keywords, niveau } = req.query;
-        const etudiantId = req.user.userId;
-
-        // Vérifier si l'étudiant existe et obtenir son niveau et sa spécialité
-        const etudiant = await prisma.etudiant.findUnique({
-            where: { id: etudiantId },
-            select: {
-                niveau: true,
-                specialite: true
-            }
-        });
-
-        if (!etudiant) {
-            return res.status(404).json({ message: "Étudiant non trouvé" });
-        }
+        const etudiant = req.etudiant; // Récupérer les infos de l'étudiant depuis le middleware
 
         // Construire la requête de base
         const whereClause = {

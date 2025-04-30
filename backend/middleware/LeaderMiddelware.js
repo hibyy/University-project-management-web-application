@@ -4,14 +4,31 @@ const prisma = new PrismaClient();
 const isLeader = async (req, res, next) => {
   try {
     const userId = req.user.userId; // From token
-    const equipeIdFromToken = req.user.equipeId; // Getting equipeId from the token
+    // Si equipeId est dans les params (routes de modification d'équipe)
+    if (req.params.equipeId) {
+      equipeId = parseInt(req.params.equipeId);
+    }
+    // Pour les routes liées aux projets où nous devons obtenir equipeId à partir de projectId
+    else if (req.params.projectId) {
+      // Changed from req.projectId to req.params.projectId
+      const project = await prisma.projet.findUnique({
+        where: { id: parseInt(req.params.projectId) }, // Added parseInt
+        select: { equipeId: true },
+      });
 
-    // If no equipeId is available in the token, return an error
-    if (!equipeIdFromToken) {
-      return res.status(400).json({ error: "You are not yet in a team." });
+      if (!project) {
+        return res.status(404).json({
+          message: "Projet non trouvé",
+        });
+      }
+      equipeId = project.equipeId;
+    } else {
+      return res.status(400).json({
+        message: "Référence d'équipe ou de projet manquante",
+      });
     }
 
-    // Check the student in the specified team (from token)
+    // Vérification du chef d'équipe
     const student = await prisma.etudiant.findUnique({
       where: { id: userId },
       select: {
@@ -20,17 +37,18 @@ const isLeader = async (req, res, next) => {
       },
     });
 
-    // If the student doesn't exist or is not the leader of the team, return an error
-    if (!student || student.equipeId !== equipeIdFromToken || !student.chefEquipe) {
-      return res
-        .status(403)
-        .json({ error: "You are not the leader of this team" });
+    if (!student || student.equipeId !== equipeId || !student.chefEquipe) {
+      return res.status(403).json({
+        message: "Vous n'êtes pas le chef de cette équipe",
+      });
     }
 
     next(); // Proceed to the next middleware if the check passes
   } catch (error) {
     console.error("Error in isLeader middleware:", error);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({
+      message: "Erreur serveur interne",
+    });
   }
 };
 
