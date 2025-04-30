@@ -9,16 +9,40 @@ import ProjectTeam from '../../components/ProjectTeam';
 import ScheduleCard from '../../components/ScheduleCard';
 import TrackBar from '../../components/TrackBar';
 import TaskList from '../../components/TaskList';
+import { useLocation } from 'react-router-dom';
 export default function Professor() {
     const [side, setSide] = useState("Schedules");
      const [user, setUser] = useState(null);
        const navigate=useNavigate();
+       function handleTrackSectionClick(newSection) {
+        setSide(newSection);
+       if(newSection === "Schedules") { navigate(`/Professor/Tracking/10`);}else{ navigate(`/Professor/Tracking/10/${newSection}`);}
+      }
+      
   function goback() {
-    navigate(-1);}    
-          useEffect(() => {
-            const storedUser = JSON.parse(localStorage.getItem("user"));
-            setUser(storedUser);
-          }, []);
+    navigate("/Professor/Tracking");}    
+    const location = useLocation();
+
+    useEffect(() => {
+      const storedUser = JSON.parse(localStorage.getItem("user"));
+      setUser(storedUser);
+  
+      // Extract the section from the pathname
+      const pathParts = location.pathname.split("/").filter(Boolean);
+      const lastSegment = pathParts[pathParts.length - 1];
+  
+      const validSections = ["Schedules", "Tasks", "Feedbacks", "Documents"];
+      if (validSections.includes(lastSegment)) {
+        setSide(capitalizeFirstLetter(lastSegment));
+      } else {
+        setSide("Schedules"); // default
+      }
+    }, [location.pathname]);
+  
+    function capitalizeFirstLetter(string) {
+      return string.charAt(0).toUpperCase() + string.slice(1);
+    }
+    
           const page=(<><GoBackCircle onClick={goback}/> Tracking Team 10</>);
     return(
     <div className="admincontainer">
@@ -28,9 +52,15 @@ export default function Professor() {
             <Header page={page} userrole="Professor" username={user?.nom + " " + user?.prenom}/>
             <div className="trackteamcontent">
             <div className="trackingside">
-                <TrackBar setPage={setSide}/>
+                <TrackBar setPage={handleTrackSectionClick} page={side}/>
                 <div className="trackhead">
-                    <p>{side}</p>
+                    <p>
+                      {side==="Schedules" && "Meeting Timeline"}
+                      {side==="Tasks" && "Meeting Timeline"}
+                      {side==="Feedbakcs" && "Meeting Timeline"}
+                      {side==="Documents" && "Shared Files"}
+                      
+                    </p>
                      {side==="Schedules" && 
                     <button className='add-button'><AddSchedule/> Add Schedule</button>
                 }

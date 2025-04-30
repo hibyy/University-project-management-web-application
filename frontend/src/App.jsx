@@ -33,6 +33,7 @@ function App() {
         <Route path="/Professor/Submission" element={<SubEnseignant />} />
         <Route path="/Professor/Projects" element={<ProfessorProjects />} />
         <Route path="/Professor/Tracking" element={<TrackingProfessor />} />
+        <Route path="/Professor/Tracking/:id/:section" element={<TeamTracking />} />
         <Route path="/Professor/Tracking/:id" element={<TeamTracking/>} />
         <Route path="/Company" element={<Company/>}/>
         <Route path="/Company/Submission" element={<SubEntreprise />} />

@@ -90,7 +90,6 @@ export default function Pagelogin() {
           <form className="loginfrom" onSubmit={handleLogin}>
             <Logo theme={'dark'} />
             <p className="welcomeback">Welcome back! Log in to your account</p>
-            {error && <p className="error-message">{error}</p>}
             <div className="inputformat">
               <i className="bx bxs-envelope"></i>
               <input
@@ -121,6 +120,8 @@ export default function Pagelogin() {
               </div>
               <a href="/forgot-password">Forgot Password</a>
             </div>
+            {error && <div className="error-message" style={{padding: '0'}}>{error}</div>}
+
             <button type="submit" className="loginbtn">Log in</button>
           </form>
         </div>

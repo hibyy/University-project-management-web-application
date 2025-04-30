@@ -333,8 +333,7 @@ transition: .5s;
      height: 80vh;
      width: 40vw;
      border-radius:32px;
-     box-shadow: inset 8px -8px 30px rgba(0, 0, 0, 0.26), 
-                    inset -8px -8px 16px rgba(255, 255, 255, 0.7), 0px 0px 20px rgba(0, 0, 0, 0.266);
+    
     }
     
     .loginfrom{
