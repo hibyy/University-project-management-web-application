@@ -1,4 +1,4 @@
-import { DocumentIcon, InValidStatus, ToImproveStatus, ValidStatus } from '../icons/projectIcons';
+import { AddStatus, DocumentIcon, InValidStatus, ToImproveStatus, ValidStatus } from '../icons/projectIcons';
 import './Document.css';
 
 export default function Document({ document, status }) {
@@ -11,17 +11,17 @@ export default function Document({ document, status }) {
             case 'to_improve':
                 return <ToImproveStatus />;
             default:
-                return null;
+                return <AddStatus />;
         }
     };
 
     return (
         <div className="document-card">
-            <DocumentIcon />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}><DocumentIcon />
             <div className="document-content">
                 <span>File:</span>
                 <p>{document}</p>
-            </div>
+            </div></div>
             <div className="document-status">
                 {getStatusIcon()}
             </div>

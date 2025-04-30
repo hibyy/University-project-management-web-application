@@ -173,6 +173,14 @@ export default function Professor() {
   </div>}
   {side === "Documents" && (<div className='documents-list'>
     <Document document="Cahier_de_charge.pdf" status="valid" />
+    <Document document="Cahier_de_charge.pdf" status="invalid" />
+    <Document document="Cahier_de_charge.pdf" status="to_improve" />
+    <Document document="Cahier_de_charge.pdf" />
+    <Document document="Cahier_de_charge.pdf" />
+    <Document document="Cahier_de_charge.pdf" />
+    <Document document="Cahier_de_charge.pdf" />
+
+
   </div>)}
             </div> 
             <div className="projectteamside">

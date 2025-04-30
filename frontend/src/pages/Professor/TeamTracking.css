@@ -89,7 +89,7 @@ align-items: center;}
     display: none; /* Chrome, Safari and Opera */
   }
   
-   .feedbacks-list{
+   .feedbacks-list,.documents-list{
     display: flex;
     flex-direction: column;
     gap: 0;
