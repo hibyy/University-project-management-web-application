@@ -12,20 +12,10 @@
     padding: 0px 30px;
    width: 300px;
    height: auto;
-   overflow-y: auto;
    display: flex;  
-   scrollbar-width: none;
-   -ms-overflow-style: none;
    flex-direction: column;
 align-items: center;}
-.projectteamside::-webkit-scrollbar {
-    display: none;
-  }
-  
-  
-  .projectteamside::-webkit-scrollbar {
-    display: none; /* Chrome, Safari and Opera */
-  }
+
 .projectteamside p{
     display: flex;
     font-weight:bold ;
@@ -101,3 +91,51 @@ align-items: center;}
     overflow-y: scroll;
     scrollbar-width: none;
    } 
+.spaace{
+    height: 10vh;
+    width: 100%;
+    background-color: #ff6000;
+}
+.no-data-yet{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 60vh;
+}
+.add-schedule .time{
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    width: 100%;
+}
+.add-schedule input {
+    height: 35px;
+    line-height: 28px;
+    padding: 0 1rem;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    outline: none;
+    font-family:"Inria Sans", serif ;
+    margin-bottom: 10px;
+    background-color: #E7E8EB;
+    color: #112b3c;
+    transition: .3s ease;
+   }
+   
+   .add-schedule input::placeholder {
+    color: #9e9ea7;
+   }
+   
+   .add-schedule  input:focus,.add-schedule input:hover {
+    outline: none;
+    border-color: rgba(255, 96, 0, 0.4);
+    box-shadow: 0 0 0 4px rgba(255, 96, 0, 0.1);
+   }
+   .add-schedule .time input{
+    width: 75%;
+   }
+   .add-schedule .time .duration,.add-schedule .time .hour{
+    display: flex;
+    flex-direction: column;
+   }

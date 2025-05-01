@@ -64,6 +64,8 @@ export default function TaskList() {
           </div>
         </div>
       ))}
+    <div style={{ marginBottom: '20rem' }}/>
+
     </div>
   );
 }

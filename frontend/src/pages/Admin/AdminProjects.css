@@ -54,7 +54,7 @@
     color: #ff6000;
     border: 1px solid #ff6000;
 }
-.filterbox {
+.filterbox,.add-schedule {
     background: #EFEFEF;
     padding: 20px;
     border-radius: 10px;
@@ -63,7 +63,7 @@
     display: flex;
     flex-direction: column;
 }
-.filterbox label{
+.filterbox label,.add-schedule label{
     color: #225375;
     margin: 10px 0;
 }
@@ -92,7 +92,7 @@
         border-color: rgba(255, 96, 0, 0.4);
         box-shadow: 0 0 0 4px rgba(255, 96, 0, 0.1);
        }
-       .filterbox select{
+       .filterbox select,.add-schedule select{
          width: 100%;
         height: 40px;
         line-height: 28px;
@@ -109,12 +109,12 @@
         appearance: none;
         transition: .3s ease;
        }
-       .filterbox  select:focus,.filterbox select:hover {
+       .filterbox  select:focus,.filterbox select:hover,.add-schedule select:hover ,.add-schedule select:focus{
         outline: none;
         border-color: rgba(255, 96, 0, 0.4);
         box-shadow: 0 0 0 4px rgba(255, 96, 0, 0.1);
        }
-    .filterbox .yesno{
+    .filterbox .yesno,.add-schedule .yesno{
         margin-top: 10px;
     }
     .filterbox textarea{

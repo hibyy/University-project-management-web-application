@@ -24,6 +24,9 @@ exports.getMyProjects = async (req, res) => {
               select: {
                 nom: true,
                 prenom: true,
+                profileImageUrl: true,
+                chefEquipe: true,
+                
               },
             },
           },
@@ -56,49 +59,49 @@ exports.createAppointment = async (req, res) => {
     const { titre, date, heure, salle, duration, type } = req.body;
     const projetId = req.params.projectId;
 
-    // Validation des champs requis
+    // Validate required fields
     if (!titre || !date || !heure || !salle || !duration) {
       return res.status(400).json({
-        message:
-          "Tous les champs sont requis (titre, date, heure, salle, duration)",
+        message: "Missing required fields",
+        required: ["titre", "date", "heure", "salle", "duration"]
       });
     }
 
-    // Convertir la date et l'heure en format ISO
-    const [jour, mois, annee] = date.split("/");
-    const [heures, minutes] = heure.replace("h", ":").split(":");
+    // Combine date and time into DateTime
+    const dateTime = new Date(`${date}T${heure}:00`);
 
-    // Créer un objet Date
-    const dateTime = new Date(
-      parseInt(annee),
-      parseInt(mois) - 1,
-      parseInt(jour),
-      parseInt(heures),
-      minutes ? parseInt(minutes) : 0
-    );
+    // Validate enum values
+    const validTypes = ["ONLINE", "ONSITE"];
+    if (type && !validTypes.includes(type)) {
+      return res.status(400).json({
+        message: "Invalid meeting type",
+        validTypes
+      });
+    }
 
     const rdv = await prisma.rendezVous.create({
       data: {
         titre,
-        date: dateTime.toISOString(),
+        date: dateTime,
         heure,
         salle,
         duration,
         type: type || "ONSITE",
         projetId: parseInt(projetId),
-        // status will default to UPCOMING as defined in schema
+        // status defaults to UPCOMING
       },
     });
 
     return res.status(201).json({
       status: "success",
-      data: rdv,
+      data: rdv
     });
+
   } catch (error) {
-    console.error("Erreur lors de la création du rendez-vous:", error);
+    console.error("Error creating appointment:", error);
     return res.status(500).json({
-      message: "Erreur lors de la création du rendez-vous",
-      error: process.env.NODE_ENV === "development" ? error.message : undefined,
+      message: "Failed to create appointment",
+      error: process.env.NODE_ENV === "development" ? error.message : undefined
     });
   }
 };

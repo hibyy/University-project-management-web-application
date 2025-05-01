@@ -108,6 +108,15 @@ box-shadow: 0 1px 2px rgba(15, 15, 15, 0.04);
     border-radius: 50%;
     object-fit: cover;
   }
+  .avatar-img-highlighted {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-left: -2px;
+    margin-top: -2px;
+    border: 3.5px solid #FFE438; /* highlight first member */
+  }
   
   .avatar-initialss {
     width: 28px;
