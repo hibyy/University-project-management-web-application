@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import './TaskList.css';
 import { EditTaskIcon, DeleteTaskIcon } from '../icons/projectIcons';
 import axios from 'axios';
@@ -9,13 +9,11 @@ const api = axios.create({
   withCredentials: true,
 });
 
-export default function TaskList({ projectId }) {
-  const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function TaskList({ tasks, setTasks }) {
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
-  // Add authorization header to all requests
   api.interceptors.request.use(config => {
     const token = localStorage.getItem('token');
     if (token) {
@@ -24,38 +22,18 @@ export default function TaskList({ projectId }) {
     return config;
   });
 
-  useEffect(() => {
-    const fetchTasks = async () => {
-      try {
-        setLoading(true);
-        const response = await api.get(`/getTasks/${projectId}`);
-        setTasks(response.data);
-        setError(null);
-      } catch (err) {
-        setError(err.response?.data?.message || err.message);
-        setTasks([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchTasks();
-  }, [projectId, navigate]);
-
   const calculateDaysAgo = (dateString) => {
     if (!dateString) return 'No deadline';
     
     const deadline = new Date(dateString);
     const today = new Date();
     
-    // Handle past deadlines
     if (deadline < today) {
       const diffTime = today - deadline;
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
       return `${diffDays} days overdue`;
     }
     
-    // Handle future deadlines
     const diffTime = deadline - today;
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
     
@@ -70,23 +48,28 @@ export default function TaskList({ projectId }) {
     const options = { 
       year: 'numeric', 
       month: 'short', 
-      day: 'numeric',
+      day: 'numeric'
     };
     return new Date(dateString).toLocaleDateString('en-US', options);
   };
 
   const handleDelete = async (id) => {
     try {
-      await api.delete(`/tasks/${id}`);
-      setTasks(tasks.filter(task => task.id !== id));
+      setLoading(true);
+      await api.delete(`/deleteTask/${id}`);
+      setTasks(prevTasks => prevTasks.filter(task => task.id !== id));
+      setError(null);
     } catch (err) {
+      console.error("Delete error:", err);
       setError(err.response?.data?.message || 'Failed to delete task');
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (loading) return <div className="loading-message">Loading tasks...</div>;
+  if (loading) return <div className="loading-message">Loading...</div>;
   if (error) return <div className="error-message">{error}</div>;
-  if (!tasks.length) return <div className="no-tasks-message">No tasks found for this project</div>;
+  if (!tasks.length) return <div className="no-tasks-message">No tasks found</div>;
 
   return (
     <div className="tasks-container">

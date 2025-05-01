@@ -32,6 +32,7 @@ export default function TeamTracking() {
     const [taskDescription, setTaskDescription] = useState("");
     const [taskDeadline, setTaskDeadline] = useState("");
     const token = localStorage.getItem('token');
+    const [tasks, setTasks] = useState([]);
 
      const [user, setUser] = useState(null);
        const navigate=useNavigate();
@@ -123,16 +124,11 @@ export default function TeamTracking() {
           return;
         }
     
-        // Format the date to ISO string (YYYY-MM-DD)
-        const formattedDeadline = new Date(taskDeadline).toISOString().split('T')[0];
-    
         const taskData = {
           description: taskDescription,
-          deadline: formattedDeadline,  // Send as string
+          deadline: new Date(taskDeadline).toISOString(),
           status: "TODO"
         };
-    
-        console.log("Sending task data:", taskData);
     
         const response = await axios.post(
           `http://localhost:3000/createTask/${project.id}`,
@@ -146,20 +142,43 @@ export default function TeamTracking() {
           }
         );
     
-        console.log("Task created successfully:", response.data);
+        // Add the new task to the state
+        setTasks(prevTasks => [...prevTasks, response.data]);
         
-        // Reset form and update UI
+        // Reset form
         setTaskDescription("");
         setTaskDeadline("");
         setShowAddTask(false);
         
       } catch (error) {
-        console.error("Full error:", error);
-        console.error("Error response:", error.response?.data);
-        
+        console.error("Error:", error.response?.data || error.message);
         alert(`Error: ${error.response?.data?.message || "Failed to add task"}`);
       }
     };
+
+    useEffect(() => {
+      const fetchTasks = async () => {
+        try {
+          const project = JSON.parse(localStorage.getItem("project"));
+          if (project?.id) {
+            const response = await axios.get(
+              `http://localhost:3000/getTasks/${project.id}`,
+              {
+                withCredentials: true,
+                headers: {
+                  'Authorization': `Bearer ${token}`,
+                }
+              }
+            );
+            setTasks(response.data);
+          }
+        } catch (error) {
+          console.error("Error fetching tasks:", error);
+        }
+      };
+    
+      fetchTasks();
+    }, [token]);
 
     const resetForm = () => {
       setShowAddSchedule(false);
@@ -357,7 +376,10 @@ export default function TeamTracking() {
     )}
 {side === "Tasks" && (
   <>
-    <TaskList projectId={JSON.parse(localStorage.getItem("project"))?.id} />
+    <TaskList 
+      tasks={tasks} 
+      setTasks={setTasks}
+    />
     {showAddTask && (
       <div className="doyouwant" onClick={() => setShowAddTask(false)}>            <div className="add-schedule" onClick={(e) => e.stopPropagation()}>
               <label>Task Description:</label>
