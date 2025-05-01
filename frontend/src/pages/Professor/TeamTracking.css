@@ -54,7 +54,23 @@ align-items: center;}
 .add-button:hover{
     transform: scale(1.02);
 }
-.add-button svg{
+.cancel-add-button{
+    display: flex;
+    align-items: center;
+    background-color: transparent;
+    border: 1px solid #ff6000;
+    border-radius: 50px;
+    color: #ff6000;
+    padding: 8px 20px;
+    font-family:"Inria Sans", serif;
+    transition: 0.3s;
+    cursor: pointer;
+
+}
+.cancel-add-button:hover{
+    transform: scale(1.02);
+}
+.add-button svg,.cancel-add-button svg{
     margin-right: 10px;
 }
 .schedules-list {
@@ -127,7 +143,7 @@ align-items: center;}
     color: #9e9ea7;
    }
    
-   .add-schedule  input:focus,.add-schedule input:hover {
+   .add-schedule  input:focus,.add-schedule input:hover, .add-feedback  textarea:focus,.add-feedback textarea:hover {
     outline: none;
     border-color: rgba(255, 96, 0, 0.4);
     box-shadow: 0 0 0 4px rgba(255, 96, 0, 0.1);
@@ -138,4 +154,38 @@ align-items: center;}
    .add-schedule .time .duration,.add-schedule .time .hour{
     display: flex;
     flex-direction: column;
+   }
+   .add-feedback{
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+    align-items: center;
+   }
+   .add-feedback textarea{
+    max-height: 80px;
+    line-height: 28px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    outline: none;
+    font-family:"Inria Sans", serif ;
+    margin-bottom: 10px;
+    margin-left: 4px;
+    background-color: #E7E8EB;
+    color: #112b3c;
+    transition: .3s ease;
+    width: 91.5%;
+    padding: 1rem 2rem;
+   }
+   .add-feedback .addfbtn{
+    position: fixed;
+    margin-top: 64px;
+    margin-left: 46%;
+    background-color: #ff6000;
+    border: none;
+    font-family:"Inria Sans", serif ;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 50px;
+    cursor: pointer;
    }

@@ -3,7 +3,7 @@ import Header from '../../components/Header';
 import axios from 'axios';
 import User from '../../images/User.png';
 import { useEffect,useState } from 'react';
-import { AddFeedbackIcon, GoBackCircle, NoScheduleYet } from '../../icons/projectIcons';
+import { AddFeedbackIcon, CancelAddArrow, GoBackCircle, NoFeedbackYet, NoScheduleYet } from '../../icons/projectIcons';
 import { useNavigate } from 'react-router-dom';
 import { AddSchedule, AddTaskIcon } from '../../icons/projectIcons';
 import SidebarByUser from '../../components/SidebarByUser';
@@ -17,7 +17,8 @@ import Document from '../../components/Document';
 export default function TeamTracking() {
     const [side, setSide] = useState("Schedules");
     const [showAddSchedule, setShowAddSchedule] = useState(false);
-    const [loading, setLoading] = useState(true);
+    const [scheduleLoading, setScheduleLoading] = useState(true);
+    const [feedbackLoading, setFeedbackLoading] = useState(true);
     const [meetingType, setMeetingType] = useState("ONLINE");
     const [meetingTitle, setMeetingTitle] = useState("");
     const [meetingDate, setMeetingDate] = useState("");
@@ -28,6 +29,8 @@ export default function TeamTracking() {
     const page=(<><GoBackCircle onClick={goback}/> Tracking Team 10</>);
     const [appointments, setAppointments] = useState([]);
     const [scheduleError, setScheduleError] = useState(null);
+    const [showAddFeedback, setShowAddFeedback] = useState(false);
+    const [remarkInput, setRemarkInput] = useState("");
      const [user, setUser] = useState(null);
        const navigate=useNavigate();
        function handleTrackSectionClick(newSection) {
@@ -56,6 +59,66 @@ export default function TeamTracking() {
           throw error;
         }
       };
+
+      
+      // api to get feedbacks by project id
+      const [remarks, setRemarks] = useState([]);
+      const [feedbacksLoading, setFeedbacksLoading] = useState(true);
+      const project = JSON.parse(localStorage.getItem("project"));
+
+    
+      useEffect(() => {
+        const fetchRemarks = async () => {
+          if (!project?.id) return;
+      
+          try {
+            const response = await axios.get(
+              `http://localhost:3000/getAllRemarks/${project.id}`,
+              { withCredentials: true }
+            );
+      
+            // Sort remarks by createdAt descending (newest first)
+            const sortedRemarks = response.data.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            setRemarks(sortedRemarks);
+            setFeedbackLoading(false);
+            console.log("Fetched remarks:", sortedRemarks);
+          } catch (err) {
+            alert(err.response?.data?.message || "Failed to fetch remarks");
+          } finally {
+            setFeedbacksLoading(false);
+          }
+        };
+      
+        fetchRemarks();
+      }, [project?.id]);
+      
+
+      const handleAddRemark = async () => {
+        if (!remarkInput.trim()) return;
+      
+        try {
+          const response = await axios.post(
+            `http://localhost:3000/addRemark/${project.id}`,
+            { remark: remarkInput },
+            {
+              withCredentials: true,
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+      
+          // Add and re-sort remarks
+          const updatedRemarks = [...remarks, response.data.data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          setRemarks(updatedRemarks);
+          setShowAddFeedback(false);
+          setRemarkInput("");
+        } catch (error) {
+          console.error("Error adding remark:", error);
+        }
+      };
+      
+
       
   function goback() {
     navigate("/Professor/Tracking");}    
@@ -141,7 +204,7 @@ export default function TeamTracking() {
                 if (JSON.stringify(newAppointments) !== JSON.stringify(appointments)) {
                   setAppointments(newAppointments);
                   console.log("Appointments updated");
-                  setLoading(false);
+                  setScheduleLoading(false);
                 } else {
                   console.log("No changes in appointments");
                 }
@@ -179,8 +242,13 @@ export default function TeamTracking() {
                 }
                 
                  { side==="Feedbacks" && 
-                    <button className='add-button'><AddFeedbackIcon/> Add Feedback</button>
-                 }
+(<>{
+  showAddFeedback ? 
+  <button className='cancel-add-button' onClick={()=> setShowAddFeedback(false)}><CancelAddArrow/>Cancel Add</button>
+: 
+<button className='add-button' onClick={()=> setShowAddFeedback(true)}><AddFeedbackIcon/> Add Feedback</button>
+
+}</>)                 }
                  {side === "Tasks" && 
                   <button className='add-button'>
                     <AddTaskIcon/> Add New Task  {}
@@ -191,7 +259,7 @@ export default function TeamTracking() {
                     
                     <>
 
-                    {loading ?  
+                    {scheduleLoading ?  
                       <div className="loadercontainer">
                   <div className="loader">
                     <div></div>
@@ -301,45 +369,38 @@ export default function TeamTracking() {
                    
 
 
-  )
-  
-}
+  )}
 {side === "Tasks" && <TaskList />} 
 {side === "Feedbacks" &&
- <div className='feedbacks-list'>
-  <Feedback
-  feedback="You Did a great job with all your documents !"
-  nom="Nom8"
-  prenom="Prenom8"
-  date="2025-04-29T14:23:45.000Z"
-  picture={User} />
-   <Feedback
-  feedback="Deadline is by tommorow, do the work as soon as possible."
-  nom="Nom7"
-  prenom="Prenom7"
-  date="2025-04-29T09:23:45.000Z"
-  picture={User} />
-   <Feedback
-  feedback="Dear Team 10, I added new tasks that you have to do in a time of three days, don’t forget to attach all the documents so i can check them and feedback you. "
-  nom="Nom8"
-  prenom="Prenom8"
-  date="2025-04-26T14:23:45.000Z"
-  picture={User} />
-  <Feedback
-  feedback="Dear Team 10, I added new tasks that you have to do in a time of three days, don’t forget to attach all the documents so i can check them and feedback you. "
-  nom="Nom8"
-  prenom="Prenom8"
-  date="2025-04-26T14:23:45.000Z"
-  picture={User} />
-  <Feedback
-  feedback="Dear Team 10, I added new tasks that you have to do in a time of three days, don’t forget to attach all the documents so i can check them and feedback you. "
-  nom="Nom8"
-  prenom="Prenom8"
-  date="2025-04-26T14:23:45.000Z"
-  picture={User} />
-    <div style={{ marginBottom: '20rem' }}/>
+ 
+  <>
+  {feedbackLoading ? <div className="loadercontainer">
+    <div className="loader">
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+         </div>: remarks.length === 0 ? <div className='no-data-yet'><NoFeedbackYet/></div>:<div className='feedbacks-list'>
+         {showAddFeedback && (
+  <div className='add-feedback'>
+   <textarea name="feedback" id="feedback" placeholder='Write your feeback here' value={remarkInput} onChange={(e) => setRemarkInput(e.target.value)}></textarea>
+   <button className='addfbtn' onClick={handleAddRemark}>Add</button>
+  </div>)}
+          {remarks.map((feedback, index) => (
+            <Feedback
+              key={index}
+              feedback={feedback.contenu}
+              nom={user.nom}
+              prenom={user.prenom}
+              date={feedback.createdAt}
+              picture={User} // Assuming you have a default user image
+            />
+          ))}
+         </div> }</>
 
-  </div>}
+
+  }
   {side === "Documents" && (<div className='documents-list'>
     <Document document="Cahier_de_charge.pdf" status="valid" />
     <Document document="Cahier_de_charge.pdf" status="invalid" />
