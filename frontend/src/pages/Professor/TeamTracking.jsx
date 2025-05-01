@@ -28,6 +28,11 @@ export default function TeamTracking() {
     const page=(<><GoBackCircle onClick={goback}/> Tracking Team 10</>);
     const [appointments, setAppointments] = useState([]);
     const [scheduleError, setScheduleError] = useState(null);
+    const [showAddTask, setShowAddTask] = useState(false);
+    const [taskDescription, setTaskDescription] = useState("");
+    const [taskDeadline, setTaskDeadline] = useState("");
+    const token = localStorage.getItem('token');
+
      const [user, setUser] = useState(null);
        const navigate=useNavigate();
        function handleTrackSectionClick(newSection) {
@@ -104,7 +109,58 @@ export default function TeamTracking() {
         setScheduleError(error.response?.data?.message || error.message);
       }
     };
+    const handleAddTask = async () => {
+      try {
+        const project = JSON.parse(localStorage.getItem("project"));
+        
+        if (!taskDescription.trim()) {
+          alert("Please enter a task description");
+          return;
+        }
     
+        if (!taskDeadline) {
+          alert("Please select a deadline");
+          return;
+        }
+    
+        // Format the date to ISO string (YYYY-MM-DD)
+        const formattedDeadline = new Date(taskDeadline).toISOString().split('T')[0];
+    
+        const taskData = {
+          description: taskDescription,
+          deadline: formattedDeadline,  // Send as string
+          status: "TODO"
+        };
+    
+        console.log("Sending task data:", taskData);
+    
+        const response = await axios.post(
+          `http://localhost:3000/createTask/${project.id}`,
+          taskData,
+          {
+            withCredentials: true,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`,
+            },
+          }
+        );
+    
+        console.log("Task created successfully:", response.data);
+        
+        // Reset form and update UI
+        setTaskDescription("");
+        setTaskDeadline("");
+        setShowAddTask(false);
+        
+      } catch (error) {
+        console.error("Full error:", error);
+        console.error("Error response:", error.response?.data);
+        
+        alert(`Error: ${error.response?.data?.message || "Failed to add task"}`);
+      }
+    };
+
     const resetForm = () => {
       setShowAddSchedule(false);
       setMeetingTitle("");
@@ -182,10 +238,11 @@ export default function TeamTracking() {
                     <button className='add-button'><AddFeedbackIcon/> Add Feedback</button>
                  }
                  {side === "Tasks" && 
-                  <button className='add-button'>
-                    <AddTaskIcon/> Add New Task  {}
+                  <button className='add-button' onClick={() => setShowAddTask(true)}>
+                    <AddTaskIcon/> Add New Task
                   </button>
-                }</div>
+                }
+                </div>
                 
                 {side==="Schedules" && (
                     
@@ -218,75 +275,75 @@ export default function TeamTracking() {
                     </div>}</>
                 }
                 {showAddSchedule && (
-        <div className="doyouwant" onClick={() => setShowAddSchedule(false)}>
-          <div className="add-schedule" onClick={(e) => e.stopPropagation()}>
-            <label>Meeting Type:</label>
-            <select value={meetingType} onChange={(e) => setMeetingType(e.target.value)}>
-              <option value="ONLINE">Online</option>
-              <option value="ONSITE">Onsite</option>
-            </select>
-            <label>Title:</label>
+                  <div className="doyouwant" onClick={() => setShowAddSchedule(false)}>
+                    <div className="add-schedule" onClick={(e) => e.stopPropagation()}>
+                      <label>Meeting Type:</label>
+                      <select value={meetingType} onChange={(e) => setMeetingType(e.target.value)}>
+                        <option value="ONLINE">Online</option>
+                        <option value="ONSITE">Onsite</option>
+                      </select>
+                      <label>Title:</label>
 
-            <input 
-              type="text" 
-              placeholder="Enter Title"
-              value={meetingTitle} 
-              onChange={(e) => setMeetingTitle(e.target.value)} 
-            />
- <label>Date:</label>
-  <input 
-    type="date"
-    value={meetingDate}
-    onChange={(e) => setMeetingDate(e.target.value)}
-    required
-  />
-           <div className="time">
-            <div className="hour">
-            <label>time:</label>
-            <input 
-              type="time"
-              value={meetingTime}
-               onChange={(e) => setMeetingTime(e.target.value)}
-              placeholder="Enter Time" 
-            />
-           </div>
-            <div className="duration">
-            <label>Duration (min):</label>
-  <input
-    type="number"
-    value={meetingDuration}
-    onChange={(e) => setMeetingDuration(e.target.value)}
-    min="15"
-    required
-  />
-            </div>
+                      <input 
+                    type="text" 
+                    placeholder="Enter Title"
+                    value={meetingTitle} 
+                    onChange={(e) => setMeetingTitle(e.target.value)} 
+                    />
+                    <label>Date:</label>
+                      <input 
+                        type="date"
+                        value={meetingDate}
+                        onChange={(e) => setMeetingDate(e.target.value)}
+                        required
+                      />
+                      <div className="time">
+                        <div className="hour">
+                        <label>time:</label>
+                        <input 
+                          type="time"
+                          value={meetingTime}
+                          onChange={(e) => setMeetingTime(e.target.value)}
+                          placeholder="Enter Time" 
+                        />
+                      </div>
+                        <div className="duration">
+                        <label>Duration (min):</label>
+                        <input
+                          type="number"
+                          value={meetingDuration}
+                          onChange={(e) => setMeetingDuration(e.target.value)}
+                          min="15"
+                          required
+                        />
+                          </div>
 
-            </div>
+                          </div>
 
            
 
-            {(meetingType === "ONLINE") && (
-              <>
-                <label>Link:</label>
-                <input
-        type="url"
-        value={meetingLink}
-        onChange={(e) => setMeetingLink(e.target.value)}
-        required
-      />
-              </>
-            )}
-             {(meetingType === "ONSITE") && (
-              <>
-                <label>Location:</label>
-                <input
-              type="text"
-              placeholder="Enter Location"
-              value={meetingLocation}
-              onChange={(e) => setMeetingLocation(e.target.value)}
-            />
-              </>
-            )}
+                            {(meetingType === "ONLINE") && (
+                              <>
+                                <label>Link:</label>
+                                <input
+                        type="url"
+                        value={meetingLink}
+                        onChange={(e) => setMeetingLink(e.target.value)}
+                        required
+                      />
+                              </>
+                            )}
+                            {(meetingType === "ONSITE") && (
+                              <>
+                        <label>Location:</label>
+                        <input
+                      type="text"
+                      placeholder="Enter Location"
+                      value={meetingLocation}
+                      onChange={(e) => setMeetingLocation(e.target.value)}
+                    />
+                      </>
+                    )}
             <div style={{color:'red', textAlign:'center', fontSize: '14px', margin: '5px 0'}}>{scheduleError}</div>
 
             <div className="yesno">
@@ -296,15 +353,36 @@ export default function TeamTracking() {
           </div>
         </div>
       )}
-                </>
+      </>
+    )}
+{side === "Tasks" && (
+  <>
+    <TaskList projectId={JSON.parse(localStorage.getItem("project"))?.id} />
+    {showAddTask && (
+      <div className="doyouwant" onClick={() => setShowAddTask(false)}>            <div className="add-schedule" onClick={(e) => e.stopPropagation()}>
+              <label>Task Description:</label>
+              <input
+                type="text"
+                value={taskDescription}
+                onChange={(e) => setTaskDescription(e.target.value)}
+                placeholder="Enter Task"
+              />
+              <label>Deadline:</label>
+              <input
+                type="date"
+                value={taskDeadline}
+                onChange={(e) => setTaskDeadline(e.target.value)}
+              />
+              <div className="yesno">
+                <button className="cancel" onClick={() => setShowAddTask(false)}>Cancel</button>
+                <button className="yes" onClick={handleAddTask}>Add Task</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </>
+    )}
 
-                   
-
-
-  )
-  
-}
-{side === "Tasks" && <TaskList />} 
 {side === "Feedbacks" &&
  <div className='feedbacks-list'>
   <Feedback

@@ -290,6 +290,7 @@ exports.createTache = asyncHandler(async (req, res) => {
         status: "TODO",
       },
     });
+    console.log("Created task:", task); // Debug log
 
     res.status(201).json(task);
   } catch (error) {
