@@ -448,7 +448,36 @@ export default function TeamTracking() {
   )
   
 }
-{side === "Tasks" && <TaskList />} 
+{side === "Tasks" && (
+  <>
+    <TaskList 
+      tasks={tasks} 
+      setTasks={setTasks}
+    />
+    {showAddTask && (
+      <div className="doyouwant" onClick={() => setShowAddTask(false)}>            <div className="add-schedule" onClick={(e) => e.stopPropagation()}>
+              <label>Task Description:</label>
+              <input
+                type="text"
+                value={taskDescription}
+                onChange={(e) => setTaskDescription(e.target.value)}
+                placeholder="Enter Task"
+              />
+              <label>Deadline:</label>
+              <input
+                type="date"
+                value={taskDeadline}
+                onChange={(e) => setTaskDeadline(e.target.value)}
+              />
+              <div className="yesno">
+                <button className="cancel" onClick={() => setShowAddTask(false)}>Cancel</button>
+                <button className="yes" onClick={handleAddTask}>Add Task</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </>
+    )}
 {side === "Feedbacks" &&
  
   <>
