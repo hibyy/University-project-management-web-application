@@ -254,12 +254,14 @@ exports.deleteEquipe = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "L'équipe a été supprimée avec succès",
+      deletedTeamId: parseInt(equipeId)
     });
   } catch (error) {
     console.error("Erreur lors de la suppression de l'équipe:", error);
     return res.status(500).json({
       success: false,
       error: "Erreur lors de la suppression de l'équipe",
+      details: error.message,
     });
   }
 };

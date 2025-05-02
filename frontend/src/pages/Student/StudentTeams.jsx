@@ -39,7 +39,7 @@ export default function StudentTeams() {
           
           const baseUrl = "http://localhost:3000";
           
-          const formattedTeams = teamsResponse.data.teams.map(team => ({
+          const formattedTeams = teamsResponse.data.teams.filter(team => team && team.id).map(team => ({
             id: team.id,
             name: team.nom || `Team ${team.id}`,
             status: team.status, // Keep raw status (COMPLET/INCOMPLET)
@@ -210,10 +210,64 @@ export default function StudentTeams() {
       alert(errorMessage);
     }
   };
-
-
-
-  return (
+  const handleDeleteTeam = async (teamId) => {
+    if (!window.confirm("Are you sure you want to delete this team?")) return;
+  
+    try {
+      // Optimistic UI update
+      setAllTeams(prev => prev.filter(t => t.id !== teamId));
+  
+      // Call API to delete
+      const response = await api.delete(`/api/equipes/${teamId}`, {
+        headers: { 
+          Authorization: `Bearer ${localStorage.getItem('token')}` 
+        }
+      });
+  
+      // Verify successful response
+      if (!response.data.success) {
+        throw new Error(response.data.error || "Deletion failed on server");
+      }
+  
+      // Clean up user data if it was their team
+      if (userTeamId === teamId) {
+        localStorage.removeItem("equipeId");
+        localStorage.removeItem("chefEquipe");
+        localStorage.removeItem("teamStatus");
+        setUserTeamId(null);
+        setUserRole('student');
+        
+        // Refresh user data
+        const userRes = await api.get('/user/profile');
+        setUser(userRes.data.user);
+        localStorage.setItem("user", JSON.stringify(userRes.data.user));
+      }
+  
+      // No alert here - consider using a toast notification instead
+      console.log("Team deleted successfully:", response.data.message);
+      
+    } catch (error) {
+      console.error("Delete failed:", {
+        message: error.message,
+        response: error.response?.data,
+        config: error.config
+      });
+      
+      // Revert UI by reloading teams
+      try {
+        const teamsRes = await api.get('/teams');
+        setAllTeams(teamsRes.data.teams);
+      } catch (fetchError) {
+        console.error("Failed to reload teams:", fetchError);
+      }
+      
+      // Only show error if it wasn't a 404 (not found) which might mean already deleted
+      if (!error.response || error.response.status !== 404) {
+        alert(error.response?.data?.error || error.message || "Failed to delete team");
+      }
+    }
+  };
+return (
     <div className="admincontainer">
       <SidebarByUser role="etudiant" />
       <div className="adminwrapper">
@@ -250,6 +304,11 @@ export default function StudentTeams() {
                 onStatusUpdate={userTeamId === team.id ? handleTeamStatusUpdate : null}
                 onSkillsUpdate={userTeamId === team.id ? handleTeamSkillsUpdate : null}
                 onJoinRequest={!userTeamId ? handleJoinRequest : null}
+                onDeleteTeam={
+                  userRole === 'leader' && userTeamId === team.id 
+                    ? handleDeleteTeam 
+                    : null
+                }
               />
             ))}
             

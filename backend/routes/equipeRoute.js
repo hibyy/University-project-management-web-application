@@ -40,7 +40,7 @@ router.get("/admin/teams", authenticateToken, isAdmin, getTeamsForAdmin);
 router.put("/transferLeadership", authenticateToken, transferLeadership);
 router.put("/minMaxMembers", authenticateToken, isAdmin, minMaxMembers);
 
-router.delete("/delete/:equipeId", authenticateToken, isLeader, deleteEquipe);
+router.delete("/api/equipes/:equipeId", authenticateToken, isLeader, deleteEquipe);
 
 router.get(
   "/admin/students-without-team",
