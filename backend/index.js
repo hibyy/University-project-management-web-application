@@ -45,6 +45,7 @@ async function connectWithRetry(retries = 5, delay = 5000) {
 }
 
 app.use("/uploads-img", express.static("uploads-img"));
+app.use("/uploads-livrables", express.static("uploads-livrables"));
 app.use("/uploads", express.static("uploads"));
 app.use(express.json());
 app.use(cookieParser());
