@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import './TaskList.css';
-import { EditTaskIcon, DeleteTaskIcon } from '../icons/projectIcons';
+import { EditTaskIcon, DeleteTaskIcon, NoTasksYet } from '../icons/projectIcons';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
@@ -67,9 +67,16 @@ export default function TaskList({ tasks, setTasks }) {
     }
   };
 
-  if (loading) return <div className="loading-message">Loading...</div>;
+  if (loading) return <div className="loading-message"> <div className="loadercontainer">
+  <div className="loader">
+    <div></div>
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+       </div></div>;
   if (error) return <div className="error-message">{error}</div>;
-  if (!tasks.length) return <div className="no-tasks-message">No tasks found</div>;
+  if (!tasks.length) return <div className="no-tasks-message"><div className='no-data-yet'><NoTasksYet/></div></div>;
 
   return (
     <div className="tasks-container">

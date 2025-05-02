@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import SidebarByUser from '../../components/SidebarByUser';
 import ProjectTeam from '../../components/ProjectTeam';
 import axios from 'axios';
+import { NoProjects } from '../../icons/projectIcons';
 
 export default function Professor() {
   const [user, setUser] = useState(null);
@@ -23,6 +24,7 @@ export default function Professor() {
         setLoading(false);
       } catch (error) {
         console.error('Error fetching projects:', error.response?.data || error.message);
+        setLoading(false);
       }
     };
     
@@ -50,9 +52,12 @@ export default function Professor() {
                     <div></div>
                     <div></div>
                   </div>
-                </div>:   <div className="projectteamwrap">{projects.map((project) => (
+                </div>:   <>
+                {projects.length===0? <div className="notsupervisingprojects"><NoProjects/></div> : <div className="projectteamwrap">{projects.map((project) => (
               <ProjectTeam key={project.id} project={project} />
-            ))}</div>}
+            ))}</div>
+
+                }</>}
           </div>
         </div>
       

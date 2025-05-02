@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from "react";
 import "./Teams.css";
+import { DeleteIcon, QuitIcon } from "../../icons/projectIcons";
+
+
 
 const TeamCard = ({ 
   teamName = "Team",
@@ -14,6 +17,8 @@ const TeamCard = ({
   onStatusUpdate,
   onSkillsUpdate,
   onJoinRequest,
+  onDeleteTeam,
+  onQuitTeam,
 }) => {
   
   // Add loading state for join request
@@ -217,6 +222,19 @@ const TeamCard = ({
       }
     }
   };
+  
+  const handleDeleteTeam = () => {
+    if (onDeleteTeam && window.confirm("Are you sure you want to delete this team?")) {
+      onDeleteTeam(teamId);
+    }
+  };
+  
+  const handleQuitTeam = () => {
+    if (onQuitTeam && window.confirm("Are you sure you want to quit this team?")) {
+      onQuitTeam(teamId);
+    }
+  };
+
   useEffect(() => {
     setInvitationSent(false);
   }, [teamId]);
@@ -232,14 +250,34 @@ const TeamCard = ({
           <h3>
             {isCurrentUserTeam ? `My Team: ${teamName}` : `${teamName}`}
           </h3>
+          <div className="card-actions">
+    {/* Show Quit button for ALL team members (including leader) */}
+    {isCurrentUserTeam && (
+      <button 
+        className="icon-btn quit-btn" 
+        title="Quit team"
+        onClick={handleQuitTeam}
+      >
+        <QuitIcon />
+      </button>
+    )}
           
           {isUserTeamLeader && (
-            <div className="card-actions">
-              <button className="icon-btn editer-btn" title="Edit" />
-              <button className="icon-btn dots-btn" title="More options" />
-            </div>
-          )}
-        </div>
+      <button 
+      className="icon-btn delete-btn" 
+      title="Delete team"
+      onClick={(e) => {
+        e.stopPropagation();
+        handleDeleteTeam();
+      }}
+    >
+      <DeleteIcon />
+    </button>
+    
+    )}
+  </div>
+</div>
+          
 
         {/* Status Section */}
         <div className="property-section">
@@ -391,68 +429,67 @@ const TeamCard = ({
 
         {/* Team Members Section */}
         <div className="property-section">
-  <div className="property-label">Team Members</div>
-  <div className="team-avatars">
-    {processedMembers.length > 0 ? (
-      processedMembers.map((member) => (
-        <a
-          key={member.id}
-          href={`/profile/${member.id}`}
-          className={`avatar-link ${member.isLeader ? 'leader' : ''} ${member.isCurrentUser ? 'current-user' : ''}`}
-          title={`${member.name}${member.isCurrentUser ? '' : ` (${member.role})`}`}
-        >
-          <span className={`avatar ${member.isLeader ? 'avatar-gold' : ''}`}>
-            {member.avatarUrl ? (
-              <img src={member.avatarUrl} alt={member.name} />
+          <div className="property-label">Team Members</div>
+          <div className="team-avatars">
+            {processedMembers.length > 0 ? (
+              processedMembers.map((member) => (
+                <a
+                  key={member.id}
+                  href={`/profile/${member.id}`}
+                  className={`avatar-link ${member.isLeader ? 'leader' : ''} ${member.isCurrentUser ? 'current-user' : ''}`}
+                  title={`${member.name}${member.isCurrentUser ? '' : ` (${member.role})`}`}
+                >
+                  <span className={`avatar ${member.isLeader ? 'avatar-gold' : ''}`}>
+                    {member.avatarUrl ? (
+                      <img src={member.avatarUrl} alt={member.name} />
+                    ) : (
+                      <div 
+                        className="avatar-initials" 
+                        style={{ 
+                          backgroundColor: member.isCurrentUser ? '#ff6600' : getRandomColor(member.id),
+                          color: '#fff'
+                        }}
+                      >
+                        {getInitials(member.name)}
+                      </div>
+                    )}
+                    {member.isCurrentUser && <span className="user-badge">Me</span>}
+                  </span>
+                </a>
+              ))
             ) : (
-              <div 
-                className="avatar-initials" 
-                style={{ 
-                  backgroundColor: member.isCurrentUser ? '#ff6600' : getRandomColor(member.id),
-                  color: '#fff'
-                }}
-              >
-                {getInitials(member.name)}
-              </div>
+              <div className="placeholder">No members yet</div>
             )}
-            {member.isCurrentUser && <span className="user-badge">Me</span>}
-          </span>
-        </a>
-      ))
-    ) : (
-      <div className="placeholder">No members yet</div>
-    )}
-  </div>
-      </div>
+          </div>
+        </div>
       </div>
 
       {/* Join Button - only for students not in team and team is incomplete */}
       {showJoinButton && (
-    <div className="Join-new-team">
-      <button 
-        className={`Join-new-btn ${isJoining ? 'joining' : ''} ${invitationSent ? 'invitation-sent' : ''}`} 
-        onClick={handleJoinClick}
-        disabled={isJoining || invitationSent}
-      >
-        {isJoining ? (
-          <span className="three-dots">
-            <span className="dot">.</span>
-            <span className="dot">.</span>
-            <span className="dot">.</span>
-          </span>
-        ) : invitationSent ? (
-          "Invitation Sent"
-        ) : (
-          <>
-            <span className="plus-icon">＋</span> Request to Join
-          </>
-        )}
-      </button>
-    </div>
-  )}
+        <div className="Join-new-team">
+          <button 
+            className={`Join-new-btn ${isJoining ? 'joining' : ''} ${invitationSent ? 'invitation-sent' : ''}`} 
+            onClick={handleJoinClick}
+            disabled={isJoining || invitationSent}
+          >
+            {isJoining ? (
+              <span className="three-dots">
+                <span className="dot">.</span>
+                <span className="dot">.</span>
+                <span className="dot">.</span>
+              </span>
+            ) : invitationSent ? (
+              "Invitation Sent"
+            ) : (
+              <>
+                <span className="plus-icon">＋</span> Request to Join
+              </>
+            )}
+          </button>
+        </div>
+      )}
     </div>
   );
-  
 };
 
 export default TeamCard;

@@ -18,7 +18,6 @@ export default function TeamTracking() {
     const [side, setSide] = useState("Schedules");
     const [showAddSchedule, setShowAddSchedule] = useState(false);
     const [scheduleLoading, setScheduleLoading] = useState(true);
-    const [feedbackLoading, setFeedbackLoading] = useState(true);
     const [meetingType, setMeetingType] = useState("ONLINE");
     const [meetingTitle, setMeetingTitle] = useState("");
     const [meetingDate, setMeetingDate] = useState("");
@@ -89,10 +88,11 @@ export default function TeamTracking() {
             // Sort remarks by createdAt descending (newest first)
             const sortedRemarks = response.data.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
             setRemarks(sortedRemarks);
-            setFeedbackLoading(false);
+            setFeedbacksLoading(false);
             console.log("Fetched remarks:", sortedRemarks);
           } catch (err) {
-            alert(err.response?.data?.message || "Failed to fetch remarks");
+            console.log(err.response?.data?.message || "Failed to fetch remarks");
+            setFeedbacksLoading(false);
           } finally {
             setFeedbacksLoading(false);
           }
@@ -311,6 +311,7 @@ export default function TeamTracking() {
                 }
               } catch (err) {
                 console.error('Failed to fetch appointments:', err);
+                setScheduleLoading(false);
               }
             };
           
@@ -510,14 +511,22 @@ export default function TeamTracking() {
 {side === "Feedbacks" &&
  
   <>
-  {feedbackLoading ? <div className="loadercontainer">
+  {feedbacksLoading ? <div className="loadercontainer">
     <div className="loader">
       <div></div>
       <div></div>
       <div></div>
       <div></div>
     </div>
-         </div>: remarks.length === 0 ? <div className='no-data-yet'><NoFeedbackYet/></div>:<div className='feedbacks-list'>
+         </div>
+         : remarks.length === 0 ? <> 
+         {showAddFeedback ?  (
+  <div className='add-feedback'>
+   <textarea name="feedback" id="feedback" placeholder='Write your feeback here' value={remarkInput} onChange={(e) => setRemarkInput(e.target.value)}></textarea>
+   <button className='addfbtn' onClick={handleAddRemark}>Add</button>
+  </div>) : 
+   <div className='no-data-yet'><NoFeedbackYet/></div>
+   } </>:<div className='feedbacks-list'>
          {showAddFeedback && (
   <div className='add-feedback'>
    <textarea name="feedback" id="feedback" placeholder='Write your feeback here' value={remarkInput} onChange={(e) => setRemarkInput(e.target.value)}></textarea>

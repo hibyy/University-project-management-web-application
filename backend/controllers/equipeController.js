@@ -254,12 +254,14 @@ exports.deleteEquipe = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "L'équipe a été supprimée avec succès",
+      deletedTeamId: parseInt(equipeId)
     });
   } catch (error) {
     console.error("Erreur lors de la suppression de l'équipe:", error);
     return res.status(500).json({
       success: false,
       error: "Erreur lors de la suppression de l'équipe",
+      details: error.message,
     });
   }
 };
@@ -321,10 +323,10 @@ exports.leaveTeam = async (req, res) => {
       await prisma.equipe.delete({ where: { id: team.id } });
     }
 
-    res.status(200).json({ message: "Student successfully left the team." });
+    res.status(200).json({ success: true, message: "Student successfully left the team." });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server error." });
+    res.status(500).json({success: false, message: "Server error." });
   }
 };
 
