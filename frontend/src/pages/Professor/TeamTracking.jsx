@@ -36,6 +36,9 @@ export default function TeamTracking() {
     const [taskDeadline, setTaskDeadline] = useState("");
     const token = localStorage.getItem('token');
     const [tasks, setTasks] = useState([]);
+    const [livrables, setLivrables] = useState([]);
+    const [livrablesLoading, setLivrablesLoading] = useState(true);
+
 
      const [user, setUser] = useState(null);
        const navigate=useNavigate();
@@ -123,6 +126,29 @@ export default function TeamTracking() {
           console.error("Error adding remark:", error);
         }
       };
+      // get Documents by project id
+      useEffect(() => {
+        const fetchDocuments = async () => {
+          if (!project?.id) return;
+          try {
+            const response = await axios.get(
+              `http://localhost:3000/getLivrables/${project.id}`,
+              { withCredentials: true }
+            );
+            setLivrables(response.data);
+            console.log("Fetched documents:", response.data);
+          } catch (error) {
+            console.error("Error fetching livrables:", error);
+          } finally {
+            setLivrablesLoading(false);
+          }
+        };
+      
+        setLivrablesLoading(true);
+        fetchDocuments();
+      }, [project?.id]);
+      
+      
       
 
       
@@ -415,6 +441,7 @@ export default function TeamTracking() {
                                 <input
                         type="url"
                         value={meetingLink}
+                        placeholder="Enter Meeting Link"
                         onChange={(e) => setMeetingLink(e.target.value)}
                         required
                       />
@@ -508,20 +535,31 @@ export default function TeamTracking() {
 
 
   }
-  {side === "Documents" && (<div className='documents-list'>
-    <Document document="Cahier_de_charge.pdf" status="valid" />
-    <Document document="Cahier_de_charge.pdf" status="invalid" />
-    <Document document="Cahier_de_charge.pdf" status="to_improve" />
-    <Document document="Cahier_de_charge.pdf" />
-    <Document document="Cahier_de_charge.pdf" />
-    <Document document="Cahier_de_charge.pdf" />
-    <Document document="Cahier_de_charge.pdf" />
-    <div style={{ marginBottom: '20rem' }}/>
+  {side === "Documents" && (<>
+    {livrablesLoading ? (
+      <div className="loadercontainer">
+        <div className="loader">
+          <div></div><div></div><div></div><div></div>
+        </div>
+      </div>
+    ) : livrables.length === 0 ? (
+      <div className='no-data-yet'><NoScheduleYet /></div>
+    ) : (<div className='documents-list'>
+      {livrables.map((livrable, index) => (
+        <Document
+          key={index}
+          id={livrable.id}
+          name={livrable.nom}
+          document={livrable.fichier} 
+          status={livrable.status || "PENDING"} // Adjust based on DB schema
+        />
+      ))}</div>
+    )}</>
 
 
 
 
-  </div>)}
+  )}
             </div> 
             <div className="projectteamside">
                 <p>Project Informations</p>
