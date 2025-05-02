@@ -28,9 +28,14 @@ function Skill({ skill, edit, no, setSkills,background, text }) {
     </>
   );
 }
+const getYear = (niveau) => {
+  const years = ["1st", "2nd", "3rd", "4th", "5th"];
+  return years[niveau - 1] || "";
+};
 
 export default function Profile({ role }) {
   const [user, setUser] = useState(null);
+  const [projet,setProjet]=useState(null);
  const [equipe, setEquipe] = useState(() => {
   try {
     const storedEquipe = localStorage.getItem("equipe");
@@ -46,7 +51,7 @@ export default function Profile({ role }) {
 
   
   
-  const [year, setYear] = useState(null);
+  const [year, setYear] = useState("");
   const [skill, setSkill] = useState("");
   const [skills, setSkills] = useState([]);
   const [picture, setPicture] = useState(User);
@@ -90,16 +95,7 @@ export default function Profile({ role }) {
     setSkill(""); // Reset the input field for adding a new skill
   }
 
-  function getYear(niveau) {
-    switch (niveau) {
-      case 1: return "1st";
-      case 2: return "2nd";
-      case 3: return "3rd";
-      case 4: return "4th";
-      case 5: return "5th";
-      default: return "";
-    }
-  }
+
 
   const handleChangeClick = () => {
     fileInputRef.current.click(); // simulate click on file input
@@ -115,7 +111,12 @@ export default function Profile({ role }) {
 
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
+    if (equipe?.projet){
+      setProjet(equipe.projet);
+      console.log("Stored equipe.projet:", equipe.projet);
+    }
     if (storedUser) {
+      console.log("User object:", storedUser);
       console.log("Equipe object:", storedUser.equipe);
       console.log("Stored equipe:", equipe);
       setUser(storedUser);
@@ -185,7 +186,7 @@ export default function Profile({ role }) {
             <div className="profile-left">
               <h2 className="profile-name"><b>{user?.nom} {user?.prenom}</b></h2>
               <p className="profile-status">{year} Year Student</p>
-              {(user?.niveau === 4 || user?.niveau === 5) &&
+              {(year === "4th" || year === "5th") &&
                 <p className="profile-feild">speciality: {user?.specialite?.toUpperCase()}</p>
               }
               {!showEditProfile && <><div className="skills-label">Skills ✩</div>
@@ -231,11 +232,11 @@ export default function Profile({ role }) {
                   : equipe?.id !== null && equipe?.id !== undefined
                     ? equipe?.id
                     : "Not in a team, please join one!"}
-                {equipe ? (
+                {equipe?.id ? (
                   equipe.status === "INCOMPLET" ? <InCompleteStatus /> : <CompleteStatus />
                 ) : null}
               </div>
-              {equipe ?
+              {equipe?.id ?
                 <>
                   <p>Manage your team and track the project status</p>
                   <span className="arrow"><ArrowCircleIcon /></span>
@@ -247,13 +248,13 @@ export default function Profile({ role }) {
             <div className="info-card">
               <div className="card-title">
                 My Project :
-                {equipe?.projet ? (
-                  <span>Title here</span>
+                {projet ? (
+                  <span>{projet.Sujet?.titre}</span>
                 ) : (
                   <span style={{ color: "grey" }}>Not Assigned Yet</span>
                 )}
               </div>
-              {equipe?.projet ? (
+              {projet ? (
                 <>
                   <p>Manage your project and track the project status</p>
                   <span className="arrow"><ArrowCircleIcon /></span>
