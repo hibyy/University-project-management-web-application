@@ -215,7 +215,7 @@ export default function StudentTeams() {
   
     try {
       // Call API to delete first
-      const response = await api.delete(`/api/equipes/${teamId}`, {
+      const response = await api.delete(`/delete/${teamId}`, {
         headers: { 
           Authorization: `Bearer ${localStorage.getItem('token')}` 
         }
@@ -309,6 +309,112 @@ export default function StudentTeams() {
       }
     }
   };
+
+  const handleQuitTeam = async (teamId) => {
+    if (!window.confirm("Are you sure you want to leave this team?")) return;
+  
+    try {
+      let response;
+      let newLeaderId = null;
+      
+      // If user is team leader, prompt for new leader selection
+      if (userRole === 'leader') {
+        const team = allTeams.find(t => t.id === teamId);
+        const otherMembers = team.members.filter(m => m.id !== user?.id && !m.chefEquipe);
+        
+        if (otherMembers.length > 0) {
+          newLeaderId = prompt(
+            `You're the team leader. Please select a new leader from:\n` +
+            otherMembers.map(m => `${m.id}: ${m.name}`).join('\n')
+          );
+          
+          if (!newLeaderId || !otherMembers.some(m => m.id === newLeaderId)) {
+            alert("Please select a valid team member as the new leader.");
+            return;
+          }
+          
+          response = await api.post('/leave', { newChefId: newLeaderId }, {
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+          });
+        } else {
+          // No other members, just leave
+          response = await api.post('/leave', {}, {
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+          });
+        }
+      } else {
+        // Regular member leaving
+        response = await api.post('/leave', {}, {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+      }
+  
+      // Check if the response indicates success
+      if (response.status !== 200) {
+        throw new Error(response.data?.message || "Failed to leave team");
+      }
+  
+      // Update local storage and state
+      localStorage.removeItem("equipeId");
+      localStorage.removeItem("chefEquipe");
+      localStorage.removeItem("teamStatus");
+      setUserTeamId(null);
+      setUserRole('student');
+      
+      // Update the teams list in state
+      setAllTeams(prevTeams => {
+        // 1. Remove user from the team they left
+        const updatedTeams = prevTeams.map(team => {
+          if (team.id === teamId) {
+            // Filter out the current user from members
+            const updatedMembers = team.members.filter(member => member.id !== user?.id);
+            
+            // If user was leader and new leader was selected, update the leader
+            if (userRole === 'leader' && newLeaderId) {
+              return {
+                ...team,
+                members: updatedMembers.map(member => 
+                  member.id === newLeaderId 
+                    ? { ...member, chefEquipe: true, role: 'Team Leader' } 
+                    : member
+                )
+              };
+            }
+            
+            return {
+              ...team,
+              members: updatedMembers
+            };
+          }
+          return team;
+        });
+        
+        // 2. If team is now empty, remove it completely
+        return updatedTeams.filter(team => 
+          team.id !== teamId || team.members.length > 0
+        );
+      });
+  
+      // Refresh user data
+      const userRes = await api.get('/user/profile');
+      setUser(userRes.data.user);
+      localStorage.setItem("user", JSON.stringify(userRes.data.user));
+      
+      alert("You have successfully left the team.");
+    } catch (error) {
+      console.error("Error leaving team:", error);
+      // Only show error if it's not a successful leave
+      if (error.response?.status !== 200) {
+        alert(error.response?.data?.message || "Failed to leave team");
+      }
+    }
+  };
 return (
     <div className="admincontainer">
       <SidebarByUser role="etudiant" />
@@ -331,30 +437,30 @@ return (
                   </div>
                 </div>
               ) : <div className="teams-grid">
-               {allTeams.filter(Boolean).map(team => (  // This removes any undefined/null values
-              <TeamCard
-                key={team.id}
-                teamName={userTeamId === team.id ? ` ${team.name}` : team.name}
-                userRole={userRole}
-                status={team.status}
-                skills={team.skills}
-                members={team.members}
-                currentUserId={user?.id}
-                isCurrentUserTeam={userTeamId === team.id}
-                teamId={team.id}
-                isUserTeamLeader={userRole === 'leader' && userTeamId === team.id}
-                onStatusUpdate={userTeamId === team.id ? handleTeamStatusUpdate : null}
-                onSkillsUpdate={userTeamId === team.id ? handleTeamSkillsUpdate : null}
-                onJoinRequest={!userTeamId ? handleJoinRequest : null}
-                onDeleteTeam={
-                  userRole === 'leader' && userTeamId === team.id 
-                    ? handleDeleteTeam 
-                    : null
-                }
-              />
-            ))}
+             {allTeams.filter(Boolean).map(team => {
+              const isCurrentUserTeam = userTeamId === team.id; // This removes any undefined/null values
+              return (
+                <TeamCard
+                  key={team.id}
+                  teamName={isCurrentUserTeam ? ` ${team.name}` : team.name}
+                  userRole={userRole}
+                  status={team.status}
+                  skills={team.skills}
+                  members={team.members}
+                  currentUserId={user?.id}
+                  isCurrentUserTeam={isCurrentUserTeam}
+                  teamId={team.id}
+                  isUserTeamLeader={userRole === 'leader' && isCurrentUserTeam}
+                  onStatusUpdate={isCurrentUserTeam ? handleTeamStatusUpdate : null}
+                  onSkillsUpdate={isCurrentUserTeam ? handleTeamSkillsUpdate : null}
+                  onJoinRequest={!userTeamId ? handleJoinRequest : null}
+                  onDeleteTeam={userRole === 'leader' && isCurrentUserTeam ? handleDeleteTeam : null}
+                  onQuitTeam={isCurrentUserTeam ? handleQuitTeam : null}
+                />
+              );
+            })}
             
-            {!userTeamId && allTeams.length === 0 && (
+            {!userTeamId && allTeams.filter(Boolean).length === 0 && (
   <div className="no-teams-content">
     <TeamsEmptyIcon />
     </div>

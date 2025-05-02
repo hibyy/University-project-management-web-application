@@ -323,10 +323,10 @@ exports.leaveTeam = async (req, res) => {
       await prisma.equipe.delete({ where: { id: team.id } });
     }
 
-    res.status(200).json({ message: "Student successfully left the team." });
+    res.status(200).json({ success: true, message: "Student successfully left the team." });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server error." });
+    res.status(500).json({success: false, message: "Server error." });
   }
 };
 
