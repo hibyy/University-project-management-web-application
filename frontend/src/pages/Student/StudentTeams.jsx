@@ -214,10 +214,7 @@ export default function StudentTeams() {
     if (!window.confirm("Are you sure you want to delete this team?")) return;
   
     try {
-      // Optimistic UI update
-      setAllTeams(prev => prev.filter(t => t.id !== teamId));
-  
-      // Call API to delete
+      // Call API to delete first
       const response = await api.delete(`/api/equipes/${teamId}`, {
         headers: { 
           Authorization: `Bearer ${localStorage.getItem('token')}` 
@@ -228,6 +225,9 @@ export default function StudentTeams() {
       if (!response.data.success) {
         throw new Error(response.data.error || "Deletion failed on server");
       }
+  
+      // Only update state after successful deletion
+      setAllTeams(prev => prev.filter(t => t.id !== teamId));
   
       // Clean up user data if it was their team
       if (userTeamId === teamId) {
@@ -243,7 +243,6 @@ export default function StudentTeams() {
         localStorage.setItem("user", JSON.stringify(userRes.data.user));
       }
   
-      // No alert here - consider using a toast notification instead
       console.log("Team deleted successfully:", response.data.message);
       
     } catch (error) {
@@ -253,17 +252,60 @@ export default function StudentTeams() {
         config: error.config
       });
       
-      // Revert UI by reloading teams
-      try {
-        const teamsRes = await api.get('/teams');
-        setAllTeams(teamsRes.data.teams);
-      } catch (fetchError) {
-        console.error("Failed to reload teams:", fetchError);
-      }
-      
       // Only show error if it wasn't a 404 (not found) which might mean already deleted
       if (!error.response || error.response.status !== 404) {
         alert(error.response?.data?.error || error.message || "Failed to delete team");
+      }
+      
+      // Instead of trying to reload all teams, just revert the optimistic update
+      // by triggering a refetch of all teams data
+      try {
+        const teamsResponse = await api.get('/teams', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        
+        const baseUrl = "http://localhost:3000";
+        const formattedTeams = teamsResponse.data.teams.filter(team => team && team.id).map(team => ({
+          id: team.id,
+          name: team.nom || `Team ${team.id}`,
+          status: team.status,
+          skills: team.skillsRequired || [],
+          members: [
+            ...(team.chefEquipe ? [{
+              id: team.chefEquipe.id,
+              nom: team.chefEquipe.nom,
+              prenom: team.chefEquipe.prenom,
+              chefEquipe: true,
+              email: team.chefEquipe.email,
+              skills: team.chefEquipe.skills,
+              profileImageUrl: team.chefEquipe.profileImageUrl,
+              name: `${team.chefEquipe.nom} ${team.chefEquipe.prenom}`,
+              role: 'Team Leader',
+              avatarUrl: team.chefEquipe.profileImageUrl 
+                ? baseUrl + team.chefEquipe.profileImageUrl 
+                : `https://ui-avatars.com/api/?name=${team.chefEquipe.nom}+${team.chefEquipe.prenom}`
+            }] : []),
+            ...(team.membres?.map(member => ({
+              id: member.id,
+              nom: member.nom,
+              prenom: member.prenom,
+              chefEquipe: false,
+              email: member.email,
+              skills: member.skills,
+              profileImageUrl: member.profileImageUrl,
+              name: `${member.nom} ${member.prenom}`,
+              role: 'Member',
+              avatarUrl: member.profileImageUrl ? baseUrl + member.profileImageUrl : 
+                `https://ui-avatars.com/api/?name=${member.nom}+${member.prenom}`
+            })) || [])
+          ]
+        }));
+        
+        setAllTeams(formattedTeams);
+      } catch (fetchError) {
+        console.error("Failed to reload teams:", fetchError);
       }
     }
   };
