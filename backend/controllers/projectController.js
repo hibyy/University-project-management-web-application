@@ -1,7 +1,8 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 const asyncHandler = require("express-async-handler");
-//projects encadrant
+//projects encadrant // linked
+
 exports.getMyProjects = async (req, res) => {
   try {
     const { userId } = req.user;
@@ -53,7 +54,7 @@ exports.getMyProjects = async (req, res) => {
   }
 };
 
-//Encadrant : fixer des rdv
+//Encadrant : fixer des rdv // linked
 exports.createAppointment = async (req, res) => {
   try {
     const { titre, date, heure, salle, duration, type } = req.body;
@@ -106,7 +107,7 @@ exports.createAppointment = async (req, res) => {
   }
 };
 
-//update status ta3 appointment (encadrant)
+//update status ta3 appointment (encadrant) //linked
 exports.updateAppointmentStatus = async (req, res) => {
   try {
     const { appointmentId } = req.params;
@@ -189,7 +190,7 @@ exports.updateTaskStatus = async (req, res) => {
   }
 };
 
-//donner une remarque (encadrant)
+//donner une remarque (encadrant) // linked
 exports.addRemark = async (req, res) => {
   try {
     const { remark } = req.body;
@@ -213,7 +214,7 @@ exports.addRemark = async (req, res) => {
   }
 };
 
-//get all remarks (equipe)
+//get all remarks (equipe) // linked
 exports.getAllRemarks = async (req, res) => {
   try {
     const projetId = parseInt(req.params.projectId, 10); // Convertir en entier
@@ -276,7 +277,7 @@ exports.deposerLivrable = async (req, res) => {
     });
   }
 };
-
+// linked
 exports.createTache = asyncHandler(async (req, res) => {
   const { description, deadline } = req.body;
   const { projectId } = req.params;
@@ -298,7 +299,7 @@ exports.createTache = asyncHandler(async (req, res) => {
     res.status(500).json({ message: "Erreur lors de la création de la tâche" });
   }
 });
-
+// linked
 exports.getTaches = asyncHandler(async (req, res) => {
   const { projectId } = req.params;
 
@@ -335,7 +336,7 @@ exports.getTaches = asyncHandler(async (req, res) => {
   }
 });
 
-// Supprimer une tâche
+// Supprimer une tâche // linked
 exports.deleteTache = asyncHandler(async (req, res) => {
   const { taskId } = req.params;
 
@@ -353,7 +354,7 @@ exports.deleteTache = asyncHandler(async (req, res) => {
   }
 });
 
-//afficher les livrables
+//afficher les livrables // linked
 exports.getLivrables = asyncHandler(async (req, res) => {
   const { projectId } = req.params;
 
@@ -370,7 +371,7 @@ exports.getLivrables = asyncHandler(async (req, res) => {
     res.status(500).json({ message: "Error while fetching deliverables" });
   }
 });
-
+// linked
 exports.getTaches = asyncHandler(async (req, res) => {
   const { projectId } = req.params;
 
@@ -402,7 +403,7 @@ exports.getTaches = asyncHandler(async (req, res) => {
   }
 });
 
-// Supprimer une tâche
+// Supprimer une tâche // linked
 exports.deleteTache = asyncHandler(async (req, res) => {
   const { taskId } = req.params;
 
@@ -431,7 +432,7 @@ exports.deleteTache = asyncHandler(async (req, res) => {
     res.status(500).json({ message: "Error while deleting the task" });
   }
 });
-
+// linked
 exports.getRendezVous = asyncHandler(async (req, res) => {
   const { projectId } = req.params;
 
@@ -468,7 +469,7 @@ exports.getRendezVous = asyncHandler(async (req, res) => {
     res.status(500).json({ message: "Error while fetching appointments" });
   }
 });
-
+// linked
 exports.updateLivrableStatus = asyncHandler(async (req, res) => {
   const { livrableId } = req.params;
   const { status } = req.body; // 🟢 Validated / 🟠 Needs improvement / 🔴 Rejected

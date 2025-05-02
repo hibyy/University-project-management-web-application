@@ -64,6 +64,7 @@
     width: fit-content;
     color: white;
     margin: 0 8px;
+    cursor: pointer;
   }
   
   .status.upcoming {
@@ -80,4 +81,23 @@
     background-color: #FFC8A3;
     color: #ff6000;
   }
+  .schedule-status-dropdown {
+    position: absolute;
+    border-radius: 8px;
+    top: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #EFEFEF;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+  }
+  
+  .schedule-status-dropdown div {
+    margin: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  
+ 
   

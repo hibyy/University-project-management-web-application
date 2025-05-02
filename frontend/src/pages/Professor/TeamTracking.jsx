@@ -376,6 +376,8 @@ export default function TeamTracking() {
                       {appointments.map((appointment, index) => (
                       <ScheduleCard
                         key={index}
+                        projectId={project.id}
+                        id={appointment.id}
                         type={appointment.type}
                         title={appointment.titre}
                         date={appointment.date}
@@ -530,7 +532,7 @@ export default function TeamTracking() {
               date={feedback.createdAt}
               picture={User} // Assuming you have a default user image
             />
-          ))}
+          ))} <div style={{marginBottom: '12rem'}}></div>
          </div> }</>
 
 
@@ -553,8 +555,9 @@ export default function TeamTracking() {
           document={livrable.fichier} 
           status={livrable.status || "PENDING"} // Adjust based on DB schema
         />
-      ))}</div>
-    )}</>
+      ))} <div style={{marginBottom: '12rem'}}></div></div>
+    )}
+    </>
 
 
 

@@ -38,6 +38,7 @@ export default function Pagelogin() {
       // Store team information if user is a student
       if (user.role === "etudiant") {
         localStorage.setItem("equipe", JSON.stringify(user.equipe));
+        localStorage.setItem("project", JSON.stringify(user.equipe.projet));
         localStorage.setItem("equipeId", user.equipeId || '');
         localStorage.setItem("chefEquipe", user.chefEquipe ? 'true' : 'false');
         localStorage.setItem("teamStatus", user.equipe?.status || 'Incomplete');

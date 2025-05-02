@@ -83,7 +83,7 @@ import {
                     <div onClick={() => handleStatusChange(id, 'VALIDATED')}><ValidStatus/></div>
                     <div onClick={() => handleStatusChange(id, 'REJECTED')}><InValidStatus/></div>
                     <div onClick={() => handleStatusChange(id, 'NEEDS_IMPROVEMENT')}><ToImproveStatus/></div>
-                  </div>
+""                  </div>
                 )}
               </div>
             </div>
