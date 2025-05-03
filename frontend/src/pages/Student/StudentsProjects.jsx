@@ -5,13 +5,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../../components/Header";
 import Search from "../../components/Search";
 import ProjectItem from "../../components/ProjectItem";
-import ProjectListHeader from "../../components/ProjectListHeader";
 import SidebarByUser from "../../components/SidebarByUser";
-import { getSujets } from "../Admin/getSujets";
+import { fetchSujetsDisponibles } from "../../api/fetchSujetsDisponibles";
 import { NotFoundPhoto } from "../../icons/projectIcons";
 
 export default function StudentsProjects() {
   const [sujets, setSujets] = useState([]);
+  const [niveau,setNiveau]=useState(null);
   const [isZoomed, setIsZoomed] = useState(false);
   const [showFilter, setShowFilter] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,14 +37,17 @@ export default function StudentsProjects() {
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
     setUser(storedUser);
+    setNiveau(storedUser.niveau)
   }, []);
 
   useEffect(() => {
     async function fetchData() {
       try {
         setIsLoading(true);
-        const data = await getSujets();
-        setSujets(data);
+        const data = await fetchSujetsDisponibles('',niveau);
+        console.log("Fetched sujets:", data);
+        setSujets(Array.isArray(data) ? data : data.sujets || []);
+
         setIsLoading(false);
       } catch (error) {
         console.error("Failed to fetch sujets:", error);
@@ -137,6 +140,7 @@ const filteredSujets = sujets
                 filteredSujets.map((sujet) => (
                   <ProjectItem
                     key={sujet.id}
+                    chef={user.chefEquipe}
                     sujetId={sujet.id}
                     role="student"
                     title={sujet.titre}
@@ -153,77 +157,12 @@ const filteredSujets = sujets
                   />
                 ))
               ) : (<>
-              <ProjectItem
-              sujetId={5}
-              role="student"
-              title="Projet PFE"
-              entreprise={null}
-              enseignant={null}
-              document={null}
-              encadrants={null}
-              niveau={5}
-              feild={"ISI"}
-              isZoomed={isZoomed}
-              description="Pas de projets disponibles"
-              setIsZoomed={setIsZoomed}
-              isValidated={null}
-            /><ProjectItem
-            sujetId={5}
-            role="student"
-            title="Projet PFE"
-            entreprise={null}
-            enseignant={null}
-            document={null}
-            encadrants={null}
-            niveau={5}
-            feild={"ISI"}
-            isZoomed={isZoomed}
-            description="Pas de projets disponibles"
-            setIsZoomed={setIsZoomed}
-            isValidated={null}
-          /><ProjectItem
-          sujetId={5}
-          role="student"
-          title="Projet PFE"
-          entreprise={null}
-          enseignant={null}
-          document={null}
-          encadrants={null}
-          niveau={5}
-          feild={"ISI"}
-          isZoomed={isZoomed}
-          description="Pas de projets disponibles"
-          setIsZoomed={setIsZoomed}
-          isValidated={null}
-        /><ProjectItem
-        sujetId={5}
-        role="student"
-        title="Projet PFE"
-        entreprise={null}
-        enseignant={null}
-        document={null}
-        encadrants={null}
-        niveau={5}
-        feild={"ISI"}
-        isZoomed={isZoomed}
-        description="Pas de projets disponibles"
-        setIsZoomed={setIsZoomed}
-        isValidated={null}
-      /><ProjectItem
-      sujetId={5}
-      role="student"
-      title="Projet PFE"
-      entreprise={null}
-      enseignant={null}
-      document={null}
-      encadrants={null}
-      niveau={5}
-      feild={"ISI"}
-      isZoomed={isZoomed}
-      description="Pas de projets disponibles"
-      setIsZoomed={setIsZoomed}
-      isValidated={null}
-    /></>)
+            <div style={{width: '100%' , height: '60vh' , display:'flex',flexDirection:'column', alignItems: 'center' , justifyContent:'center'}}> <NotFoundPhoto/>
+            <h1 style={{
+              fontFamily:'"Inria Sans", serif',
+              color:'#ff6000'
+            }}>No Projects Yet</h1></div>
+     </>)
                 
               }
           </div>

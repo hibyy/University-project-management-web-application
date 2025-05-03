@@ -47,7 +47,7 @@
     display: flex;
     flex-direction: column;
     background-color: #E7E8EB;
-    border: 1px solid #2053757b;
+    border: 1px solid #2053754c;
 }
 .projectlistitemcontainer .projectlistitem .title{
     width: 28%;
@@ -75,7 +75,7 @@
 }
 .wrapitemcontainer .projectlistitem .title h2{
     color: #112b3c;
-    font-size: 23px;
+    font-size: 18px;
     font-family:"Inria Sans", serif ;
 
     
@@ -93,14 +93,26 @@
     flex-direction: column; /* Stack children vertically */
     width: 100%;
     height: 40%;
+    margin-bottom: 10px;
 }
+
 .projectlistitemcontainer .projectlistitem .projectdescription span,.wrapitemcontainer .projectlistitem .projectdescription span{
     display: none;
 }
-.projectlistitemcontainer .projectlistitem .projectdescription p,.wrapitemcontainer .projectlistitem .projectdescription p{
+.projectlistitemcontainer .projectlistitem .projectdescription p{
     color: #225375;
     font-family:"Inria Sans", serif ;
    font-size: 1rem;
+   white-space: normal;
+   word-break: break-word; /* Ensures long words break */
+   overflow-wrap: break-word;
+
+
+}
+.wrapitemcontainer .projectlistitem .projectdescription p{
+    color: #225375;
+    font-family:"Inria Sans", serif ;
+   font-size: 14px;
    white-space: normal;
    word-break: break-word; /* Ensures long words break */
    overflow-wrap: break-word;
@@ -239,8 +251,7 @@
 }
 .bigprojectlistitemcontainer .projectlistitem{
     width: 98%;
-    min-height: 70vh;
-
+    min-height: 65vh;
     border-radius: 8px;
     height: auto;
     display: flex;
@@ -309,11 +320,12 @@ display: flex;
     width: 100%;
 }
 .wrapitemcontainer .projectlistitem .projectfile button{
-    border: 1px solid #ff6000;
+    border: none;
     border-radius: 8px;
     height: 45px;
     width: 100%;
     display: flex;
+    padding: 0 20px;
     align-items: center;
     justify-content: space-around;
     font-size: 18px;
@@ -411,6 +423,12 @@ display: flex;
     margin-left:2.5rem ;
     font-family:"Inria Sans", serif ;
     
+}
+.wrapitemcontainer .projectlistitem .bywho{
+    display: block;
+    color: #112b3c;
+    font-size: 16px;
+    font-family:"Inria Sans", serif ;
 }
 .bigprojectlistitemcontainer .projectlistitem .buttonss 
 .validated,.bigprojectlistitemcontainer .projectlistitem .buttonss 
@@ -511,4 +529,33 @@ display: none;
     align-items: center;
     width: 63%;
     height: 100%;
+}
+.projectlistitemcontainer .choose-project{
+    display: none;
+}
+.wrapitemcontainer .choose-project{
+   height: 50px;
+   width: 100%;
+   margin: 10px 0;
+}
+.bigprojectlistitemcontainer .choose-project{
+    height: 44px;
+    width: 15%;
+    margin: 2px 2.5rem;
+ }
+ .choose-project button{
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  justify-content: space-around;
+  width:100%;
+  font-family:"Inria Sans", serif ;
+  color: #ff6000;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #ff6000;
+  box-shadow: rgba(0, 0, 0, 0.3);
+  background-color: transparent;
+
 }

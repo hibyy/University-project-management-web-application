@@ -6,7 +6,7 @@ import {XIcon,CheckIcon,HatIcon,GoBackIcon,ProjectFileIcon,RefusePhoto,CheckPhot
 
   
  
-export default function ProjectItem({sujetId,entreprise,enseignant,encadrants,title,description,document,niveau,feild,role,isZoomed,setIsZoomed,isValidated}){
+export default function ProjectItem({sujetId,entreprise,enseignant,encadrants,title,description,document,niveau,feild,role,isZoomed,setIsZoomed,isValidated,chef}){
     
     const [ProjectItemClass,setProjectItemClass]=useState(role==="student"? "wrapitemcontainer":"projectlistitemcontainer");
     const [validated,setValidated]=useState(false);
@@ -478,7 +478,7 @@ const handleRefuse = async () => {
               </div>
               <div className="projectdescription">
                   <span>Description:</span>
-                  {isZoomed ? <p>{description}</p>:<p>{description.length > 136 ? description.slice(0, 136) + "..." : description}</p>}
+                  {isZoomed ? <p>{description}</p>:<p>{description.length > 130 ? description.slice(0, 130) + "..." : description}</p>}
               </div>
               <div className="projectsupervisors">
                   <span>Supervior(s):</span>
@@ -503,12 +503,24 @@ const handleRefuse = async () => {
                   </button>
               </div>
              
+             
               {role!=='student' && <div className="buttonss">
                  {buttonscontent}
               </div>}
-              <div className="bywho">
+             
+              
+              {chef && (<div className="choose-project">
+             
+
+             <button>
+             <svg width="12" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M1 6H10H1ZM5.5 11V1V11Z" fill="#205375"/>
+<path d="M1 6H10M5.5 11V1" stroke="#ff6000" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>Request to choose</button>
+           </div>)}
+              {(!chef || ProjectItemClass==="bigprojectlistitemcontainer")  && (<div className="bywho">
                   <p><b>By:{supervior}</b></p>
-              </div>
+              </div>)}
               <div className="year">
                   <p>{annee}<br/>Year</p>
                   <HatIcon/>
