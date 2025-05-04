@@ -246,6 +246,7 @@ exports.deleteEquipe = async (req, res) => {
     //   },
     // });
 
+    
     // Supprimer l'équipe
     await prisma.equipe.delete({
       where: { id: parseInt(equipeId) },

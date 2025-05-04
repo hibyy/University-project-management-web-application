@@ -26,7 +26,7 @@ function Skill({ skill, setSkills,background,text }) {
   );
 }
 
-export default function Search({ page, setAddcompanypage, setShowFilter, setSearchTitle, searchTitle }) {
+export default function Search({ page, setAddcompanypage, setShowFilter, setSearchTitle, searchTitle, onTeamCreated }) {
   const [inputValue, setInputValue] = useState(searchTitle || "");
   const [showCreate, setShowCreate] = useState(false);
   const [firstText, setFirstText] = useState(true);
@@ -130,13 +130,29 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
       const result = await createEquipe(skills, user?.id, token);
       setMessage(result.message);
       if (result.success) {
-        localStorage.setItem('equipe', JSON.stringify(result.team));
-        const updatedUser = { ...user, equipe: result.team, equipeId: result.team.id, chefEquipe: true };
+        // Make sure the skills are included in the team object
+        const teamWithSkills = {
+          ...result.team,
+          competencesRequises: skills // Ensure skills are included
+        };
+        
+        localStorage.setItem('equipe', JSON.stringify(teamWithSkills));
+        const updatedUser = { 
+          ...user, 
+          equipe: teamWithSkills,
+          equipeId: teamWithSkills.id, 
+          chefEquipe: true 
+        };
         localStorage.setItem('user', JSON.stringify(updatedUser));
         setUser(updatedUser);
         setShowSuccessCreate(true);
         success = true;
         setCreateIcon(<MiniCheckPhoto />);
+        
+        // Call the callback with the team including skills
+        if (onTeamCreated) {
+          onTeamCreated(teamWithSkills);
+        }
       }
     } catch (err) {
       setMessage(err.response?.data?.error || 'Failed to create team');
@@ -151,7 +167,6 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
       }, 3000);
     }
   };
-
   const handleSearchSubmit = () => setSearchTitle(inputValue.trim());
   const handleKeyDown = (e) => { if (e.key === "Enter") handleSearchSubmit(); };
   const handleFilterClick = () => setShowFilter && setShowFilter(true);

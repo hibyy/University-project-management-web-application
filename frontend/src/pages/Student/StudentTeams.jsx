@@ -112,6 +112,54 @@ export default function StudentTeams() {
     fetchData();
   }, []);
 
+  
+// In your StudentTeams component
+
+const handleTeamCreated = (newTeam) => {
+  // Format the new team data with current user as leader
+  const formattedTeam = {
+    id: newTeam.id,
+    name: newTeam.nom || `Team ${newTeam.id}`,
+    status: newTeam.status || "INCOMPLET",
+    skills: newTeam.competencesRequises || [],
+    members: [{
+      id: user.id,
+      nom: user.nom,
+      prenom: user.prenom,
+      chefEquipe: true,
+      email: user.email,
+      skills: user.skills || [],
+      profileImageUrl: user.profileImageUrl,
+      name: `${user.nom} ${user.prenom}`,
+      role: 'Team Leader',
+      avatarUrl: user.profileImageUrl 
+        ? `http://localhost:3000${user.profileImageUrl}`
+        : `https://ui-avatars.com/api/?name=${user.nom}+${user.prenom}`
+    }]
+  };
+
+  // Update state
+  setAllTeams(prevTeams => [formattedTeam, ...prevTeams]);
+  setUserTeamId(newTeam.id);
+  setUserRole('leader');
+  
+  // Update localStorage
+  localStorage.setItem("equipeId", newTeam.id);
+  localStorage.setItem("chefEquipe", "true");
+  localStorage.setItem("teamStatus", newTeam.status || "INCOMPLET");
+  
+  // Update user in state and localStorage
+  const updatedUser = {
+    ...user,
+    equipeId: newTeam.id,
+    chefEquipe: true,
+    equipe: formattedTeam
+  };
+  setUser(updatedUser);
+  localStorage.setItem("user", JSON.stringify(updatedUser));
+};
+
+
   const handleTeamStatusUpdate = async (teamId, newStatus) => {
     try {
       const response = await api.put(`/updateEquipe/${teamId}`, {
@@ -426,7 +474,7 @@ return (
             username={user ? `${user.nom} ${user.prenom}` : ''}
           />
           
-          <Search page="Teams" />
+          <Search page="Teams" onTeamCreated={handleTeamCreated}/>
           {loading? (
                 <div className="loadercontainer" >
                   <div className="loader">
