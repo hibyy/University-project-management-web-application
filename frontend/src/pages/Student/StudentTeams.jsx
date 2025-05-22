@@ -504,6 +504,7 @@ return (
                   onJoinRequest={!userTeamId ? handleJoinRequest : null}
                   onDeleteTeam={userRole === 'leader' && isCurrentUserTeam ? handleDeleteTeam : null}
                   onQuitTeam={isCurrentUserTeam ? handleQuitTeam : null}
+                  
                 />
               );
             })}

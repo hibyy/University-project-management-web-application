@@ -19,6 +19,7 @@ const TeamCard = ({
   onJoinRequest,
   onDeleteTeam,
   onQuitTeam,
+  hasRequestedToJoin = false,
 }) => {
   
   // Add loading state for join request
@@ -224,7 +225,7 @@ const TeamCard = ({
   };
   
   const handleDeleteTeam = () => {
-    if (onDeleteTeam && window.confirm("Are you sure you want to delete this team?")) {
+    if (onDeleteTeam ) {
       onDeleteTeam(teamId);
     }
   };
