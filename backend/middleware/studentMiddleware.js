@@ -8,9 +8,7 @@ if (!process.env.JWT_SECRET) {
 // Middleware: Ensure the user is a student
 const isStudent = (req, res, next) => {
   if (!req.user?.role || req.user.role !== "etudiant") {
-    return res
-      .status(403)
-      .json({ error: "only student can create a team" });
+    return res.status(403).json({ error: "only student can create a team" });
   }
   next();
 };

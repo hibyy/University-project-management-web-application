@@ -75,3 +75,110 @@ exports.createSoutenance = async (req, res) => {
     res.status(500).json({ message: Error });
   }
 };
+
+//get soutenances ta3 chaque enseignant
+exports.mesSoutenances = async (req, res) => {
+  try {
+    const enseignantId = req.user.userId;
+
+    const soutenances = await prisma.soutenance.findMany({
+      where: {
+        membresJury: {
+          some: {
+            enseignantId,
+          },
+        },
+      },
+      include: {
+        equipe: {
+          include: {
+            projet: {
+              select: {
+                Sujet: {
+                  select: {
+                    titre: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+        membresJury: {
+          where: {
+            enseignantId,
+          },
+          select: {
+            estPresident: true,
+          },
+        },
+      },
+    });
+
+    const formattedSoutenances = soutenances.map((soutenance) => {
+      return {
+        sujet: soutenance.equipe.projet?.Sujet?.titre,
+        date: soutenance.date,
+        heure: soutenance.heure,
+        salle: soutenance.salle,
+        role: soutenance.membresJury[0]?.estPresident ? "President" : "Member",
+      };
+    });
+
+    res.status(200).json(formattedSoutenances);
+  } catch (error) {
+    console.error("Detailed error:", error);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+exports.getSoutenanceEquipe = async (req, res) => {
+  try {
+    const etudiantId = req.user.userId;
+
+    const etudiant = await prisma.etudiant.findUnique({
+      where: { id: etudiantId },
+      select: { equipeId: true },
+    });
+
+    if (!etudiant || !etudiant.equipeId) {
+      return res.status(404).json({ message: "No team found" });
+    }
+
+    const soutenance = await prisma.soutenance.findUnique({
+      where: { equipeId: etudiant.equipeId },
+      include: {
+        membresJury: {
+          include: {
+            enseignant: {
+              select: {
+                nom: true,
+                prenom: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!soutenance) {
+      return res
+        .status(404)
+        .json({ message: " Defense date not yet scheduled " });
+    }
+
+    const formattedSoutenance = {
+      date: soutenance.date,
+      heure: soutenance.heure,
+      salle: soutenance.salle,
+      jury: soutenance.membresJury.map((membre) => ({
+        nom: `${membre.enseignant.prenom} ${membre.enseignant.nom}`,
+        role: membre.estPresident ? "President" : "Member",
+      })),
+    };
+
+    res.status(200).json(formattedSoutenance);
+  } catch (error) {
+    console.error("Detailed error:", error);
+    res.status(500).json({ message: error.message });
+  }
+};
