@@ -544,6 +544,7 @@ display: none;
     margin: 2px 2.5rem;
  }
  .choose-project button{
+    cursor: pointer;
   height: 100%;
   display: flex;
   align-items: center;
