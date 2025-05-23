@@ -19,13 +19,15 @@ exports.afficherEtudiants = async (req, res) => {
       role: "etudiant",
     }));
 
-    res.status(200).json(etudiantsAvecRole);
+    res.status(200).json({
+      students: etudiantsAvecRole,
+      count: etudiants.length  // Simple count from the array length
+    });
   } catch (err) {
     console.error("Erreur lors de l'affichage des etudiants", err);
     res.status(500).json({ error: err.message });
   }
 };
-
 //affichage liste des enseignants
 exports.afficherEnseignants = async (req, res) => {
   try {
@@ -42,7 +44,10 @@ exports.afficherEnseignants = async (req, res) => {
       role: "enseignant",
     }));
 
-    res.status(200).json(enseignantsAvecRole);
+    res.status(200).json({
+      teachers: enseignantsAvecRole,
+      count: enseignants.length
+    });
   } catch (err) {
     console.error("Erreur lors de l'affichage des enseignants", err);
     res.status(500).json({ error: err.message });
@@ -64,7 +69,10 @@ exports.afficherEntreprises = async (req, res) => {
       role: "entreprise",
     }));
 
-    res.status(200).json(entreprisesAvecRole);
+    res.status(200).json({
+      companies: entreprisesAvecRole,
+      count: entreprises.length
+    });
   } catch (err) {
     console.error("Erreur lors de l'affichage des entreprises", err);
     res.status(500).json({ error: err.message });
