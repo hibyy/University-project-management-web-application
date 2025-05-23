@@ -3,16 +3,17 @@ const prisma = new PrismaClient();
 
 const isLeader = async (req, res, next) => {
   try {
-    const userId = req.user.userId; // From token
-    // Si equipeId est dans les params (routes de modification d'équipe)
+    const userId = req.user.userId; // Récupéré depuis le token
+    let equipeId; // ✅ Déclaration manquante corrigée
+
+    // Si equipeId est dans les params
     if (req.params.equipeId) {
       equipeId = parseInt(req.params.equipeId);
     }
-    // Pour les routes liées aux projets où nous devons obtenir equipeId à partir de projectId
+    // Si projectId est présent dans les params
     else if (req.params.projectId) {
-      // Changed from req.projectId to req.params.projectId
       const project = await prisma.projet.findUnique({
-        where: { id: parseInt(req.params.projectId) }, // Added parseInt
+        where: { id: parseInt(req.params.projectId) },
         select: { equipeId: true },
       });
 
@@ -21,14 +22,21 @@ const isLeader = async (req, res, next) => {
           message: "Projet non trouvé",
         });
       }
+
       equipeId = project.equipeId;
-    } else {
+    }
+    // Sinon, tente de récupérer via le token
+    else if (req.user.equipeId) {
+      equipeId = req.user.equipeId;
+    }
+    // Si aucune source d'équipe
+    else {
       return res.status(400).json({
         message: "Référence d'équipe ou de projet manquante",
       });
     }
 
-    // Vérification du chef d'équipe
+    // Vérifie si l'utilisateur est bien chef d'équipe
     const student = await prisma.etudiant.findUnique({
       where: { id: userId },
       select: {
@@ -43,9 +51,9 @@ const isLeader = async (req, res, next) => {
       });
     }
 
-    next(); // Proceed to the next middleware if the check passes
+    next(); // ✅ Tout est bon, on continue
   } catch (error) {
-    console.error("Error in isLeader middleware:", error);
+    console.error("Erreur dans le middleware isLeader :", error);
     return res.status(500).json({
       message: "Erreur serveur interne",
     });
