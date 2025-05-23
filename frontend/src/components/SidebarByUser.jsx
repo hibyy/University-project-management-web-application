@@ -49,6 +49,7 @@ function SidebarByUser({ role }) {
         { path: "/Student", icon: <DashboardIcon />, label: "Dashboard" },
         { path: "/Student/Projects", icon: <ProjectsIcon />, label: "Projects" },
         { path: "/Student/Teams", icon: <TeamsIcon />, label: "Teams" },
+        { path: "/Student/Tracking", icon: <TrackingIcon />, label: "Tracking" },
         { path: "/Student/Profile", icon: <ProfileIcon />, label: "My Profile" },
 
       ];

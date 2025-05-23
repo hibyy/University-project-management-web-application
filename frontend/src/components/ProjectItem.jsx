@@ -2,6 +2,7 @@ import { useState } from 'react';
 import './ProjectItem.css';
 import axios from "axios";
 import { updateSujet } from '../api/UpdateSujets';
+import { sendSujetRequest } from '../api/SendRequestSujet';
 import {XIcon,CheckIcon,HatIcon,GoBackIcon,ProjectFileIcon,RefusePhoto,CheckPhoto} from '../icons/projectIcons'
 
   
@@ -29,6 +30,14 @@ export default function ProjectItem({sujetId,entreprise,enseignant,encadrants,ti
     const [modifyField, setModifyField] = useState(feild);
     const [uploadedFileName, setUploadedFileName] = useState("");
     const [uploadedFile, setUploadedFile] = useState(null); 
+    const [newSupervisor,setNewSupervisor] = useState(null); 
+    const [entrepriseSupervisors, setEntrepriseSupervisors] = useState([]);
+    const [showAddSupervisor,setShowAddSupervisor]=useState(false);
+    const [requestbtn,setRequestbtn]=useState(<button onClick={(e)=> { e.stopPropagation(); handleSendRequestSujet();}}>
+    <svg width="12" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M1 6H10H1ZM5.5 11V1V11Z" fill="#205375"/>
+<path d="M1 6H10M5.5 11V1" stroke="#ff6000" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>Request to choose</button>);
 
 
     const [reason, setReason] = useState(""); // ✅ State to store reason
@@ -247,21 +256,21 @@ const handleRefuse = async () => {
             </div>
         </>  
     );
-    }
+    } 
        
     } else if (role==='admin') {
-        if ((isValidated==="accepted" || validated) && enseignant!==null) {
+        if (((isValidated==="accepted" || validated) && enseignant!==null) || ((isValidated==="accepted" || validated) && encadrants!==null && enseignant===null)) {
             buttonscontent=( <div className="validated">
                 <button><CheckIcon/>Validated</button>
             </div>);
-        } else if ((isValidated==="accepted" || validated) && enseignant===null) {
+        } else if ((isValidated==="accepted" || validated) && enseignant===null ) {
           buttonscontent=( 
             <><svg width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="25" cy="25" r="25" fill="#FF6600"/>
             <path d="M18 25L22 31L32 16" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <div className="addsupervisor">
-            <button>Add Supervisor</button>
+            <button onClick={(e)=> {e.stopPropagation(); setShowAddSupervisor(true);} }>Add Supervisor</button>
         </div>
             </>);
           
@@ -304,9 +313,80 @@ const handleRefuse = async () => {
     const handleYearChange = (event) => {
       setYear(event.target.value);
     };
+    const handleAddSupervisor = async (e) => {
+      e.preventDefault();
+      setLoading(true);
+      setError("");
+    
+      try {
+        const response = await updateSujet(sujetId, {
+          encadrantsEmails: [newSupervisor],
+        });
+    
+        const added = response.sujet.equipeEncadrants?.Enseignants.find(
+          (e) => e.email.toLowerCase() === newSupervisor.toLowerCase()
+        );
+    
+        if (added) {
+          setEntrepriseSupervisors((prev) => {
+            // Avoid duplicates
+            const exists = prev.some(
+              (sup) => sup.email.toLowerCase() === added.email.toLowerCase()
+            );
+            if (exists) return prev;
+            return [...prev, { nom: added.nom, prenom: added.prenom, email: added.email }];
+          });
+        }
+    
+        setShowAddSupervisor(false);
+        setNewSupervisor("");
+      } catch (err) {
+        const message = err?.error || "Échec de l'ajout de l'encadrant";
+        setError(message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    const handleSendRequestSujet = async () => {
+      try {
+        const result = await sendSujetRequest(sujetId);
+        setRequestbtn(<button>Request sent</button>);
+      }  catch (err) {
+        console.error("Full error:", err);
+        console.error("Response data:", err?.response?.data);
+        alert(err?.response?.data?.error || err.message || "Erreur inconnue");
+      }
+      
+    };
+    
     return( 
         hidecondition && (
             <>
+            {/* add supervisor Modal */}
+            {showAddSupervisor && (
+              <div className="doyouwant">
+                <div className="filterbox">
+                <label>Enter supervior email :</label>
+            <input 
+              type="text" 
+              placeholder="Enter email" 
+              value={newSupervisor} 
+              onChange={(e) => setNewSupervisor(e.target.value)} 
+            />
+                  {error && <p style={{ color: "red" }}>{error}</p>}
+                  <div className="yesno">
+                    <button className="cancel" onClick={() => setShowAddSupervisor(false)} disabled={loading}>
+                      Cancel
+                    </button>
+                    <button className="yes" onClick={handleAddSupervisor} disabled={loading}>
+                      {loading ? "Processing..." : "Yes"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
           {/* Refuse Project Modal */}
           {showRefuse && (
   <div className="doyouwant">
@@ -485,6 +565,9 @@ const handleRefuse = async () => {
                   <ul>
                     {enseignant!==null && <li>{enseignant.nom+" "+enseignant.prenom}</li>}
                   {renderEncadrants(encadrants)}   
+                  
+
+
                   </ul>
               </div>
               {(niveau===4 || niveau===5) && <div className="feild">
@@ -512,11 +595,7 @@ const handleRefuse = async () => {
               {chef && (<div className="choose-project">
              
 
-             <button>
-             <svg width="12" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M1 6H10H1ZM5.5 11V1V11Z" fill="#205375"/>
-<path d="M1 6H10M5.5 11V1" stroke="#ff6000" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>Request to choose</button>
+             {requestbtn}
            </div>)}
               {(!chef || ProjectItemClass==="bigprojectlistitemcontainer")  && (<div className="bywho">
                   <p><b>By:{supervior}</b></p>

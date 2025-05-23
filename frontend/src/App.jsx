@@ -19,6 +19,7 @@ import Student from './pages/Student/Student';
 import Profile from './pages/Student/Profile';
 import StudentTeams from './pages/Student/StudentTeams';
 import StudentsProjects from './pages/Student/StudentsProjects';
+import StudentTracking from './pages/Student/StudentTracking';
 function App() {
   return (
     <Router>
@@ -44,6 +45,10 @@ function App() {
         <Route path="/Student/Teams/Profile" element={<Profile/>}/>
         <Route path="/Student/Projects/Profile" element={<Profile/>}/>
         <Route path="/Student/Teams" element={<StudentTeams/>}/>
+        <Route path="/Student/Tracking" element={<StudentTracking/>}/>
+        <Route path="/Student/Tracking/:section" element={<StudentTracking />} />
+
+
 
 
 

@@ -34,6 +34,10 @@ export default function StudentTeams() {
           const teamsResponse = await api.get('/teams', {
             headers: {
               'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
+            params: {
+              niveau: storedUser.niveau,
+              specialite: storedUser.specialite !== 'none' ? storedUser.specialite : undefined
             }
           });
           
@@ -484,7 +488,7 @@ return (
                     <div></div>
                   </div>
                 </div>
-              ) : <div className="teams-grid">
+              ) : <><div className="teams-grid">
              {allTeams.filter(Boolean).map(team => {
               const isCurrentUserTeam = userTeamId === team.id; // This removes any undefined/null values
               return (
@@ -509,12 +513,12 @@ return (
               );
             })}
             
-            {!userTeamId && allTeams.filter(Boolean).length === 0 && (
+           
+          </div> {!userTeamId && allTeams.filter(Boolean).length === 0 && (
   <div className="no-teams-content">
     <TeamsEmptyIcon />
     </div>
-  )}
-          </div>}
+  )}</>}
         </div>
       </div>
     </div>
