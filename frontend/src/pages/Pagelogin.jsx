@@ -47,6 +47,10 @@ export default function Pagelogin() {
           localStorage.setItem("teamSkills", JSON.stringify(user.equipe.skillsRequired));
         }
       }
+      
+      // reset my states
+      setEmail('');
+      setPassword('');
 
       // Clear any previous state that might conflict
       localStorage.removeItem("searchTitle");
@@ -95,6 +99,7 @@ export default function Pagelogin() {
               <input
                 type="email"
                 placeholder=" "
+                autoComplete='off'
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -107,6 +112,7 @@ export default function Pagelogin() {
                 className="passinput"
                 type="password"
                 placeholder=" "
+                autoComplete='new-password'
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
