@@ -369,9 +369,8 @@ exports.genererPvDeliberation = async (req, res) => {
     doc.end();
     
     await new Promise((resolve) => stream.on('finish', resolve));
-
-    // Update the soutenance with the generated PDF URL
-  await prisma.soutenance.update({
+// Update the soutenance with the generated PDF URL
+await prisma.soutenance.update({
   where: { 
     id: parseInt(soutenanceId) 
   },
@@ -399,6 +398,7 @@ exports.genererPvDeliberation = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
 
 
 // Route pour télécharger le PV en PDF
