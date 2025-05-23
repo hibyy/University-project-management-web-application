@@ -503,3 +503,53 @@ exports.updateLivrableStatus = asyncHandler(async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 });
+
+//get projet ta3 letudiant connecte
+
+exports.getProjetEtudiant = async (req, res) => {
+  try {
+    const { userId } = req.user;
+
+    const etudiant = await prisma.etudiant.findUnique({
+      where: { id: userId },
+      include: {
+        equipe: {
+          include: {
+            projet: {
+              include: {
+                Sujet: true,
+                Encadrant: true,
+                Equipe: {
+                  include: {
+                    etudiants: true,
+                  },
+                },
+                livrables: true,
+                rendezVous: true,
+                remarques: true,
+                tasks: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!etudiant || !etudiant.equipe || !etudiant.equipe.projet) {
+      return res
+        .status(404)
+        .json({ message: "Aucun projet trouvé pour cet étudiant" });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      data: etudiant.equipe.projet,
+    });
+  } catch (error) {
+    console.error(
+      "Erreur lors de la récupération du projet de l'étudiant:",
+      error
+    );
+    return res.status(500).json({ message: "Erreur serveur" });
+  }
+};
