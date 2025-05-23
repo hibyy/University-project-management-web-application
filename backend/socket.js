@@ -38,7 +38,7 @@ function initSocket(server) {
   });
 
   io.on("connection", (socket) => {
-    console.log("User connected:", socket.userId);
+    // console.log("User connected:", socket.userId);
     userSockets.set(socket.userId.toString(), socket.id);
 
     socket.on("sendMessage", ({ text, to, timestamp }) => {
@@ -64,15 +64,15 @@ function initSocket(server) {
         return;
       }
 
-      console.log("Message details:", {
-        from: fromUserId,
-        to: toUserId,
-        text: text.trim(),
-        timestamp,
-      });
+      // console.log("Message details:", {
+      //   from: fromUserId,
+      //   to: toUserId,
+      //   text: text.trim(),
+      //   timestamp,
+      // });
 
-      console.log("Available sockets:", Array.from(userSockets.keys()));
-      console.log("Looking for recipient:", toUserId);
+      // console.log("Available sockets:", Array.from(userSockets.keys()));
+      // console.log("Looking for recipient:", toUserId);
 
       const messageData = {
         text: text.trim(),
@@ -96,7 +96,7 @@ function initSocket(server) {
 
       // Confirmer l'envoi à l'expéditeur
       socket.emit("messageSent", messageData);
-      console.log(`Message confirmation sent to sender ${fromUserId}`);
+      // console.log(`Message confirmation sent to sender ${fromUserId}`);
     });
 
     socket.on("disconnect", (reason) => {

@@ -2,6 +2,8 @@ import "./App.css";
 import React from "react";
 import Chat from "./components/Chat/Chat";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+
+// Imports des deux versions (garder les deux syntaxes pour éviter toute perte)
 import Pagelogin from "./pages/Pagelogin";
 import Homepage from "./pages/Homepage";
 import Admin from "./pages/Admin/Admin";
@@ -19,6 +21,10 @@ import Student from "./pages/Student/Student";
 import Profile from "./pages/Student/Profile";
 import StudentTeams from "./pages/Student/StudentTeams";
 import StudentsProjects from "./pages/Student/StudentsProjects";
+
+// Ajout des imports supplémentaires de la branche 7b4dce0
+import StudentTracking from "./pages/Student/StudentTracking";
+
 function App() {
   return (
     <Router>
@@ -26,7 +32,6 @@ function App() {
         <Route path="/" element={<Homepage />} />
         <Route path="/login" element={<Pagelogin />} />
         <Route path="/Admin" element={<Admin />} />
-        <Route path="/login" element={<Pagelogin />} />
         <Route path="/Admin/Accounts" element={<AdminAccounts />} />
         <Route path="/Professor" element={<Professor />} />
         <Route path="/Admin/Projects" element={<AdminProjects />} />
@@ -48,6 +53,12 @@ function App() {
         <Route path="/Student/Projects/Profile" element={<Profile />} />
         <Route path="/Student/Teams" element={<StudentTeams />} />
         <Route path="/chat" element={<Chat />} />
+        {/* Ajout des routes supplémentaires de la branche 7b4dce0 */}
+        <Route path="/Student/Tracking" element={<StudentTracking />} />
+        <Route
+          path="/Student/Tracking/:section"
+          element={<StudentTracking />}
+        />
       </Routes>
     </Router>
   );

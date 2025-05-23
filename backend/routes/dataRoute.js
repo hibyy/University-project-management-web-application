@@ -4,6 +4,7 @@ const {
   afficherEntreprises,
   afficherUtilisateurs,
   supprimerUtilisateur,
+  getCounts
 } = require("../controllers/dataController");
 const authenticateToken = require("../middleware/protect");
 const { isAdmin } = require("../middleware/adminMiddleware");

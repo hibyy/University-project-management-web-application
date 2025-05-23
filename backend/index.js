@@ -15,6 +15,8 @@ const prisma = new PrismaClient({
 });
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
+const path = require("path");
+const fs = require("fs-extra");
 const demandesRoutes = require("./routes/demandesujetRoute");
 
 // Retry mechanism for database connection
@@ -47,9 +49,13 @@ async function connectWithRetry(retries = 5, delay = 5000) {
   return false;
 }
 
+// Créer le dossier pour les PV s'il n'existe pas
+fs.ensureDirSync(path.join(__dirname, 'uploads-pv'));
+
 app.use("/uploads-img", express.static("uploads-img"));
 app.use("/uploads-livrables", express.static("uploads-livrables"));
 app.use("/uploads", express.static("uploads"));
+app.use('/uploads-pv', express.static(path.join(__dirname, 'uploads-pv')));
 app.use(express.json());
 app.use(cookieParser());
 app.use(
@@ -70,7 +76,7 @@ const userRoutes = require("./routes/user"); // ou authRoutes.js
 const invitationRoutes = require("./routes/invitationRoutes");
 const projectRoutes = require("./routes/projectRoute");
 const soutenanceRoutes = require("./routes/soutenanceRoute");
-
+const noteroute = require("./routes/NoteSout")
 app.use("/", userRoutes);
 
 app.use("/", sujetAffecRoutes);
@@ -83,8 +89,11 @@ app.use("/api/invitations", invitationRoutes);
 app.use("/", projectRoutes);
 app.use("/api/demandes", demandesRoutes);
 app.use("/", soutenanceRoutes);
+
 const chatRoutes = require("./routes/chatRoute");
 app.use("/api/chat", chatRoutes);
+
+app.use("/",noteroute)
 
 // Start server only after successful database connection
 const PORT = 3000;

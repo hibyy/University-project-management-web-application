@@ -47,6 +47,10 @@ export default function Pagelogin() {
           localStorage.setItem("teamSkills", JSON.stringify(user.equipe.skillsRequired));
         }
       }
+      
+      // reset my states
+      setEmail('');
+      setPassword('');
 
       // Clear any previous state that might conflict
       localStorage.removeItem("searchTitle");
@@ -90,12 +94,12 @@ export default function Pagelogin() {
           <form className="loginfrom" onSubmit={handleLogin}>
             <Logo theme={'dark'} />
             <p className="welcomeback">Welcome back! Log in to your account</p>
-            {error && <p className="error-message">{error}</p>}
             <div className="inputformat">
               <i className="bx bxs-envelope"></i>
               <input
                 type="email"
                 placeholder=" "
+                autoComplete='off'
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -108,6 +112,7 @@ export default function Pagelogin() {
                 className="passinput"
                 type="password"
                 placeholder=" "
+                autoComplete='new-password'
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -121,6 +126,7 @@ export default function Pagelogin() {
               </div>
               <a href="/forgot-password">Forgot Password</a>
             </div>
+            {error && <div style={{color:'red'}}>{error}</div>}
             <button type="submit" className="loginbtn">Log in</button>
           </form>
         </div>

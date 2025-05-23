@@ -13,7 +13,7 @@ const upload = multer({ dest: "uploads/" });
 
 //console.log(bcrypt.hashSync("admin", 10));
 
-//LISTE DES ETUDIANTS
+//LISTE DES ETUDIANTS          : DONE 
 
 exports.listeEtudiants = async (req, res) => {
   try {
@@ -94,8 +94,7 @@ exports.listeEtudiants = async (req, res) => {
     }
   }
 };
-
-//LISTE DES ENSEIGNANTS
+//LISTE DES ENSEIGNANTS        : DONE
 
 exports.listeEnseignants = async (req, res) => {
   try {
@@ -124,41 +123,18 @@ exports.listeEnseignants = async (req, res) => {
 
         for (const enseignant of enseignants) {
           try {
-            // Log pour déboguer les données reçues
-            // console.log("Données de l'enseignant:", {
-            //   nom: enseignant.nom,
-            //   prenom: enseignant.prenom,
-            //   email: enseignant.email,
-            //   password: enseignant.password ? "Présent" : "Manquant",
-            // });
-
-            // Vérification plus détaillée des champs requis
-            const champManquants = [];
-            if (!enseignant.nom) champManquants.push("nom");
-            if (!enseignant.prenom) champManquants.push("prenom");
-            if (!enseignant.email) champManquants.push("email");
-            if (!enseignant.password) champManquants.push("password");
-
-            if (champManquants.length > 0) {
-              console.error(
-                `Données manquantes pour l'enseignant: ${champManquants.join(
-                  ", "
-                )}`
-              );
-              continue;
-            }
-
             // Vérifier si l'enseignant existe déjà
             const existingTeacher = await prisma.enseignant.findUnique({
               where: { email: enseignant.email },
             });
 
             if (!existingTeacher) {
+              // Créer l'enseignant seulement s'il n'existe pas
               await prisma.enseignant.create({
                 data: {
-                  nom: enseignant.nom.trim(),
-                  prenom: enseignant.prenom.trim(),
-                  email: enseignant.email.trim(),
+                  nom: enseignant.nom,
+                  prenom: enseignant.prenom,
+                  email: enseignant.email,
                   password: bcrypt.hashSync(enseignant.password, 10),
                 },
               });
@@ -168,7 +144,7 @@ exports.listeEnseignants = async (req, res) => {
             }
           } catch (error) {
             console.error(
-              `Erreur détaillée pour l'enseignant ${enseignant?.email}:`,
+              `Erreur lors du traitement de l'enseignant ${enseignant.email}:`,
               error
             );
           }
@@ -190,7 +166,7 @@ exports.listeEnseignants = async (req, res) => {
   }
 };
 
-//CONNEXION
+//CONNEXION                    : DONE
 
 exports.login = async (req, res) => {
   try {
@@ -306,7 +282,11 @@ exports.login = async (req, res) => {
   }
 };
 
-//DECONNEXION
+
+
+
+//DECONNEXION                  : DONE
+
 
 exports.logout = (req, res) => {
   res.cookie("jwt", "", {

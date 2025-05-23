@@ -70,7 +70,7 @@ exports.sendInvitations = async (req, res) => {
     }
 
     return res.status(200).json({
-      message: `invitation sent successfully.`,
+      invitationsSent,
       alreadySent: alreadySentCount,
     });
   } catch (err) {

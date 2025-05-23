@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./Teams.css";
 import { DeleteIcon, QuitIcon } from "../../icons/projectIcons";
-
+import SuccMsg from '../../components/SuccMsg';
 
 
 const TeamCard = ({ 
@@ -46,6 +46,7 @@ const TeamCard = ({
   const [showSkillsDropdown, setShowSkillsDropdown] = useState(false);
   const [newSkillInput, setNewSkillInput] = useState("");
   const [isSavingSkills, setIsSavingSkills] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
 
   const processMembers = () => {
     if (!members || members.length === 0) return [];
@@ -208,23 +209,24 @@ const TeamCard = ({
   };
 
   const [invitationSent, setInvitationSent] = useState(false);
-
   const handleJoinClick = async () => {
     if (onJoinRequest && !invitationSent) {
       setIsJoining(true);
       try {
         await onJoinRequest(teamId);
         setInvitationSent(true);
+        localStorage.setItem(`invitationSent_${teamId}_${currentUserId}`, 'true');
+        setSuccessMsg('Invitation sent successfully!');
       } catch (error) {
         console.error("Join request failed:", error);
+        setSuccessMsg('Failed to send invitation');
       } finally {
         setIsJoining(false);
       }
     }
   };
-  
   const handleDeleteTeam = () => {
-    if (onDeleteTeam && window.confirm("Are you sure you want to delete this team?")) {
+    if (onDeleteTeam ) {
       onDeleteTeam(teamId);
     }
   };
@@ -236,9 +238,11 @@ const TeamCard = ({
   };
 
   useEffect(() => {
-    setInvitationSent(false);
-  }, [teamId]);
-
+    const storedInvitationStatus = localStorage.getItem(`invitationSent_${teamId}_${currentUserId}`);
+    if (storedInvitationStatus === 'true') {
+      setInvitationSent(true);
+    }
+  }, [teamId, currentUserId]);
   // Determine if we should show the join button
   const showJoinButton = userRole === "student" && !isCurrentUserTeam && status !== "COMPLET";
   const isCompactCard = !showJoinButton;
@@ -488,6 +492,10 @@ const TeamCard = ({
           </button>
         </div>
       )}
+      <SuccMsg 
+  message={successMsg} 
+  onClose={() => setSuccessMsg('')}
+/>
     </div>
   );
 };

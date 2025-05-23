@@ -86,6 +86,7 @@ function SidebarByUser({ role }) {
           label: "Projects",
         },
         { path: "/Student/Teams", icon: <TeamsIcon />, label: "Teams" },
+
         {
           path: "/chat",
           icon: <BsChatDots />,
@@ -95,6 +96,12 @@ function SidebarByUser({ role }) {
           path: "/Student/Profile",
           icon: <ProfileIcon />,
           label: "My Profile",
+        },
+
+        {
+          path: "/Student/Tracking",
+          icon: <TrackingIcon />,
+          label: "Tracking",
         },
       ];
       break;

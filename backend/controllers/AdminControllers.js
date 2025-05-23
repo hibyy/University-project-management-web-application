@@ -8,6 +8,7 @@ const getSujets = asyncHandler(async (req, res) => {
   res.json(sujets);
 });
 
+/// DONE
 const validateSujet = asyncHandler(async (req, res) => {
   const { action, id } = req.params;
   const { reason } = req.body;
@@ -48,12 +49,12 @@ const validateSujet = asyncHandler(async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
-
+/// DONE
 const getAcceptedSujets = asyncHandler(async (req, res) => {
   const sujets = await prisma.Sujet.findMany({ where: { status: "accepted" } });
   res.json(sujets);
 });
-
+/// DONE
 const affecterSujetsAleatoirement = asyncHandler(async (req, res) => {
   try {
     // Récupérer tous les sujets acceptés de niveau 3
