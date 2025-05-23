@@ -9,6 +9,7 @@ const {
   getSoutenanceEquipe,
   getLivrablesEquipe,
   genererPvDeliberation,
+  afficherPvEquipe,
   telechargerPvPdf
 } = require("../controllers/soutenanceController");
 const { isStudent } = require("../middleware/studentMiddleware");
@@ -49,5 +50,10 @@ router.get(
   authenticateToken,
   telechargerPvPdf
 );
-
+router.get(
+  "/afficher-pv",
+  authenticateToken,
+  isStudent,
+  afficherPvEquipe
+);
 module.exports = router;

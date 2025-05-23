@@ -241,13 +241,14 @@ const fs = require('fs-extra');
 const path = require('path');
 
 // Générer un PV de délibération
+
 exports.genererPvDeliberation = async (req, res) => {
   try {
     const { soutenanceId } = req.params;
-    const { notes, commentaires, decision } = req.body;
+    const { commentaires, decision } = req.body;
     const enseignantId = req.user.userId;
 
-    // Vérifier si l'enseignant est le président du jury
+    // Verify president
     const membreJury = await prisma.membreJury.findFirst({
       where: {
         soutenanceId: parseInt(soutenanceId),
@@ -259,151 +260,146 @@ exports.genererPvDeliberation = async (req, res) => {
           include: {
             equipe: {
               include: {
-                etudiants: true,
+                etudiants: {
+                  include: {
+                    notesSoutenances: {
+                      where: {
+                        soutenanceId: parseInt(soutenanceId)
+                      }
+                    }
+                  }
+                },
                 projet: {
                   include: {
                     Sujet: true,
-                  },
-                },
-              },
+                    Encadrant: true
+                  }
+                }
+              }
             },
-          },
-        },
-      },
+            membresJury: {
+              include: {
+                enseignant: true
+              }
+            }
+          }
+        }
+      }
     });
 
-    if (!membreJury) {
-      return res.status(403).json({ 
-        message: "Seul le président du jury peut générer le PV de délibération" 
-      });
-    }
-
-    // Créer le PV de délibération
-    const pv = await prisma.pvDeliberation.create({
-      data: {
-        soutenanceId: parseInt(soutenanceId),
-        notes: notes,
-        commentaires: commentaires,
-        decision: decision,
-        dateGeneration: new Date(),
-      },
-    });
-
-    // Formater les données pour l'affichage
-    const soutenance = membreJury.soutenance;
-    const equipe = soutenance.equipe;
-    const projet = equipe.projet;
-    const sujet = projet.Sujet;
-
-    const pvFormatted = {
-      id: pv.id,
-      soutenance: {
-        date: soutenance.date,
-        heure: soutenance.heure,
-        salle: soutenance.salle,
-      },
-      equipe: {
-        id: equipe.id,
-        etudiants: equipe.etudiants.map(etudiant => ({
-          nom: etudiant.nom,
-          prenom: etudiant.prenom,
-          estChef: etudiant.chefEquipe,
-        })),
-      },
-      projet: {
-        sujet: sujet.titre,
-      },
-      notes: pv.notes,
-      commentaires: pv.commentaires,
-      decision: pv.decision,
-      dateGeneration: pv.dateGeneration,
-    };
-
-    // Générer le PDF
-    const pdfDir = path.join(__dirname, '../uploads-pv');
-    await fs.ensureDir(pdfDir); // Crée le dossier s'il n'existe pas
-    
-    const pdfFileName = `PV_${soutenanceId}_${Date.now()}.pdf`;
-    const pdfPath = path.join(pdfDir, pdfFileName);
-    
-    // Créer le document PDF
+    // Generate PDF with existing student data
     const doc = new PDFDocument({ margin: 50 });
+    const pdfFileName = `PV_${soutenanceId}_${Date.now()}.pdf`;
+    const pdfPath = path.join(__dirname, '../uploads-pv', pdfFileName);
     const stream = fs.createWriteStream(pdfPath);
     
     doc.pipe(stream);
     
-    // En-tête du document
-    doc.fontSize(20).text('PROCÈS-VERBAL DE DÉLIBÉRATION', { align: 'center' });
-    doc.moveDown();
-    doc.fontSize(14).text('Soutenance de Projet', { align: 'center' });
-    doc.moveDown(2);
-    
-    // Informations sur la soutenance
-    doc.fontSize(12).text(`Date: ${new Date(soutenance.date).toLocaleDateString()}`);
-    doc.text(`Heure: ${soutenance.heure}`);
-    doc.text(`Salle: ${soutenance.salle}`);
+    // Header
+    doc.fillColor('#4A90E2').fontSize(20).text('PROCÈS-VERBAL DE DÉLIBÉRATION', { align: 'center' });
     doc.moveDown();
     
-    // Informations sur le projet
-    doc.fontSize(14).text('Projet', { underline: true });
-    doc.fontSize(12).text(`Titre: ${sujet.titre}`);
+    // Defense info
+    const soutenance = membreJury.soutenance;
+    doc.fillColor('#000000').fontSize(12)
+      .text(`Date: ${new Date(soutenance.date).toLocaleDateString()}`)
+      .text(`Heure: ${soutenance.heure}`)
+      .text(`Salle: ${soutenance.salle}`);
     doc.moveDown();
     
-    // Informations sur l'équipe
-    doc.fontSize(14).text('Équipe', { underline: true });
-    equipe.etudiants.forEach(etudiant => {
-      doc.fontSize(12).text(`${etudiant.prenom} ${etudiant.nom}${etudiant.chefEquipe ? ' (Chef d\'équipe)' : ''}`);
+    // Project info
+    const projet = soutenance.equipe.projet;
+    doc.fillColor('#4A90E2').fontSize(14).text('Projet', { underline: true });
+    doc.fillColor('#000000').fontSize(12)
+      .text(`Titre: ${projet?.Sujet?.titre || 'Non défini'}`)
+      .text(`Encadrant: ${projet?.Encadrant ? `${projet.Encadrant.nom} ${projet.Encadrant.prenom}` : 'Non défini'}`)
+      .text(`Spécialité: ${soutenance.equipe.specialite}`);
+    doc.moveDown();
+    
+    // Notes
+    doc.fillColor('#4A90E2').fontSize(14).text('Membres de l\'équipe et Notes', { underline: true });
+    soutenance.equipe.etudiants.forEach(etudiant => {
+      const noteData = etudiant.notesSoutenances.length > 0 
+        ? etudiant.notesSoutenances[0] 
+        : null;
+
+      doc.fillColor('#000000').fontSize(12)
+        .text(`Nom complet: ${etudiant.prenom} ${etudiant.nom}`)
+        .text(`Note: ${noteData ? noteData.note + '/20' : 'Non notée'}`);
+
+      // Add chef d'équipe status if applicable
+      if (etudiant.chefEquipe) {
+        doc.text('Statut: Chef d\'équipe');
+      }
+      
+      // Add a line between students
+      doc.moveDown();
+      doc.fillColor('#CCCCCC').text('─────────────────────────────');
+      doc.moveDown();
+    });
+    
+    // Jury members
+    doc.fillColor('#4A90E2').fontSize(14).text('Membres du Jury', { underline: true });
+    soutenance.membresJury.forEach(membre => {
+      doc.fillColor('#000000').fontSize(12)
+        .text(`${membre.enseignant.nom} ${membre.enseignant.prenom} - ${membre.estPresident ? 'Président' : 'Membre'}`);
     });
     doc.moveDown();
     
-    // Notes et évaluation
-    doc.fontSize(14).text('Évaluation', { underline: true });
-    doc.fontSize(12).text(`Notes: ${notes}`);
-    doc.moveDown();
-    
-    // Commentaires
-    doc.fontSize(14).text('Commentaires', { underline: true });
-    doc.fontSize(12).text(commentaires);
-    doc.moveDown();
-    
-    // Décision
-    doc.fontSize(14).text('Décision', { underline: true });
-    doc.fontSize(12).text(decision);
+    // Comments and Decision
+    doc.fillColor('#4A90E2').fontSize(14).text('Délibération', { underline: true });
+    doc.fillColor('#000000').fontSize(12)
+      .text('Commentaires:')
+      .text(commentaires)
+      .moveDown()
+      .text('Décision:')
+      .text(decision);
     doc.moveDown(2);
     
     // Signatures
-    doc.fontSize(14).text('Signatures', { underline: true });
-    doc.fontSize(12).text('Président du jury:');
-    doc.moveDown(2);
-    doc.text('_______________________');
-    doc.moveDown();
-    doc.text('Membres du jury:');
-    doc.moveDown(2);
-    doc.text('_______________________');
-    doc.moveDown();
-    doc.text('_______________________');
-    
-    // Finaliser le document
-    doc.end();
-    
-    // Attendre que le fichier soit écrit
-    await new Promise((resolve) => {
-      stream.on('finish', resolve);
+    doc.fillColor('#4A90E2').fontSize(14).text('Signatures', { underline: true });
+    soutenance.membresJury.forEach(membre => {
+      doc.fillColor('#000000').fontSize(12)
+        .text(`${membre.estPresident ? 'Président' : 'Membre'}: ${membre.enseignant.nom} ${membre.enseignant.prenom}`)
+        .moveDown()
+        .text('_______________________')
+        .moveDown();
     });
     
-    // Ajouter le chemin du PDF à la réponse
-    pvFormatted.pdfPath = `/uploads-pv/${pdfFileName}`;
+    doc.end();
+    
+    await new Promise((resolve) => stream.on('finish', resolve));
+
+    // Update the soutenance with the generated PDF URL
+  await prisma.soutenance.update({
+  where: { 
+    id: parseInt(soutenanceId) 
+  },
+  data: {
+    pv: {
+      create: {
+        notes: null,
+        commentaires,
+        decision,
+        dateGeneration: new Date(),
+        pdfUrl: `/uploads-pv/${pdfFileName}`
+      }
+    }
+  }
+});
 
     res.status(201).json({
       status: "success",
-      data: pvFormatted,
-      pdfUrl: `/uploads-pv/${pdfFileName}` // URL pour télécharger le PDF
+      message: "PV généré avec succès",
+      pdfUrl: `/uploads-pv/${pdfFileName}`
     });
+
   } catch (error) {
     console.error("Erreur lors de la génération du PV:", error);
     res.status(500).json({ message: error.message });
   }
 };
+
 
 // Route pour télécharger le PV en PDF
 exports.telechargerPvPdf = async (req, res) => {
@@ -420,6 +416,55 @@ exports.telechargerPvPdf = async (req, res) => {
     res.download(filePath);
   } catch (error) {
     console.error("Erreur lors du téléchargement du PV:", error);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+exports.afficherPvEquipe = async (req, res) => {
+  try {
+    const etudiantId = req.user.userId;
+
+    // Get student's team info and PV
+    const etudiant = await prisma.etudiant.findFirst({
+      where: { id: etudiantId },
+      include: {
+        equipe: {
+          include: {
+            soutenance: {
+              include: {
+                pv: true
+              }
+            }
+          }
+        }
+      }
+    });
+
+    if (!etudiant?.equipe?.soutenance?.pv) {
+      return res.status(404).json({
+        message: "Aucun PV n'a été généré pour votre soutenance"
+      });
+    }
+
+    const pdfPath = path.join(__dirname, '../uploads-pv', etudiant.equipe.soutenance.pv.pdfUrl.split('/').pop());
+
+    // Check if file exists
+    if (!fs.existsSync(pdfPath)) {
+      return res.status(404).json({
+        message: "Le fichier PDF n'a pas été trouvé"
+      });
+    }
+
+    // Set response headers for PDF display
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'inline; filename=PV_Deliberation.pdf');
+
+    // Create read stream and pipe to response
+    const fileStream = fs.createReadStream(pdfPath);
+    fileStream.pipe(res);
+
+  } catch (error) {
+    console.error("Erreur lors de l'affichage du PV:", error);
     res.status(500).json({ message: error.message });
   }
 };
