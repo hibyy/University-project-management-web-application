@@ -2,6 +2,9 @@ const express = require("express");
 const app = express();
 require("dotenv").config();
 const { PrismaClient } = require("@prisma/client");
+const http = require("http");
+const initSocket = require("./socket");
+const server = http.createServer(app);
 const prisma = new PrismaClient({
   datasources: {
     db: {
@@ -80,14 +83,17 @@ app.use("/api/invitations", invitationRoutes);
 app.use("/", projectRoutes);
 app.use("/api/demandes", demandesRoutes);
 app.use("/", soutenanceRoutes);
+const chatRoutes = require("./routes/chatRoute");
+app.use("/api/chat", chatRoutes);
 
 // Start server only after successful database connection
 const PORT = 3000;
 connectWithRetry().then((connected) => {
   if (connected) {
-    app.listen(PORT, () => {
+    server.listen(PORT, () => {
       console.log(`Server listening on http://localhost:${PORT}`);
     });
+    initSocket(server); // Passer server au lieu de app
   } else {
     console.error("Failed to connect to database after multiple retries");
     process.exit(1);

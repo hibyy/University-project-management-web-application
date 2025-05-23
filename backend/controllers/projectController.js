@@ -27,7 +27,6 @@ exports.getMyProjects = async (req, res) => {
                 prenom: true,
                 profileImageUrl: true,
                 chefEquipe: true,
-                
               },
             },
           },
@@ -64,7 +63,7 @@ exports.createAppointment = async (req, res) => {
     if (!titre || !date || !heure || !salle || !duration) {
       return res.status(400).json({
         message: "Missing required fields",
-        required: ["titre", "date", "heure", "salle", "duration"]
+        required: ["titre", "date", "heure", "salle", "duration"],
       });
     }
 
@@ -76,7 +75,7 @@ exports.createAppointment = async (req, res) => {
     if (type && !validTypes.includes(type)) {
       return res.status(400).json({
         message: "Invalid meeting type",
-        validTypes
+        validTypes,
       });
     }
 
@@ -95,14 +94,13 @@ exports.createAppointment = async (req, res) => {
 
     return res.status(201).json({
       status: "success",
-      data: rdv
+      data: rdv,
     });
-
   } catch (error) {
     console.error("Error creating appointment:", error);
     return res.status(500).json({
       message: "Failed to create appointment",
-      error: process.env.NODE_ENV === "development" ? error.message : undefined
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };

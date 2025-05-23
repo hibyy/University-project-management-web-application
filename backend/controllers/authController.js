@@ -39,27 +39,49 @@ exports.listeEtudiants = async (req, res) => {
       });
       const feuille = Object.keys(excelData)[0];
       const etudiants = excelData[feuille] || [];
-      // console.log("excelData:", excelData);
-      // console.log("etudiants:", etudiants);
 
-      // Insertion
       if (Array.isArray(etudiants)) {
+        let addedCount = 0;
+        let existingCount = 0;
+
         for (const etudiant of etudiants) {
-          await prisma.etudiant.create({
-            data: {
-              nom: etudiant.nom,
-              prenom: etudiant.prenom,
-              email: etudiant.email,
-              password: bcrypt.hashSync(etudiant.password, 10),
-              equipeId: etudiant.equipeId ? parseInt(etudiant.equipeId) : null,
-              chefEquipe: etudiant.chefEquipe === "false",
-              niveau: parseInt(etudiant.niveau),
-              specialite: etudiant.specialite || "none",
-            },
-          });
+          try {
+            // Vérifier si l'étudiant existe déjà
+            const existingStudent = await prisma.etudiant.findUnique({
+              where: { email: etudiant.email },
+            });
+
+            if (!existingStudent) {
+              // Créer l'étudiant seulement s'il n'existe pas
+              await prisma.etudiant.create({
+                data: {
+                  nom: etudiant.nom,
+                  prenom: etudiant.prenom,
+                  email: etudiant.email,
+                  password: bcrypt.hashSync(etudiant.password, 10),
+                  equipeId: etudiant.equipeId
+                    ? parseInt(etudiant.equipeId)
+                    : null,
+                  chefEquipe: etudiant.chefEquipe === "false",
+                  niveau: etudiant.niveau.toString(),
+                  specialite: etudiant.specialite || "none",
+                },
+              });
+              addedCount++;
+            } else {
+              existingCount++;
+            }
+          } catch (error) {
+            console.error(
+              `Erreur lors du traitement de l'étudiant ${etudiant.email}:`,
+              error
+            );
+          }
         }
 
-        res.status(200).json({ message: "Etudiants enregistrés avec succès" });
+        res.status(200).json({
+          message: `Traitement terminé: ${addedCount} nouveaux étudiants ajoutés, ${existingCount} étudiants déjà existants.`,
+        });
       } else {
         throw new Error("Le format des données Excel n'est pas valide");
       }
@@ -95,25 +117,66 @@ exports.listeEnseignants = async (req, res) => {
       });
       const Feuille = Object.keys(excelData)[0];
       const enseignants = excelData[Feuille] || [];
-      // console.log("excelData:", excelData);
-      // console.log("etudiants:", enseignants);
 
-      // Insertion
       if (Array.isArray(enseignants)) {
+        let addedCount = 0;
+        let existingCount = 0;
+
         for (const enseignant of enseignants) {
-          await prisma.enseignant.create({
-            data: {
-              nom: enseignant.nom,
-              prenom: enseignant.prenom,
-              email: enseignant.email,
-              password: bcrypt.hashSync(enseignant.password, 10),
-            },
-          });
+          try {
+            // Log pour déboguer les données reçues
+            // console.log("Données de l'enseignant:", {
+            //   nom: enseignant.nom,
+            //   prenom: enseignant.prenom,
+            //   email: enseignant.email,
+            //   password: enseignant.password ? "Présent" : "Manquant",
+            // });
+
+            // Vérification plus détaillée des champs requis
+            const champManquants = [];
+            if (!enseignant.nom) champManquants.push("nom");
+            if (!enseignant.prenom) champManquants.push("prenom");
+            if (!enseignant.email) champManquants.push("email");
+            if (!enseignant.password) champManquants.push("password");
+
+            if (champManquants.length > 0) {
+              console.error(
+                `Données manquantes pour l'enseignant: ${champManquants.join(
+                  ", "
+                )}`
+              );
+              continue;
+            }
+
+            // Vérifier si l'enseignant existe déjà
+            const existingTeacher = await prisma.enseignant.findUnique({
+              where: { email: enseignant.email },
+            });
+
+            if (!existingTeacher) {
+              await prisma.enseignant.create({
+                data: {
+                  nom: enseignant.nom.trim(),
+                  prenom: enseignant.prenom.trim(),
+                  email: enseignant.email.trim(),
+                  password: bcrypt.hashSync(enseignant.password, 10),
+                },
+              });
+              addedCount++;
+            } else {
+              existingCount++;
+            }
+          } catch (error) {
+            console.error(
+              `Erreur détaillée pour l'enseignant ${enseignant?.email}:`,
+              error
+            );
+          }
         }
 
-        res
-          .status(200)
-          .json({ message: "Enseignants enregistrés avec succès" });
+        res.status(200).json({
+          message: `Traitement terminé: ${addedCount} nouveaux enseignants ajoutés, ${existingCount} enseignants déjà existants.`,
+        });
       } else {
         throw new Error("Le format des données Excel n'est pas valide");
       }
@@ -212,9 +275,13 @@ exports.login = async (req, res) => {
       return res.status(401).json({ error: "Mot de passe incorrect" });
     }
 
-    const token = jwt.sign({ userId: user.id, role ,equipeId: user.equipeId }, JWT_SECRET, {
-      expiresIn: "2h",
-    });
+    const token = jwt.sign(
+      { userId: user.id, role, equipeId: user.equipeId },
+      JWT_SECRET,
+      {
+        expiresIn: "2h",
+      }
+    );
 
     const cookieOptions = {
       httpOnly: true,
@@ -238,8 +305,6 @@ exports.login = async (req, res) => {
     return res.status(500).json({ error: "Erreur serveur" });
   }
 };
-
-
 
 //DECONNEXION
 
