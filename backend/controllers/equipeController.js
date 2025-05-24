@@ -1,6 +1,6 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
-
+//linked
 exports.createEquipe = async (req, res) => {
   try {
     const { userId } = req.user;
@@ -330,7 +330,7 @@ exports.leaveTeam = async (req, res) => {
     res.status(500).json({success: false, message: "Server error." });
   }
 };
-
+//linked
 exports.getTeams = async (req, res) => {
   try {
     const { niveau, specialite } = req.query;

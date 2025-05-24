@@ -240,7 +240,7 @@ exports.getAllRemarks = async (req, res) => {
     return res.status(500).json({ message: "Internal server error" });
   }
 };
-
+//linked
 //deposer un livrable (chef dequipe)
 exports.deposerLivrable = async (req, res) => {
   try {
@@ -503,7 +503,7 @@ exports.updateLivrableStatus = asyncHandler(async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 });
-
+//linked
 //get projet ta3 letudiant connecte
 
 exports.getProjetEtudiant = async (req, res) => {

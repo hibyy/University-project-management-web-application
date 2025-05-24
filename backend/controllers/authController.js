@@ -497,7 +497,7 @@ exports.generateRandomPassword = () => {
   }
   return password;
 };
-
+//linked
 //envoie et creation des donnees de l'entreprise pour sa cnx
 exports.createEntreprise = async (req, res) => {
   try {
