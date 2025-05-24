@@ -352,7 +352,7 @@ exports.changePassword = async (req, res) => {
   }
 };
 
-//MOT DE PASSE OUBLIE
+//MOT DE PASSE OUBLIE           : DONE
 
 exports.forgotPassword = async (req, res) => {
   try {
@@ -388,7 +388,8 @@ exports.forgotPassword = async (req, res) => {
     });
 
     // Générer l'URL de réinitialisation
-    const resetUrl = `http://localhost:3000/reset-password/${token}`;
+    const resetUrl = `http://localhost:3000/reset-password?token=${token}`;
+    ;
     console.log(resetUrl);
 
     // Envoyer l'email
@@ -405,7 +406,7 @@ exports.forgotPassword = async (req, res) => {
   }
 };
 
-//RESET PASSWORD (et connexion directement)
+//RESET PASSWORD (et connexion directement)               : NOT MY WORK
 
 exports.resetPassword = async (req, res, next) => {
   try {
@@ -480,7 +481,7 @@ exports.resetPassword = async (req, res, next) => {
   }
 };
 
-//generer mot de passe aleatoire
+//generer mot de passe aleatoire        : DONE 
 exports.generateRandomPassword = () => {
   const characters =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -492,7 +493,7 @@ exports.generateRandomPassword = () => {
   return password;
 };
 
-//envoie et creation des donnees de l'entreprise pour sa cnx
+//envoie et creation des donnees de l'entreprise pour sa cnx        : DONE
 exports.createEntreprise = async (req, res) => {
   try {
     const { nom, email } = req.body;
@@ -592,5 +593,38 @@ The E-project team`,
     return res.status(500).json({
       error: "An internal error occurred. Please try again later.",
     });
+  }
+};
+
+// Endpoint to get the count of students.  : DONE
+exports.getStudentCount = async (req, res) => {
+  try {
+    const count = await prisma.etudiant.count();
+    res.status(200).json({ count });
+  } catch (error) {
+    console.error("Error fetching student count:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// Endpoint to get the count of teachers    : DONE
+exports.getTeacherCount = async (req, res) => {
+  try {
+    const count = await prisma.enseignant.count();
+    res.status(200).json({ count });
+  } catch (error) {
+    console.error("Error fetching teacher count:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// Endpoint to get the count of companies   :DONE
+exports.getCompanyCount = async (req, res) => {
+  try {
+    const count = await prisma.entreprise.count();
+    res.status(200).json({ count });
+  } catch (error) {
+    console.error("Error fetching company count:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 };

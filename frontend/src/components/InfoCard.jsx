@@ -16,7 +16,8 @@ export default function InfoCard({ title, value, buttons, onUpload, onView }) {
             onClick={() => {
               if (btnLabel === "Upload List" && onUpload) {
                 onUpload(title); // Pass the role (title) to upload handler
-              } else if (btnLabel === "View" && onView) {
+              } else if ((btnLabel === "View" || btnLabel === "View List") && onView) {
+
                 onView(title); // Pass the role (title) to view handler
               } else {
                 alert(`${btnLabel} clicked`);

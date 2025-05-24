@@ -1,5 +1,6 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
+/////// DONE 
 
 exports.createEquipe = async (req, res) => {
   try {
@@ -122,6 +123,9 @@ exports.createEquipe = async (req, res) => {
   }
 };
 
+
+
+///// DONE
 //Update Equipe (status and skills )
 
 exports.updateEquipe = async (req, res) => {
@@ -204,6 +208,9 @@ exports.updateEquipe = async (req, res) => {
   }
 };
 
+
+
+//// DONE
 exports.deleteEquipe = async (req, res) => {
   try {
     const { userId } = req.user;
@@ -267,6 +274,7 @@ exports.deleteEquipe = async (req, res) => {
   }
 };
 
+///// DONE
 exports.leaveTeam = async (req, res) => {
   const etudiantId = req.user.userId;
   const { newChefId } = req.body;
@@ -331,6 +339,8 @@ exports.leaveTeam = async (req, res) => {
   }
 };
 
+
+///// DONE
 exports.getTeams = async (req, res) => {
   try {
     const { niveau, specialite } = req.query;

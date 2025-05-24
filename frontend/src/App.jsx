@@ -20,6 +20,8 @@ import Profile from './pages/Student/Profile';
 import StudentTeams from './pages/Student/StudentTeams';
 import StudentsProjects from './pages/Student/StudentsProjects';
 import StudentTracking from './pages/Student/StudentTracking';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 function App() {
   return (
     <Router>
@@ -47,7 +49,8 @@ function App() {
         <Route path="/Student/Teams" element={<StudentTeams/>}/>
         <Route path="/Student/Tracking" element={<StudentTracking/>}/>
         <Route path="/Student/Tracking/:section" element={<StudentTracking />} />
-
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
 
 
 
