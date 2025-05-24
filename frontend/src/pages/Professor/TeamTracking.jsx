@@ -562,7 +562,8 @@ export default function TeamTracking() {
           id={livrable.id}
           name={livrable.nom}
           document={livrable.fichier} 
-          status={livrable.status || "PENDING"} // Adjust based on DB schema
+          status={livrable.status || "PENDING"} 
+          role="professor"
         />
       ))} <div style={{marginBottom: '12rem'}}></div></div>
     )}

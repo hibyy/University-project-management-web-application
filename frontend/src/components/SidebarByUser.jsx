@@ -27,6 +27,7 @@ function SidebarByUser({ role }) {
         withCredentials: true,
       });
       if (response.status === 200) {
+        localStorage.clear(); //
         navigate("/login"); // Redirect to login page after successful logout
       } else {
         console.error("Logout failed:", response);
@@ -92,16 +93,17 @@ function SidebarByUser({ role }) {
           icon: <BsChatDots />,
           label: "Messages",
         },
-        {
-          path: "/Student/Profile",
-          icon: <ProfileIcon />,
-          label: "My Profile",
-        },
-
+       
         {
           path: "/Student/Tracking",
           icon: <TrackingIcon />,
           label: "Tracking",
+        },
+
+        {
+          path: "/Student/Profile",
+          icon: <ProfileIcon />,
+          label: "My Profile",
         },
       ];
       break;
