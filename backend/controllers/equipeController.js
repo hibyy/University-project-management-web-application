@@ -1,7 +1,239 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
-/////// DONE 
 
+
+
+
+
+// Create team by admin
+exports.createTeamByAdmin = async (req, res) => {
+  try {
+    const { memberIds, leaderId, niveau, specialite } = req.body;
+
+    // Validation
+    if (!memberIds || !Array.isArray(memberIds) || memberIds.length === 0) {
+      return res.status(400).json({ error: "Members list is required" });
+    }
+
+    if (!leaderId || !memberIds.includes(leaderId)) {
+      return res.status(400).json({
+        error: "Team leader must be included in the members list",
+      });
+    }
+
+    const students = await prisma.etudiant.findMany({
+      where: {
+        id: { in: memberIds },
+      },
+    });
+
+    if (students.length !== memberIds.length) {
+      return res.status(400).json({ error: "Some students were not found" });
+    }
+
+    const studentsWithTeam = students.filter((s) => s.equipeId !== null);
+    if (studentsWithTeam.length > 0) {
+      return res.status(400).json({
+        error: "Some students already belong to a team",
+        students: studentsWithTeam.map((s) => ({
+          id: s.id,
+          email: s.email,
+        })),
+      });
+    }
+
+    const existingTeamConfig = await prisma.equipe.findFirst({
+      where: { niveau: niveau },
+      select: { minMembers: true, maxMembers: true },
+    });
+
+    const minMembers = existingTeamConfig?.minMembers ?? 2;
+    const maxMembers = existingTeamConfig?.maxMembers ?? 4;
+
+    if (memberIds.length < minMembers || memberIds.length > maxMembers) {
+      return res.status(400).json({
+        error: `Team size must be between ${minMembers} and ${maxMembers} members for this level`,
+      });
+    }
+
+    const newTeam = await prisma.equipe.create({
+      data: {
+        niveau,
+        specialite,
+        status: memberIds.length >= minMembers ? "COMPLET" : "INCOMPLET",
+        minMembers,
+        maxMembers,
+        etudiants: {
+          connect: memberIds.map((id) => ({ id })),
+        },
+      },
+    });
+
+    // chef d'equipe
+    await prisma.etudiant.update({
+      where: { id: leaderId },
+      data: { chefEquipe: true },
+    });
+
+    const teamWithMembers = await prisma.equipe.findUnique({
+      where: { id: newTeam.id },
+      include: {
+        etudiants: {
+          select: {
+            id: true,
+            nom: true,
+            prenom: true,
+            email: true,
+            chefEquipe: true,
+          },
+        },
+      },
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Team created successfully",
+      team: teamWithMembers,
+    });
+  } catch (error) {
+    console.error("Error creating team:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+
+exports.transferLeadership = async (req, res) => {
+  try {
+    const { userId } = req.user;
+    const { newLeaderEmail } = req.body;
+
+    // Vérifier si l'utilisateur actuel est bien le chef d'équipe
+    const currentLeader = await prisma.etudiant.findUnique({
+      where: { id: userId },
+      include: { equipe: true },
+    });
+
+    if (!currentLeader || !currentLeader.chefEquipe) {
+      return res
+        .status(403)
+        .json({ message: "Vous n'êtes pas le chef d'équipe." });
+    }
+
+    // Rechercher le nouveau chef par email
+    const newLeader = await prisma.etudiant.findUnique({
+      where: { email: newLeaderEmail },
+      include: { equipe: true },
+    });
+
+    if (!newLeader) {
+      return res.status(404).json({
+        message: "L'utilisateur spécifié n'existe pas.",
+      });
+    }
+
+    if (!newLeader.equipeId || newLeader.equipeId !== currentLeader.equipeId) {
+      return res.status(400).json({
+        message: "Le nouveau chef doit être membre de la même équipe.",
+      });
+    }
+
+    // Effectuer le transfert de leadership
+    await prisma.$transaction([
+      prisma.etudiant.update({
+        where: { id: userId },
+        data: { chefEquipe: false },
+      }),
+      prisma.etudiant.update({
+        where: { id: newLeader.id },
+        data: { chefEquipe: true },
+      }),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      message: "Le rôle de chef d'équipe a été transféré avec succès.",
+    });
+  } catch (error) {
+    console.error("Erreur lors du transfert du rôle de chef d'équipe:", error);
+    res.status(500).json({ error: "Erreur interne du serveur" });
+  }
+};
+
+
+exports.getTeamsForAdmin = async (req, res) => {
+  try {
+    const teams = await prisma.equipe.findMany({
+      include: {
+        etudiants: {
+          select: {
+            id: true,
+            nom: true,
+            prenom: true,
+            email: true,
+            chefEquipe: true,
+            skills: true,
+            niveau: true,
+            specialite: true,
+          },
+        },
+        projet: {
+          select: {
+            id: true,
+            dateDebut: true,
+            dateFin: true,
+            Sujet: {
+              select: {
+                titre: true,
+                description: true,
+                status: true,
+              },
+            },
+            encadrantId: true,
+            sujetId: true,
+          },
+        },
+      },
+      orderBy: [{ niveau: "asc" }, { specialite: "asc" }, { status: "asc" }],
+    });
+
+    const formattedTeams = teams.map((team) => ({
+      id: team.id,
+      niveau: team.niveau,
+      specialite: team.specialite,
+      status: team.status,
+      skillsRequired: team.skillsRequired,
+      minMembers: team.minMembers,
+      maxMembers: team.maxMembers,
+      nombreMembres: team.etudiants.length,
+      chefEquipe:
+        team.etudiants.find((etudiant) => etudiant.chefEquipe) || null,
+      membres: team.etudiants.filter((etudiant) => !etudiant.chefEquipe),
+      projet: team.projet
+        ? {
+            ...team.projet,
+            statut: team.projet.statut,
+            sujet: team.projet.Sujet,
+          }
+        : null,
+    }));
+
+    res.status(200).json({
+      success: true,
+      totalTeams: teams.length,
+      teamsIncomplete: teams.filter((t) => t.status === "INCOMPLET").length,
+      teamsComplete: teams.filter((t) => t.status === "COMPLET").length,
+      teams: formattedTeams,
+    });
+  } catch (error) {
+    console.error("Error fetching teams for admin:", error);
+    res.status(500).json({ error: "Erreur interne du serveur" });
+  }
+};
+
+
+
+/*________________________________________DONE______________________________________________________*/
+/////// DONE 
 exports.createEquipe = async (req, res) => {
   try {
     const { userId } = req.user;
@@ -123,11 +355,8 @@ exports.createEquipe = async (req, res) => {
   }
 };
 
-
-
 ///// DONE
 //Update Equipe (status and skills )
-
 exports.updateEquipe = async (req, res) => {
   try {
     const { status, skillsRequired } = req.body;
@@ -403,134 +632,11 @@ exports.getTeams = async (req, res) => {
   }
 };
 
-exports.transferLeadership = async (req, res) => {
-  try {
-    const { userId } = req.user;
-    const { newLeaderEmail } = req.body;
 
-    // Vérifier si l'utilisateur actuel est bien le chef d'équipe
-    const currentLeader = await prisma.etudiant.findUnique({
-      where: { id: userId },
-      include: { equipe: true },
-    });
 
-    if (!currentLeader || !currentLeader.chefEquipe) {
-      return res
-        .status(403)
-        .json({ message: "Vous n'êtes pas le chef d'équipe." });
-    }
 
-    // Rechercher le nouveau chef par email
-    const newLeader = await prisma.etudiant.findUnique({
-      where: { email: newLeaderEmail },
-      include: { equipe: true },
-    });
-
-    if (!newLeader) {
-      return res.status(404).json({
-        message: "L'utilisateur spécifié n'existe pas.",
-      });
-    }
-
-    if (!newLeader.equipeId || newLeader.equipeId !== currentLeader.equipeId) {
-      return res.status(400).json({
-        message: "Le nouveau chef doit être membre de la même équipe.",
-      });
-    }
-
-    // Effectuer le transfert de leadership
-    await prisma.$transaction([
-      prisma.etudiant.update({
-        where: { id: userId },
-        data: { chefEquipe: false },
-      }),
-      prisma.etudiant.update({
-        where: { id: newLeader.id },
-        data: { chefEquipe: true },
-      }),
-    ]);
-
-    res.status(200).json({
-      success: true,
-      message: "Le rôle de chef d'équipe a été transféré avec succès.",
-    });
-  } catch (error) {
-    console.error("Erreur lors du transfert du rôle de chef d'équipe:", error);
-    res.status(500).json({ error: "Erreur interne du serveur" });
-  }
-};
-
-exports.getTeamsForAdmin = async (req, res) => {
-  try {
-    const teams = await prisma.equipe.findMany({
-      include: {
-        etudiants: {
-          select: {
-            id: true,
-            nom: true,
-            prenom: true,
-            email: true,
-            chefEquipe: true,
-            skills: true,
-            niveau: true,
-            specialite: true,
-          },
-        },
-        projet: {
-          select: {
-            id: true,
-            dateDebut: true,
-            dateFin: true,
-            Sujet: {
-              select: {
-                titre: true,
-                description: true,
-                status: true,
-              },
-            },
-            encadrantId: true,
-            sujetId: true,
-          },
-        },
-      },
-      orderBy: [{ niveau: "asc" }, { specialite: "asc" }, { status: "asc" }],
-    });
-
-    const formattedTeams = teams.map((team) => ({
-      id: team.id,
-      niveau: team.niveau,
-      specialite: team.specialite,
-      status: team.status,
-      skillsRequired: team.skillsRequired,
-      minMembers: team.minMembers,
-      maxMembers: team.maxMembers,
-      nombreMembres: team.etudiants.length,
-      chefEquipe:
-        team.etudiants.find((etudiant) => etudiant.chefEquipe) || null,
-      membres: team.etudiants.filter((etudiant) => !etudiant.chefEquipe),
-      projet: team.projet
-        ? {
-            ...team.projet,
-            statut: team.projet.statut,
-            sujet: team.projet.Sujet,
-          }
-        : null,
-    }));
-
-    res.status(200).json({
-      success: true,
-      totalTeams: teams.length,
-      teamsIncomplete: teams.filter((t) => t.status === "INCOMPLET").length,
-      teamsComplete: teams.filter((t) => t.status === "COMPLET").length,
-      teams: formattedTeams,
-    });
-  } catch (error) {
-    console.error("Error fetching teams for admin:", error);
-    res.status(500).json({ error: "Erreur interne du serveur" });
-  }
-};
-
-//set min max members by admin
+/// DONE
+//set min max members by admin          
 exports.minMaxMembers = async (req, res) => {
   try {
     const { minMembers, maxMembers, niveau } = req.body;
@@ -736,101 +842,6 @@ exports.affectStudentToTeam = async (req, res) => {
   }
 };
 
-// Create team by admin
-exports.createTeamByAdmin = async (req, res) => {
-  try {
-    const { memberIds, leaderId, niveau, specialite } = req.body;
-
-    // Validation
-    if (!memberIds || !Array.isArray(memberIds) || memberIds.length === 0) {
-      return res.status(400).json({ error: "Members list is required" });
-    }
-
-    if (!leaderId || !memberIds.includes(leaderId)) {
-      return res.status(400).json({
-        error: "Team leader must be included in the members list",
-      });
-    }
-
-    const students = await prisma.etudiant.findMany({
-      where: {
-        id: { in: memberIds },
-      },
-    });
-
-    if (students.length !== memberIds.length) {
-      return res.status(400).json({ error: "Some students were not found" });
-    }
-
-    const studentsWithTeam = students.filter((s) => s.equipeId !== null);
-    if (studentsWithTeam.length > 0) {
-      return res.status(400).json({
-        error: "Some students already belong to a team",
-        students: studentsWithTeam.map((s) => ({
-          id: s.id,
-          email: s.email,
-        })),
-      });
-    }
-
-    const existingTeamConfig = await prisma.equipe.findFirst({
-      where: { niveau: niveau },
-      select: { minMembers: true, maxMembers: true },
-    });
-
-    const minMembers = existingTeamConfig?.minMembers ?? 2;
-    const maxMembers = existingTeamConfig?.maxMembers ?? 4;
-
-    if (memberIds.length < minMembers || memberIds.length > maxMembers) {
-      return res.status(400).json({
-        error: `Team size must be between ${minMembers} and ${maxMembers} members for this level`,
-      });
-    }
-
-    const newTeam = await prisma.equipe.create({
-      data: {
-        niveau,
-        specialite,
-        status: memberIds.length >= minMembers ? "COMPLET" : "INCOMPLET",
-        minMembers,
-        maxMembers,
-        etudiants: {
-          connect: memberIds.map((id) => ({ id })),
-        },
-      },
-    });
-
-    // chef d'equipe
-    await prisma.etudiant.update({
-      where: { id: leaderId },
-      data: { chefEquipe: true },
-    });
-
-    const teamWithMembers = await prisma.equipe.findUnique({
-      where: { id: newTeam.id },
-      include: {
-        etudiants: {
-          select: {
-            id: true,
-            nom: true,
-            prenom: true,
-            email: true,
-            chefEquipe: true,
-          },
-        },
-      },
-    });
-
-    res.status(201).json({
-      success: true,
-      message: "Team created successfully",
-      team: teamWithMembers,
-    });
-  } catch (error) {
-    console.error("Error creating team:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
 
 
 /// DONE
