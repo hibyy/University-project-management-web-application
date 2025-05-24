@@ -45,7 +45,6 @@ function SidebarByUser({ role }) {
         { path: "/Admin", icon: <DashboardIcon />, label: "Dashboard" },
         { path: "/Admin/Accounts", icon: <AccountsIcon />, label: "Accounts" },
         { path: "/Admin/Projects", icon: <ProjectsIcon />, label: "Projects" },
-        { path: "/Admin/Profile", icon: <ProfileIcon />, label: "My Profile" },
       ];
       break;
     case "enseignant":
@@ -71,11 +70,7 @@ function SidebarByUser({ role }) {
           icon: <BsChatDots />,
           label: "Messages",
         },
-        {
-          path: "/Professor/Profile",
-          icon: <ProfileIcon />,
-          label: "My Profile",
-        },
+       
       ];
       break;
     case "etudiant":
@@ -125,11 +120,7 @@ function SidebarByUser({ role }) {
           icon: <BsChatDots />,
           label: "Messages",
         },
-        {
-          path: "/Company/Profile",
-          icon: <ProfileIcon />,
-          label: "My Profile",
-        },
+        
       ];
       break;
     default:

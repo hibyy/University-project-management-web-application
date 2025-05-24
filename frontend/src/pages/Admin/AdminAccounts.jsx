@@ -58,7 +58,19 @@ export default function Admin() {
             setLoading(false);
         }
     };
-    
+    function getRole(role){
+     if (role==="entreprise"){
+        return "Company"
+     } else  if (role==="enseignant"){
+        return "Professor"
+     } else if (role==="etudiant"){
+        return "Student"
+     } else if (role==="admin"){
+        return "Admin"
+     } else {
+        return "No role"
+     }
+    }
     function handlegoback(){
         setAddcompanypage(false);
         setError("");
@@ -168,7 +180,12 @@ export default function Admin() {
             <AccountsListHeader />
             <div className="accounts-list">
                 {loadingUsers ? (
-                    <div>Loading users...</div>
+                   <div className="adminpload"><div className="loader">
+                   <div></div>
+                   <div></div>
+                   <div></div>
+                   <div></div>
+                 </div></div>
                 ) : error ? (
                     <div>{error}</div>
                 ) : users.length === 0 ? (
@@ -177,7 +194,7 @@ export default function Admin() {
                     users.map((user, index) => (
                         <Account
                             key={index}
-                            role={user.role}
+                            role={getRole(user.role)}
                             isActive={true}
                             name={`${user.nom} ${user.prenom || ''}`}
                             email={user.email}

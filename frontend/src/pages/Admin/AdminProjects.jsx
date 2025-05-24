@@ -165,7 +165,13 @@ const filteredSujets = sujets
               
               <div className="projects-list">
                 {isLoading ? (
-                    <div>Loading projects...</div>
+                    <div className="adminpload"><div className="loader">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                  </div></div>
+                       
                 ) : filteredSujets.length === 0 ? (
                     <div>No projects found.</div>
                 ) : (
