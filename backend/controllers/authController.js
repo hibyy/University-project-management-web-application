@@ -13,7 +13,7 @@ const upload = multer({ dest: "uploads/" });
 
 //console.log(bcrypt.hashSync("admin", 10));
 
-//LISTE DES ETUDIANTS          : DONE 
+//LISTE DES ETUDIANTS          : DONE
 
 exports.listeEtudiants = async (req, res) => {
   try {
@@ -64,7 +64,7 @@ exports.listeEtudiants = async (req, res) => {
                     : null,
                   chefEquipe: etudiant.chefEquipe === "false",
                   niveau: etudiant.niveau.toString(),
-                  specialite: etudiant.specialite || "none",
+                  specialite: etudiant.specialite || null,
                 },
               });
               addedCount++;
@@ -282,11 +282,7 @@ exports.login = async (req, res) => {
   }
 };
 
-
-
-
 //DECONNEXION                  : DONE
-
 
 exports.logout = (req, res) => {
   res.cookie("jwt", "", {

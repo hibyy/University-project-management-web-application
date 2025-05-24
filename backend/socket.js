@@ -30,7 +30,7 @@ function initSocket(server) {
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       socket.userId = decoded.userId;
-      socket.userRole = decoded.role || "unknown"; // Ajouter le rôle si disponible
+      socket.userRole = decoded.role || "unknown";
       next();
     } catch (err) {
       next(new Error("Authentication error"));
@@ -101,7 +101,7 @@ function initSocket(server) {
 
     socket.on("disconnect", (reason) => {
       userSockets.delete(socket.userId.toString());
-      console.log("User disconnected:", socket.userId, "Reason:", reason);
+      // console.log("User disconnected:", socket.userId, "Reason:", reason);
     });
 
     socket.on("error", (error) => {
