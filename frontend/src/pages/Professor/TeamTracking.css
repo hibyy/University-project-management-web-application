@@ -177,9 +177,37 @@ align-items: center;}
     width: 91.5%;
     padding: 1rem 2rem;
    }
+   .add-feedback input{
+    height: 15px;
+    line-height: 28px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    outline: none;
+    font-family:"Inria Sans", serif ;
+    margin-bottom: 10px;
+    margin-left: 4px;
+    background-color: #E7E8EB;
+    color: #112b3c;
+    transition: .3s ease;
+    width: 91.5%;
+    padding: 1rem 2rem;
+    cursor: pointer;
+   }
    .add-feedback .addfbtn{
     position: fixed;
     margin-top: 64px;
+    margin-left: 46%;
+    background-color: #ff6000;
+    border: none;
+    font-family:"Inria Sans", serif ;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+   }
+   .add-feedback .adddbtn{
+    position: fixed;
+    margin-top: 8px;
     margin-left: 46%;
     background-color: #ff6000;
     border: none;

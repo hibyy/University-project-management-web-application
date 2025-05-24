@@ -3,7 +3,7 @@ import Header from '../../components/Header';
 import axios from 'axios';
 import User from '../../images/User.png';
 import { useEffect,useState } from 'react';
-import { AddFeedbackIcon, CancelAddArrow, GoBackCircle, NoFeedbackYet, NoScheduleYet } from '../../icons/projectIcons';
+import { AddDocumentIcon, AddFeedbackIcon, CancelAddArrow, GoBackCircle, NoFeedbackYet, NoScheduleYet, NotAvailableYet } from '../../icons/projectIcons';
 import { useNavigate } from 'react-router-dom';
 import { AddSchedule, AddTaskIcon } from '../../icons/projectIcons';
 import SidebarByUser from '../../components/SidebarByUser';
@@ -16,28 +16,24 @@ import Feedback from '../../components/Feedback';
 import Document from '../../components/Document';
 export default function TeamTracking() {
     const [side, setSide] = useState("Schedules");
-    const [showAddSchedule, setShowAddSchedule] = useState(false);
     const [scheduleLoading, setScheduleLoading] = useState(true);
-    const [meetingType, setMeetingType] = useState("ONLINE");
-    const [meetingTitle, setMeetingTitle] = useState("");
-    const [meetingDate, setMeetingDate] = useState("");
-    const [meetingTime, setMeetingTime] = useState("");
-    const [meetingDuration, setMeetingDuration] = useState("");
-    const [meetingLocation, setMeetingLocation] = useState(null);
-    const [meetingLink, setMeetingLink] = useState(null);
-    const page=("Tracking Team 10");
     const [appointments, setAppointments] = useState([]);
-    const [scheduleError, setScheduleError] = useState(null);
     const [showAddFeedback, setShowAddFeedback] = useState(false);
     const [remarkInput, setRemarkInput] = useState("");
-    const [showAddTask, setShowAddTask] = useState(false);
-    const [taskDescription, setTaskDescription] = useState("");
-    const [taskDeadline, setTaskDeadline] = useState("");
     const token = localStorage.getItem('token');
+    const [showAddDoc,setShowAddDoc]=useState(false);
     const [tasks, setTasks] = useState([]);
+    const project = JSON.parse(localStorage.getItem("project"));
+    const [selectedFile, setSelectedFile] = useState(null);
+
     const [livrables, setLivrables] = useState([]);
     const [livrablesLoading, setLivrablesLoading] = useState(true);
-
+    const [nom, setNom] = useState("");
+    const [newDocument,setNewDocument]=useState(null);
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        setSelectedFile(file);
+      };
 
      const [user, setUser] = useState(null);
        const navigate=useNavigate();
@@ -45,61 +41,42 @@ export default function TeamTracking() {
         setSide(newSection);
        if(newSection === "Schedules") { navigate(`/Student/Tracking`);}else{ navigate(`/Student/Tracking/${newSection}`);}
       }
-      // api to create a new schedule
-      const CreateSchedule = async (appointmentData, projectId) => {
-        try {
-          const response = await axios.post(
-            `http://localhost:3000/createAppointment/${projectId}`,
-            {
-              ...appointmentData,
-              date: appointmentData.date.split('T')[0], // Send date only
-            },
-            {
-              withCredentials: true,
-              headers: {
-                'Content-Type': 'application/json',
-              }
-            }
-          );
-          return response.data.data;
-        } catch (error) {
-          console.error("Error details:", error.response?.data || error.message);
-          throw error;
-        }
-      };
-
+      
+      
       
       // api to get feedbacks by project id
       const [remarks, setRemarks] = useState([]);
       const [feedbacksLoading, setFeedbacksLoading] = useState(true);
-      const project = JSON.parse(localStorage.getItem("project"));
 
-    
-      useEffect(() => {
-        const fetchRemarks = async () => {
-          if (!project?.id) return;
+
+       useEffect(() => {
+              const fetchRemarks = async () => {
+                if (!project?.id) return;
+            
+                try {
+                  const response = await axios.get(
+                    `http://localhost:3000/getAllRemarks/${project.id}`,
+                    { withCredentials: true }
+                  );
+            
+                  // Sort remarks by createdAt descending (newest first)
+                  const sortedRemarks = response.data.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                  setRemarks(sortedRemarks);
+                  setFeedbacksLoading(false);
+                  console.log("Fetched remarks:", sortedRemarks);
+                } catch (err) {
+                  console.log(err.response?.data?.message || "Failed to fetch remarks");
+                  setFeedbacksLoading(false);
+                } finally {
+                  setFeedbacksLoading(false);
+                }
+              };
+            
+              fetchRemarks();
+            }, [project?.id]);
+
       
-          try {
-            const response = await axios.get(
-              `http://localhost:3000/getAllRemarks/${project.id}`,
-              { withCredentials: true }
-            );
       
-            // Sort remarks by createdAt descending (newest first)
-            const sortedRemarks = response.data.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-            setRemarks(sortedRemarks);
-            setFeedbacksLoading(false);
-            console.log("Fetched remarks:", sortedRemarks);
-          } catch (err) {
-            console.log(err.response?.data?.message || "Failed to fetch remarks");
-            setFeedbacksLoading(false);
-          } finally {
-            setFeedbacksLoading(false);
-          }
-        };
-      
-        fetchRemarks();
-      }, [project?.id]);
       
 
       const handleAddRemark = async () => {
@@ -107,7 +84,7 @@ export default function TeamTracking() {
       
         try {
           const response = await axios.post(
-            `http://localhost:3000/addRemark/${project.id}`,
+            `http://localhost:3000/addRemark/${project?.id}`,
             { remark: remarkInput },
             {
               withCredentials: true,
@@ -132,7 +109,7 @@ export default function TeamTracking() {
           if (!project?.id) return;
           try {
             const response = await axios.get(
-              `http://localhost:3000/getLivrables/${project.id}`,
+              `http://localhost:3000/getLivrables/${project?.id}`,
               { withCredentials: true }
             );
             setLivrables(response.data);
@@ -177,75 +154,8 @@ export default function TeamTracking() {
     function capitalizeFirstLetter(string) {
       return string.charAt(0).toUpperCase() + string.slice(1);
     }
-    const handleAddSchedule = async () => {
-      const project = JSON.parse(localStorage.getItem("project"));
-      
-      // Format time to HH:MM if needed
-      const formattedTime = meetingTime.includes(':') ? meetingTime : `${meetingTime}:00`;
+
     
-      const newAppointment = {
-        titre: meetingTitle,
-        date: meetingDate, // YYYY-MM-DD format
-        heure: formattedTime, // HH:MM format
-        salle: meetingType === "ONLINE" ? meetingLink : meetingLocation,
-        duration: meetingDuration + " min", 
-        status: "UPCOMING",
-        type: meetingType,
-      };
-    
-      try {
-        const created = await CreateSchedule(newAppointment, project.id);
-        setAppointments(prev => [...prev, created]);
-        resetForm();
-      } catch (error) {
-        setScheduleError(error.response?.data?.message || error.message);
-      }
-    };
-    const handleAddTask = async () => {
-      try {
-        const project = JSON.parse(localStorage.getItem("project"));
-        
-        if (!taskDescription.trim()) {
-          alert("Please enter a task description");
-          return;
-        }
-    
-        if (!taskDeadline) {
-          alert("Please select a deadline");
-          return;
-        }
-    
-        const taskData = {
-          description: taskDescription,
-          deadline: new Date(taskDeadline).toISOString(),
-          status: "TODO"
-        };
-    
-        const response = await axios.post(
-          `http://localhost:3000/createTask/${project.id}`,
-          taskData,
-          {
-            withCredentials: true,
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`,
-            },
-          }
-        );
-    
-        // Add the new task to the state
-        setTasks(prevTasks => [...prevTasks, response.data]);
-        
-        // Reset form
-        setTaskDescription("");
-        setTaskDeadline("");
-        setShowAddTask(false);
-        
-      } catch (error) {
-        console.error("Error:", error.response?.data || error.message);
-        alert(`Error: ${error.response?.data?.message || "Failed to add task"}`);
-      }
-    };
 
     useEffect(() => {
       const fetchTasks = async () => {
@@ -271,17 +181,7 @@ export default function TeamTracking() {
       fetchTasks();
     }, [token]);
 
-    const resetForm = () => {
-      setShowAddSchedule(false);
-      setMeetingTitle("");
-      setMeetingDate("");
-      setMeetingTime("");
-      setMeetingDuration("");
-      setMeetingLink("");
-      setMeetingLocation("");
-      setMeetingType("ONLINE");
-      setScheduleError(null);
-    };
+  
     
     
         
@@ -323,14 +223,61 @@ export default function TeamTracking() {
           
             return () => clearInterval(interval);
           }, [appointments]);
+          const handleUpload = async () => {
+            if (!selectedFile) {
+              // Affiche un message d’erreur dans l’interface plutôt que dans une alerte
+              console.warn("Aucun fichier sélectionné");
+              return;
+            }
+          
+            const formData = new FormData();
+            formData.append("fichier", selectedFile);
+            formData.append("nom", nom); // si tu veux nommer le fichier manuellement
+          
+            try {
+              const response = await axios.post(
+                `http://localhost:3000/deposerLivrable/${project.id}`,
+                formData,
+                {
+                  headers: {
+                    "Content-Type": "multipart/form-data",
+                    Authorization: `Bearer ${token}`, // si nécessaire
+                  },
+                  withCredentials: true,
+                }
+              );
+          
+              const livrable = response.data.data;
+          
+              console.log("Succès dépôt :", livrable);
+          
+              // Ajout du document dans l’interface
+              setNewDocument(
+                <Document
+                  key={livrable.id}
+                  id={livrable.id}
+                  name={livrable.nom}
+                  document={livrable.fichier}
+                  role="student"
+                  status={livrable.status || "PENDING"}
+                />
+              );
+              setShowAddDoc(false);
+              setNewDocument(null);
+            } catch (error) {
+              console.error("Erreur lors de l'upload :", error);
+              // Tu peux ici gérer un message d’erreur UI si tu veux
+            }
+          };
+          
           
     return(
     <div className="admincontainer">
         <SidebarByUser role="etudiant"/>
        <div className="adminwrapper">
         <div className="adwrapper">
-            <Header page={page} userrole="Student" username={user?.nom + " " + user?.prenom}/>
-            <div className="trackteamcontent">
+            <Header page="Tracking" userrole="Student" username={user?.nom + " " + user?.prenom}/>
+         {project?  <div className="trackteamcontent">
             <div className="trackingside">
                 <TrackBar setPage={handleTrackSectionClick} page={side}/>
                 <div className="trackhead">
@@ -341,23 +288,17 @@ export default function TeamTracking() {
                       {side==="Documents" && "Shared Files"}
                       
                     </p>
-                     {side==="Schedules" && 
-                    <button className='add-button' onClick={()=> setShowAddSchedule(true)}><AddSchedule/> Add Schedule</button>
-                }
+                 
                 
-                 { side==="Feedbacks" && 
+                {(side==="Documents" && user.chefEquipe) && 
 (<>{
-  showAddFeedback ? 
-  <button className='cancel-add-button' onClick={()=> setShowAddFeedback(false)}><CancelAddArrow/>Cancel Add</button>
+  showAddDoc ? 
+  <button className='cancel-add-button' onClick={()=> setShowAddDoc(false)}><CancelAddArrow/>Cancel Add</button>
 : 
-<button className='add-button' onClick={()=> setShowAddFeedback(true)}><AddFeedbackIcon/> Add Feedback</button>
+<button className='add-button' onClick={()=> setShowAddDoc(true)}><AddDocumentIcon/> Add Docement</button>
 
 }</>)                 }
-                 {side === "Tasks" && 
-                  <button className='add-button' onClick={() => setShowAddTask(true)}>
-                    <AddTaskIcon/> Add New Task
-                  </button>
-                }
+                
                 </div>
                 
                 {side==="Schedules" && (
@@ -379,7 +320,7 @@ export default function TeamTracking() {
                       {appointments.map((appointment, index) => (
                       <ScheduleCard
                         key={index}
-                        projectId={project.id}
+                        projectId={project?.id}
                         id={appointment.id}
                         type={appointment.type}
                         title={appointment.titre}
@@ -392,86 +333,7 @@ export default function TeamTracking() {
                     ))}
                     </div>}</>
                 }
-                {showAddSchedule && (
-                  <div className="doyouwant" onClick={() => setShowAddSchedule(false)}>
-                    <div className="add-schedule" onClick={(e) => e.stopPropagation()}>
-                      <label>Meeting Type:</label>
-                      <select value={meetingType} onChange={(e) => setMeetingType(e.target.value)}>
-                        <option value="ONLINE">Online</option>
-                        <option value="ONSITE">Onsite</option>
-                      </select>
-                      <label>Title:</label>
-
-                      <input 
-                    type="text" 
-                    placeholder="Enter Title"
-                    value={meetingTitle} 
-                    onChange={(e) => setMeetingTitle(e.target.value)} 
-                    />
-                    <label>Date:</label>
-                      <input 
-                        type="date"
-                        value={meetingDate}
-                        onChange={(e) => setMeetingDate(e.target.value)}
-                        required
-                      />
-                      <div className="time">
-                        <div className="hour">
-                        <label>time:</label>
-                        <input 
-                          type="time"
-                          value={meetingTime}
-                          onChange={(e) => setMeetingTime(e.target.value)}
-                          placeholder="Enter Time" 
-                        />
-                      </div>
-                        <div className="duration">
-                        <label>Duration (min):</label>
-                        <input
-                          type="number"
-                          value={meetingDuration}
-                          onChange={(e) => setMeetingDuration(e.target.value)}
-                          min="15"
-                          required
-                        />
-                          </div>
-
-                          </div>
-
-           
-
-                            {(meetingType === "ONLINE") && (
-                              <>
-                                <label>Link:</label>
-                                <input
-                        type="url"
-                        value={meetingLink}
-                        placeholder="Enter Meeting Link"
-                        onChange={(e) => setMeetingLink(e.target.value)}
-                        required
-                      />
-                              </>
-                            )}
-                            {(meetingType === "ONSITE") && (
-                              <>
-                        <label>Location:</label>
-                        <input
-                      type="text"
-                      placeholder="Enter Location"
-                      value={meetingLocation}
-                      onChange={(e) => setMeetingLocation(e.target.value)}
-                    />
-                      </>
-                    )}
-            <div style={{color:'red', textAlign:'center', fontSize: '14px', margin: '5px 0'}}>{scheduleError}</div>
-
-            <div className="yesno">
-              <button className="cancel" onClick={() => setShowAddSchedule(false)}>Cancel</button>
-              <button className="yes" onClick={handleAddSchedule}>Add</button>
-            </div>
-          </div>
-        </div>
-      )}
+        
                 </>
 
                    
@@ -486,28 +348,7 @@ export default function TeamTracking() {
       tasks={tasks} 
       setTasks={setTasks}
     />
-    {showAddTask && (
-      <div className="doyouwant" onClick={() => setShowAddTask(false)}>            <div className="add-schedule" onClick={(e) => e.stopPropagation()}>
-              <label>Task Description:</label>
-              <input
-                type="text"
-                value={taskDescription}
-                onChange={(e) => setTaskDescription(e.target.value)}
-                placeholder="Enter Task"
-              />
-              <label>Deadline:</label>
-              <input
-                type="date"
-                value={taskDeadline}
-                onChange={(e) => setTaskDeadline(e.target.value)}
-              />
-              <div className="yesno">
-                <button className="cancel" onClick={() => setShowAddTask(false)}>Cancel</button>
-                <button className="yes" onClick={handleAddTask}>Add Task</button>
-              </div>
-            </div>
-          </div>
-        )}
+  
       </>
     )}
 {side === "Feedbacks" &&
@@ -522,13 +363,7 @@ export default function TeamTracking() {
     </div>
          </div>
          : remarks.length === 0 ? <> 
-         {showAddFeedback ?  (
-  <div className='add-feedback'>
-   <textarea name="feedback" id="feedback" placeholder='Write your feeback here' value={remarkInput} onChange={(e) => setRemarkInput(e.target.value)}></textarea>
-   <button className='addfbtn' onClick={handleAddRemark}>Add</button>
-  </div>) : 
-   <div className='no-data-yet'><NoFeedbackYet/></div>
-   } </>:<div className='feedbacks-list'>
+        <div className='no-data-yet'><NoFeedbackYet/></div> </>:<div className='feedbacks-list'>
          {showAddFeedback && (
   <div className='add-feedback'>
    <textarea name="feedback" id="feedback" placeholder='Write your feeback here' value={remarkInput} onChange={(e) => setRemarkInput(e.target.value)}></textarea>
@@ -538,8 +373,8 @@ export default function TeamTracking() {
             <Feedback
               key={index}
               feedback={feedback.contenu}
-              nom={user.nom}
-              prenom={user.prenom}
+              nom={project.Encadrant?.nom}
+              prenom={project.Encadrant?.prenom}
               date={feedback.createdAt}
               picture={User} // Assuming you have a default user image
             />
@@ -555,15 +390,62 @@ export default function TeamTracking() {
           <div></div><div></div><div></div><div></div>
         </div>
       </div>
-    ) : livrables.length === 0 ? (
-      <div className='no-data-yet'><NoScheduleYet /></div>
-    ) : (<div className='documents-list'>
+    ) : livrables.length === 0 ? <> 
+    {showAddDoc ?  (
+ <div className="add-feedback">
+ <input
+   type="text"
+   readOnly
+   value={selectedFile ? selectedFile.name : ""}
+   placeholder="Select file"
+   onClick={() => document.getElementById("hiddenFileInput").click()}
+   className="file-display-input"
+ />
+
+ <input
+   type="file"
+   id="hiddenFileInput"
+   style={{ display: "none" }}
+   onChange={(e) => setSelectedFile(e.target.files[0])}
+ />
+
+ <button className="adddbtn" onClick={handleUpload}>
+   Add
+ </button>
+</div>) : 
+<div className='no-data-yet'><NoScheduleYet/></div>
+} </>: (<div className='documents-list'>
+    {showAddDoc && (
+  <div className="add-feedback">
+    <input
+      type="text"
+      readOnly
+      value={selectedFile ? selectedFile.name : ""}
+      placeholder="Select file"
+      onClick={() => document.getElementById("hiddenFileInput").click()}
+      className="file-display-input"
+    />
+
+    <input
+      type="file"
+      id="hiddenFileInput"
+      style={{ display: "none" }}
+      onChange={(e) => setSelectedFile(e.target.files[0])}
+    />
+
+    <button className="adddbtn" onClick={handleUpload}>
+      Add
+    </button>
+  </div>
+)}
+       {newDocument}
       {livrables.map((livrable, index) => (
         <Document
           key={index}
           id={livrable.id}
           name={livrable.nom}
           document={livrable.fichier} 
+          role="student"
           status={livrable.status || "PENDING"} // Adjust based on DB schema
         />
       ))} <div style={{marginBottom: '12rem'}}></div></div>
@@ -579,7 +461,8 @@ export default function TeamTracking() {
                 <p>Project Informations</p>
                 <ProjectTeam team={true} />
             </div>
-            </div>
+            </div>: <div style={{display: 'flex' , alignItems: 'center' , justifyContent : 'center' , width :'100%', height :'78vh'
+            }}><NotAvailableYet/></div>}
           
         </div>
         </div> 

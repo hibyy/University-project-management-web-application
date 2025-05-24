@@ -575,7 +575,7 @@ exports.minMaxMembers = async (req, res) => {
 
 // gestion des etudiants sans equipe by admin
 
-// Get students without team
+// Get students without team          :DONE
 exports.getStudentsWithoutTeam = async (req, res) => {
   try {
     const students = await prisma.etudiant.findMany({
@@ -604,10 +604,15 @@ exports.getStudentsWithoutTeam = async (req, res) => {
   }
 };
 
-// Affect student to team by admin
+// Affect student to team by admin    : DONE
 exports.affectStudentToTeam = async (req, res) => {
   try {
+    console.log('Request Body:', req.body); // Log the incoming request body
+
     const { studentId, equipeId } = req.body;
+
+    console.log('Parsed studentId:', studentId); // Log parsed studentId
+    console.log('Parsed equipeId:', equipeId); // Log parsed equipeId
 
     // Validation des données
     if (!studentId || !equipeId) {
@@ -625,7 +630,7 @@ exports.affectStudentToTeam = async (req, res) => {
       });
     }
 
-    dent = await prisma.etudiant.findUnique({
+    const student = await prisma.etudiant.findUnique({
       where: { id: studentIdInt },
       select: {
         id: true,
@@ -827,6 +832,8 @@ exports.createTeamByAdmin = async (req, res) => {
   }
 };
 
+
+/// DONE
 exports.getEquipeById = async (req, res) => {
   try {
     // Récupération de l'ID de l'équipe à partir des paramètres de la requête

@@ -251,9 +251,13 @@ exports.login = async (req, res) => {
       return res.status(401).json({ error: "Mot de passe incorrect" });
     }
 
-    const token = jwt.sign({ userId: user.id, role ,equipeId: user.equipeId }, JWT_SECRET, {
-      expiresIn: "2h",
-    });
+    const token = jwt.sign(
+      { userId: user.id, role, equipeId: user.equipeId },
+      JWT_SECRET,
+      {
+        expiresIn: "2h",
+      }
+    );
 
     const cookieOptions = {
       httpOnly: true,
@@ -280,7 +284,9 @@ exports.login = async (req, res) => {
 
 
 
+
 //DECONNEXION                  : DONE
+
 
 exports.logout = (req, res) => {
   res.cookie("jwt", "", {

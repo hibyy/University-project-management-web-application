@@ -2,35 +2,40 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import './StudentList.css';
 import userimage from '../images/User.png';
-import { OrangeCircleIcon, BlueCircleIcon, MoreIcon } from '../icons/projectIcons';
+import { OrangeCircleIcon, BlueCircleIcon } from '../icons/projectIcons';
+import { useNavigate } from 'react-router-dom';
 
 const StudentList = () => {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchStudents = async () => {
+    const fetchStudentsWithoutTeam = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await axios.get(`${process.env.REACT_APP_API_URL}etudiants`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          
-        console.log('Fetched students:', response.data.students); // Debugging log
+        const response = await axios.get(`${process.env.REACT_APP_API_URL}admin/students-without-team`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        console.log('API Response:', response.data); // Debugging log
         if (response.data && response.data.students) {
           setStudents(response.data.students);
         } else {
           console.warn('No students data found in response:', response.data);
         }
       } catch (error) {
-        console.error('Error fetching students:', error);
+        console.error('Error fetching students without team:', error);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchStudents();
+    fetchStudentsWithoutTeam();
   }, []);
+
+  const handleAffectToTeam = (studentId) => {
+    navigate(`/affect-student-to-team/${studentId}`);
+  };
 
   if (loading) {
     return <div>Loading...</div>;
@@ -69,6 +74,9 @@ const StudentList = () => {
             <div className="actions">
               <button>View</button>
               <button>Edit</button>
+              {!student.team && (
+                <button onClick={() => handleAffectToTeam(student.id)}>Affect to Team</button>
+              )}
             </div>
           </div>
         ))}

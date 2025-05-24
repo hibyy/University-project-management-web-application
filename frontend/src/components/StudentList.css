@@ -56,18 +56,21 @@
 .studentlistcontainer .student .profile {
     display: flex;
     align-items: center;
+    width: 40%; /* Adjust this as needed */
+    min-width: 300px; /* Ensures the profile section has a minimum width */
 }
 
 .studentlistcontainer .student .profile img {
     width: 50px;
     height: 50px;
-    margin-left: 0;
-    margin-right: 10px;
+    margin-right: 15px; /* Increased margin for better spacing */
+    flex-shrink: 0; /* Prevents image from shrinking */
 }
 
 .studentlistcontainer .student .profile .info {
     display: flex;
     flex-direction: column;
+    width: 100%;
 }
 
 .studentlistcontainer .student .profile .info span {

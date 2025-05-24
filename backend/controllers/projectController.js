@@ -27,7 +27,6 @@ exports.getMyProjects = async (req, res) => {
                 prenom: true,
                 profileImageUrl: true,
                 chefEquipe: true,
-                
               },
             },
           },
@@ -64,7 +63,7 @@ exports.createAppointment = async (req, res) => {
     if (!titre || !date || !heure || !salle || !duration) {
       return res.status(400).json({
         message: "Missing required fields",
-        required: ["titre", "date", "heure", "salle", "duration"]
+        required: ["titre", "date", "heure", "salle", "duration"],
       });
     }
 
@@ -76,7 +75,7 @@ exports.createAppointment = async (req, res) => {
     if (type && !validTypes.includes(type)) {
       return res.status(400).json({
         message: "Invalid meeting type",
-        validTypes
+        validTypes,
       });
     }
 
@@ -95,14 +94,13 @@ exports.createAppointment = async (req, res) => {
 
     return res.status(201).json({
       status: "success",
-      data: rdv
+      data: rdv,
     });
-
   } catch (error) {
     console.error("Error creating appointment:", error);
     return res.status(500).json({
       message: "Failed to create appointment",
-      error: process.env.NODE_ENV === "development" ? error.message : undefined
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };
@@ -505,3 +503,96 @@ exports.updateLivrableStatus = asyncHandler(async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 });
+
+//get projet ta3 letudiant connecte
+
+exports.getProjetEtudiant = async (req, res) => {
+  try {
+    console.log("getProjetEtudiant called");
+
+    const { userId } = req.user;
+    console.log("User ID:", userId);
+
+    const etudiant = await prisma.etudiant.findUnique({
+      where: { id: userId },
+      include: {
+        equipe: {
+          include: {
+            projet: {
+              include: {
+                Sujet: true,
+                Encadrant: true,
+                Equipe: {
+                  include: {
+                    etudiants: true,
+                  },
+                },
+                livrables: true,
+                rendezVous: true,
+                remarques: true,
+                tasks: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    console.log("Etudiant found:", etudiant);
+
+    if (!etudiant) {
+      return res.status(404).json({ message: "Étudiant introuvable" });
+    }
+
+    if (!etudiant.equipe) {
+      return res.status(404).json({ message: "Étudiant sans équipe assignée" });
+    }
+
+    // equipe found, but project may be null
+    if (!etudiant.equipe.projet) {
+      return res.status(200).json({
+        status: "success",
+        message: "Équipe sans projet assigné",
+        data: {
+          etudiant: {
+            id: etudiant.id,
+            nom: etudiant.nom,
+            prenom: etudiant.prenom,
+            email: etudiant.email,
+          },
+          equipe: {
+            id: etudiant.equipe.id,
+            niveau: etudiant.equipe.niveau,
+            specialite: etudiant.equipe.specialite,
+            skillsRequired: etudiant.equipe.skillsRequired,
+            status: etudiant.equipe.status,
+            minMembers: etudiant.equipe.minMembers,
+            maxMembers: etudiant.equipe.maxMembers,
+            // no project data here
+          },
+          projet: null,
+        },
+      });
+    }
+
+    // Return full project data with team and student info
+    return res.status(200).json({
+      status: "success",
+      data: {
+        etudiant: {
+          id: etudiant.id,
+          nom: etudiant.nom,
+          prenom: etudiant.prenom,
+          email: etudiant.email,
+        },
+        equipe: etudiant.equipe,
+        projet: etudiant.equipe.projet,
+      },
+    });
+  } catch (error) {
+    console.error("Erreur lors de la récupération du projet de l'étudiant:", error);
+    return res.status(500).json({ message: "Erreur serveur" });
+  }
+};
+
+

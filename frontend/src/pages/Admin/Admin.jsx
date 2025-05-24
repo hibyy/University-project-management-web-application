@@ -1,4 +1,5 @@
 import './Admin.css';
+import './MinMaxForm.css'; // Add a new CSS file for styling the form
 import Header from '../../components/Header';
 import SidebarByUser from '../../components/SidebarByUser';
 import { useEffect, useState } from 'react';
@@ -22,6 +23,10 @@ export default function Admin() {
     teachers: false,
     companies: false
   });
+  const [minMembers, setMinMembers] = useState('');
+  const [maxMembers, setMaxMembers] = useState('');
+  const [niveau, setNiveau] = useState('');
+  const [formMessage, setFormMessage] = useState('');
 
   const baseURL = process.env.REACT_APP_API_URL;
 
@@ -95,6 +100,28 @@ export default function Admin() {
       ...prev,
       [listType]: !prev[listType]
     }));
+  };
+
+  const handleMinMaxSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem('token');
+      console.log('Request Payload:', { minMembers, maxMembers, niveau });
+      console.log('Authorization Token:', token);
+      const response = await axios.put(
+        `${baseURL}minMaxMembers`,
+        { minMembers: parseInt(minMembers, 10), maxMembers: parseInt(maxMembers, 10), niveau },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      console.log('Response:', response.data);
+      setFormMessage(response.data.message);
+      setSuccessMessage('Min/Max members updated successfully!');
+    } catch (error) {
+      console.error('Error Response:', error.response);
+      setFormMessage(error.response?.data?.error || 'An error occurred.');
+    }
   };
 
   return (
@@ -171,6 +198,43 @@ export default function Admin() {
               </div>
             </div>
           )}
+
+          <div className="min-max-form cool-ui">
+            <h2>Set Min/Max Members</h2>
+            <form onSubmit={handleMinMaxSubmit}>
+              <div className="form-group">
+                <label htmlFor="niveau">Niveau:</label>
+                <input
+                  id="niveau"
+                  type="text"
+                  value={niveau}
+                  onChange={(e) => setNiveau(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="minMembers">Min Members:</label>
+                <input
+                  id="minMembers"
+                  type="number"
+                  value={minMembers}
+                  onChange={(e) => setMinMembers(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="maxMembers">Max Members:</label>
+                <input
+                  id="maxMembers"
+                  type="number"
+                  value={maxMembers}
+                  onChange={(e) => setMaxMembers(e.target.value)}
+                  required
+                />
+              </div>
+              <button className="submit-btn" type="submit">Submit</button>
+            </form>
+          </div>
         </div>
       </div>
     </div>
