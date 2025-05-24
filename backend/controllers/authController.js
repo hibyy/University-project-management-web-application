@@ -391,7 +391,6 @@ exports.forgotPassword = async (req, res) => {
 
     // Générer l'URL de réinitialisation
     const resetUrl = `http://localhost:3000/reset-password?token=${token}`;
-    ;
     console.log(resetUrl);
 
     // Envoyer l'email
@@ -483,7 +482,7 @@ exports.resetPassword = async (req, res, next) => {
   }
 };
 
-//generer mot de passe aleatoire        : DONE 
+//generer mot de passe aleatoire        : DONE
 exports.generateRandomPassword = () => {
   const characters =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
