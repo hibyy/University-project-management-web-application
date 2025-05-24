@@ -58,16 +58,80 @@ export default function Admin() {
             setLoading(false);
         }
     };
-    
+    function getRole(role){
+     if (role==="entreprise"){
+        return "Company"
+     } else  if (role==="enseignant"){
+        return "Professor"
+     } else if (role==="etudiant"){
+        return "Student"
+     } else if (role==="admin"){
+        return "Admin"
+     } else {
+        return "No role"
+     }
+    }
     function handlegoback(){
         setAddcompanypage(false);
         setError("");
     }
+
+    const [users, setUsers] = useState([]);
+    const [loadingUsers, setLoadingUsers] = useState(true);
+
+    useEffect(() => {
+        const fetchUsers = async () => {
+            try {
+                const token = localStorage.getItem('token'); // Retrieve token from localStorage
+
+                if (!token) {
+                    console.error('No token found in localStorage');
+                    setError('Authentication token is missing. Please log in again.');
+                    setLoadingUsers(false);
+                    return;
+                }
+
+                console.log('Sending token:', token); // Debugging log for token
+
+                const response = await axios.get('http://localhost:3000/utilisateurs', {
+                    headers: {
+                        Authorization: `Bearer ${token}` // Include token in Authorization header
+                    },
+                    withCredentials: true // Ensure cookies are sent with the request
+                });
+
+                if (response.status === 200) {
+                    console.log('Users fetched successfully:', response.data); // Debugging log for success
+                    setUsers(response.data); // Set the fetched users in state
+                } else {
+                    console.error('Unexpected response status:', response.status);
+                    setError('Failed to fetch users. Please try again later.');
+                }
+            } catch (err) {
+                if (err.response?.status === 401) {
+                    console.error('Unauthorized access:', err.response.data); // Debugging log for 401 error
+                    setError('Unauthorized access. Please log in again.');
+                } else {
+                    console.error('Error fetching users:', err.response?.data || err.message); // Debugging log for other errors
+                    setError('Failed to fetch users. Please try again later.');
+                }
+            } finally {
+                setLoadingUsers(false);
+            }
+        };
+
+        fetchUsers();
+    }, []);
+
+    useEffect(() => {
+        console.log('Users state updated:', users); // Debugging log for users state
+    }, [users]);
+
     let content;
     if (addcompanypage){
       content=(
         <>
-        <Header page="Add Company Account" userrole="Admin" username={user?.nom + " " + user?.prenom}/>
+        <Header page="Projects" userrole="Admin" username={user?.nom + " " + user?.prenom} />
         <div className="addfromcontainer">
             {showFirst ? (
                 <div className="form">
@@ -111,14 +175,33 @@ export default function Admin() {
       );  
     } else { 
         content=(<>
-        <Header page="Accounts" userrole="Admin" username="Imane Meksali"/>
+        <Header page="Accounts" userrole="Admin" username={user?.nom + " " + user?.prenom} />
             <Search page="Accounts" setAddcompanypage={setAddcompanypage} setShowFilter={setShowFilter} />
-            <AccountsListHeader/>
-            <Account role="Student" isActive={true}/>
-            <Account role="Admin" isActive={false}/>
-            <Account role="Professor" isActive={true}/>
-            <Account role="Student" isActive={true}/>
-            <Account role="Company" isActive={false}/>
+            <AccountsListHeader />
+            <div className="accounts-list">
+                {loadingUsers ? (
+                   <div className="adminpload"><div className="loader">
+                   <div></div>
+                   <div></div>
+                   <div></div>
+                   <div></div>
+                 </div></div>
+                ) : error ? (
+                    <div>{error}</div>
+                ) : users.length === 0 ? (
+                    <div>No users found.</div>
+                ) : (
+                    users.map((user, index) => (
+                        <Account
+                            key={index}
+                            role={getRole(user.role)}
+                            isActive={true}
+                            name={`${user.nom} ${user.prenom || ''}`}
+                            email={user.email}
+                        />
+                    ))
+                )}
+            </div>
             </>
 );
     }

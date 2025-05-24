@@ -240,7 +240,7 @@ exports.getAllRemarks = async (req, res) => {
     return res.status(500).json({ message: "Internal server error" });
   }
 };
-
+//linked
 //deposer un livrable (chef dequipe)
 exports.deposerLivrable = async (req, res) => {
   try {
@@ -503,12 +503,15 @@ exports.updateLivrableStatus = asyncHandler(async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 });
-
+//linked
 //get projet ta3 letudiant connecte
 
 exports.getProjetEtudiant = async (req, res) => {
   try {
+    console.log("getProjetEtudiant called");
+
     const { userId } = req.user;
+    console.log("User ID:", userId);
 
     const etudiant = await prisma.etudiant.findUnique({
       where: { id: userId },
@@ -535,21 +538,61 @@ exports.getProjetEtudiant = async (req, res) => {
       },
     });
 
-    if (!etudiant || !etudiant.equipe || !etudiant.equipe.projet) {
-      return res
-        .status(404)
-        .json({ message: "Aucun projet trouvé pour cet étudiant" });
+    console.log("Etudiant found:", etudiant);
+
+    if (!etudiant) {
+      return res.status(404).json({ message: "Étudiant introuvable" });
     }
 
+    if (!etudiant.equipe) {
+      return res.status(404).json({ message: "Étudiant sans équipe assignée" });
+    }
+
+    // equipe found, but project may be null
+    if (!etudiant.equipe.projet) {
+      return res.status(200).json({
+        status: "success",
+        message: "Équipe sans projet assigné",
+        data: {
+          etudiant: {
+            id: etudiant.id,
+            nom: etudiant.nom,
+            prenom: etudiant.prenom,
+            email: etudiant.email,
+          },
+          equipe: {
+            id: etudiant.equipe.id,
+            niveau: etudiant.equipe.niveau,
+            specialite: etudiant.equipe.specialite,
+            skillsRequired: etudiant.equipe.skillsRequired,
+            status: etudiant.equipe.status,
+            minMembers: etudiant.equipe.minMembers,
+            maxMembers: etudiant.equipe.maxMembers,
+            // no project data here
+          },
+          projet: null,
+        },
+      });
+    }
+
+    // Return full project data with team and student info
     return res.status(200).json({
       status: "success",
-      data: etudiant.equipe.projet,
+      data: {
+        etudiant: {
+          id: etudiant.id,
+          nom: etudiant.nom,
+          prenom: etudiant.prenom,
+          email: etudiant.email,
+        },
+        equipe: etudiant.equipe,
+        projet: etudiant.equipe.projet,
+      },
     });
   } catch (error) {
-    console.error(
-      "Erreur lors de la récupération du projet de l'étudiant:",
-      error
-    );
+    console.error("Erreur lors de la récupération du projet de l'étudiant:", error);
     return res.status(500).json({ message: "Erreur serveur" });
   }
 };
+
+

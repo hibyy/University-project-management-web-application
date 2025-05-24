@@ -3,7 +3,7 @@ const prisma = new PrismaClient();
 
 //LES AFFICHAGES SONT POUR LES FILTRES + D'AUTRES UTILISATIONS FUTURES
 
-//affichage liste des etudiants
+//affichage liste des etudiants                :DONE
 exports.afficherEtudiants = async (req, res) => {
   try {
     const etudiants = await prisma.etudiant.findMany({
@@ -28,7 +28,7 @@ exports.afficherEtudiants = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
-//affichage liste des enseignants
+//affichage liste des enseignants              :DONE
 exports.afficherEnseignants = async (req, res) => {
   try {
     const enseignants = await prisma.enseignant.findMany({
@@ -54,7 +54,7 @@ exports.afficherEnseignants = async (req, res) => {
   }
 };
 
-//affichage liste entreprises
+//affichage liste entreprises                   :DONE
 exports.afficherEntreprises = async (req, res) => {
   try {
     const entreprises = await prisma.entreprise.findMany({
@@ -79,7 +79,7 @@ exports.afficherEntreprises = async (req, res) => {
   }
 };
 
-//afficher tous les utilisateurs
+//afficher tous les utilisateurs                :DONE
 exports.afficherUtilisateurs = async (req, res) => {
   try {
     const etudiants = await prisma.etudiant.findMany({

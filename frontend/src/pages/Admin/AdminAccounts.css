@@ -106,3 +106,42 @@ justify-content: space-between;
     color: red;
     font-family:"Inria Sans", serif; 
 }
+
+/* Ensure the header is always visible when scrolling */
+.header-container {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: #fff; /* Match the background color of the header */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Optional: Add a shadow for better visibility */
+}
+
+/* Ensure parent containers do not interfere with sticky positioning */
+.admincontainer {
+    overflow: visible;
+}
+.adminwrapper {
+    overflow: visible;
+}
+
+/* Minimalistic modern UI for the accounts list */
+.accounts-list {
+    max-height: 60vh; /* Limit the height for scrolling */
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 10px 0; /* Add vertical padding only */
+    background-color: transparent; /* Transparent background for a clean look */
+}
+
+.accounts-list::-webkit-scrollbar {
+    width: 6px; /* Slim scrollbar */
+}
+
+.accounts-list::-webkit-scrollbar-thumb {
+    background-color: #ff6000; /* Highlight color */
+    border-radius: 3px; /* Rounded scrollbar */
+}
+
+.accounts-list::-webkit-scrollbar-track {
+    background-color: transparent; /* Transparent track */
+}

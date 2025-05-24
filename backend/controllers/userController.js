@@ -2,7 +2,7 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 const path = require("path");
 const fs = require("fs");
-
+//linked
 exports.updateProfile = async (req, res) => {
   try {
     const userId = parseInt(req.user.userId);

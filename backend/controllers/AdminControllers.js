@@ -2,7 +2,7 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 const asyncHandler = require("express-async-handler");
 const sendEmail = require("../outilles/email");
-
+//linked
 const getSujets = asyncHandler(async (req, res) => {
   const sujets = await prisma.Sujet.findMany();
   res.json(sujets);
@@ -158,7 +158,7 @@ const affecterSujetsAleatoirement = asyncHandler(async (req, res) => {
     await prisma.$disconnect();
   }
 });
-
+/// DONE
 const assignEnseignantToEntrepriseSujet = async (req, res) => {
   try {
     const { enseignantId, sujetId } = req.body;

@@ -1,10 +1,14 @@
 import './Admin.css';
+import './MinMaxForm.css'; // Add a new CSS file for styling the form
 import Header from '../../components/Header';
 import SidebarByUser from '../../components/SidebarByUser';
 import { useEffect, useState } from 'react';
 import InfoCard from '../../components/InfoCard';
 import SuccMsg from '../../components/SuccMsg';
 import axios from 'axios';
+import StudentList from '../../components/StudentList';
+import TeacherList from '../../components/TeacherList';
+import CompanyList from '../../components/CompanyList';
 
 export default function Admin() {
   const [user, setUser] = useState(null);
@@ -14,6 +18,15 @@ export default function Admin() {
     teachers: 0,
     companies: 0,
   });
+  const [showList, setShowList] = useState({
+    students: false,
+    teachers: false,
+    companies: false
+  });
+  const [minMembers, setMinMembers] = useState('');
+  const [maxMembers, setMaxMembers] = useState('');
+  const [niveau, setNiveau] = useState('');
+  const [formMessage, setFormMessage] = useState('');
 
   const baseURL = process.env.REACT_APP_API_URL;
 
@@ -26,32 +39,23 @@ export default function Admin() {
   const fetchCounts = async () => {
     try {
       const token = localStorage.getItem('token');
-      
-      // Fetch students count
-      const studentsRes = await axios.get(`${baseURL}liste-etudiants`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      
-      // Fetch teachers count
-      const teachersRes = await axios.get(`${baseURL}liste-enseignants`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      
-      // Fetch companies count
-      const companiesRes = await axios.get(`${baseURL}liste-entreprises`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+
+      const [studentsRes, teachersRes, companiesRes] = await Promise.all([
+        axios.get(`${baseURL}count-students`, { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get(`${baseURL}count-teachers`, { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get(`${baseURL}count-companies`, { headers: { Authorization: `Bearer ${token}` } })
+      ]);
 
       setCounts({
         students: studentsRes.data.count || 0,
         teachers: teachersRes.data.count || 0,
         companies: companiesRes.data.count || 0,
       });
-      
     } catch (error) {
-      console.error('Erreur lors du chargement des comptes:', error);
+      console.error('Error loading counts:', error);
     }
   };
+
   const handleUpload = async (role) => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -64,13 +68,13 @@ export default function Admin() {
       const formData = new FormData();
       formData.append('file', file);
 
-      const endpoint =
-        role === 'Students'
-          ? `${baseURL}liste-etudiants`
-          : role === 'Teachers'
-          ? `${baseURL}liste-enseignants`
-          : '';
+      const endpointMap = {
+        'Students': `${baseURL}liste-etudiants`,
+        'Teachers': `${baseURL}liste-enseignants`,
+        'Companies': `${baseURL}liste-entreprises`
+      };
 
+      const endpoint = endpointMap[role];
       if (!endpoint) return alert('Unsupported role');
 
       try {
@@ -82,13 +86,42 @@ export default function Admin() {
           withCredentials: true,
         });
         setSuccessMessage(res.data.message);
-        fetchCounts(); // Refresh counts after upload
+        fetchCounts();
       } catch (err) {
-        alert('Erreur: ' + (err.response?.data?.error || err.message));
+        alert('Error: ' + (err.response?.data?.error || err.message));
       }
     };
 
     input.click();
+  };
+
+  const toggleList = (listType) => {
+    setShowList(prev => ({
+      ...prev,
+      [listType]: !prev[listType]
+    }));
+  };
+
+  const handleMinMaxSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem('token');
+      console.log('Request Payload:', { minMembers, maxMembers, niveau });
+      console.log('Authorization Token:', token);
+      const response = await axios.put(
+        `${baseURL}minMaxMembers`,
+        { minMembers: parseInt(minMembers, 10), maxMembers: parseInt(maxMembers, 10), niveau },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      console.log('Response:', response.data);
+      setFormMessage(response.data.message);
+      setSuccessMessage('Min/Max members updated successfully!');
+    } catch (error) {
+      console.error('Error Response:', error.response);
+      setFormMessage(error.response?.data?.error || 'An error occurred.');
+    }
   };
 
   return (
@@ -109,26 +142,98 @@ export default function Admin() {
             username={user?.nom + ' ' + user?.prenom}
           />
 
-          {/* Top Info Cards */}
           <div className="Info-cards-row">
             <InfoCard
               title="Students"
               value={counts.students}
-              buttons={['Upload List', 'Student to team', 'View Teams']}
+              buttons={['Upload List', 'View List']}
               onUpload={() => handleUpload('Students')}
+              onView={() => toggleList('students')}
             />
             <InfoCard
               title="Teachers"
               value={counts.teachers}
-              buttons={['Upload List', 'Student to team', 'View Teams']}
+              buttons={['Upload List', 'View List']}
               onUpload={() => handleUpload('Teachers')}
+              onView={() => toggleList('teachers')}
             />
             <InfoCard
               title="Companies"
               value={counts.companies}
-              buttons={['Upload List', 'Student to team']}
+              buttons={['Upload List', 'View List']}
               onUpload={() => handleUpload('Companies')}
+              onView={() => toggleList('companies')}
             />
+          </div>
+
+          {showList.students && (
+            <div className="modal-overlay" onClick={() => toggleList('students')}>
+              <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                <span className="modal-close" onClick={() => toggleList('students')}>
+                  &times;
+                </span>
+                <StudentList />
+              </div>
+            </div>
+          )}
+
+          {showList.teachers && (
+            <div className="modal-overlay" onClick={() => toggleList('teachers')}>
+              <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                <span className="modal-close" onClick={() => toggleList('teachers')}>
+                  &times;
+                </span>
+                <TeacherList />
+              </div>
+            </div>
+          )}
+
+          {showList.companies && (
+            <div className="modal-overlay" onClick={() => toggleList('companies')}>
+              <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                <span className="modal-close" onClick={() => toggleList('companies')}>
+                  &times;
+                </span>
+                <CompanyList />
+              </div>
+            </div>
+          )}
+
+          <div className="min-max-form cool-ui">
+            <h2>Set Min/Max Members</h2>
+            <form onSubmit={handleMinMaxSubmit}>
+              <div className="form-group">
+                <label htmlFor="niveau">Niveau:</label>
+                <input
+                  id="niveau"
+                  type="text"
+                  value={niveau}
+                  onChange={(e) => setNiveau(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="minMembers">Min Members:</label>
+                <input
+                  id="minMembers"
+                  type="number"
+                  value={minMembers}
+                  onChange={(e) => setMinMembers(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="maxMembers">Max Members:</label>
+                <input
+                  id="maxMembers"
+                  type="number"
+                  value={maxMembers}
+                  onChange={(e) => setMaxMembers(e.target.value)}
+                  required
+                />
+              </div>
+              <button className="submit-btn" type="submit">Submit</button>
+            </form>
           </div>
         </div>
       </div>
