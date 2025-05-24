@@ -158,7 +158,7 @@ const affecterSujetsAleatoirement = asyncHandler(async (req, res) => {
     await prisma.$disconnect();
   }
 });
-
+/// DONE
 const assignEnseignantToEntrepriseSujet = async (req, res) => {
   try {
     const { enseignantId, sujetId } = req.body;
