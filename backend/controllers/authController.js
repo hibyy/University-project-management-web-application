@@ -13,6 +13,7 @@ const upload = multer({ dest: "uploads/" });
 
 //console.log(bcrypt.hashSync("admin", 10));
 
+//LISTE DES ETUDIANTS          : DONE
 
 //RESET PASSWORD (et connexion directement)               : NOT MY WORK
 exports.resetPassword = async (req, res, next) => {
@@ -141,7 +142,7 @@ exports.listeEtudiants = async (req, res) => {
                     : null,
                   chefEquipe: etudiant.chefEquipe === "false",
                   niveau: etudiant.niveau.toString(),
-                  specialite: etudiant.specialite || "none",
+                  specialite: etudiant.specialite || null,
                 },
               });
               addedCount++;
@@ -463,7 +464,6 @@ exports.forgotPassword = async (req, res) => {
 
     // Générer l'URL de réinitialisation
     const resetUrl = `http://localhost:3000/reset-password?token=${token}`;
-    ;
     console.log(resetUrl);
 
     // Envoyer l'email
@@ -481,7 +481,7 @@ exports.forgotPassword = async (req, res) => {
 };
 
 
-//generer mot de passe aleatoire        : DONE 
+//generer mot de passe aleatoire        : DONE
 exports.generateRandomPassword = () => {
   const characters =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -493,7 +493,7 @@ exports.generateRandomPassword = () => {
   return password;
 };
 
-//envoie et creation des donnees de l'entreprise pour sa cnx        : DONE
+//envoie et creation des donnees de l'entreprise pour sa cnx
 exports.createEntreprise = async (req, res) => {
   try {
     const { nom, email } = req.body;

@@ -567,9 +567,7 @@ exports.leaveTeam = async (req, res) => {
     res.status(500).json({success: false, message: "Server error." });
   }
 };
-
-
-///// DONE
+//linked
 exports.getTeams = async (req, res) => {
   try {
     const { niveau, specialite } = req.query;

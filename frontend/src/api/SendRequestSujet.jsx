@@ -1,19 +1,19 @@
 import axios from "axios";
 
+// sendSujetRequest.js
 export const sendSujetRequest = async (sujetId) => {
-  try {
-    const response = await axios.post(
-      "http://localhost:3000/api/demandes/send", 
-      { sujetId },
-      {
-        withCredentials: true, 
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    throw error.response?.data || { error: "Échec de l'envoi de la demande." };
-  }
+  const token = localStorage.getItem("token"); // 🔐 JWT from localStorage
+
+  const response = await axios.post(
+    "http://localhost:3000/api/demandes/send",
+    { sujetId },
+    {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`, // ✅ Token passed correctly
+      },
+    }
+  );
+
+  return response.data;
 };

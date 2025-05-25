@@ -376,7 +376,8 @@ export default function TeamTracking() {
               nom={project.Encadrant?.nom}
               prenom={project.Encadrant?.prenom}
               date={feedback.createdAt}
-              picture={User} // Assuming you have a default user image
+              picture={User}
+              role="student" 
             />
           ))} <div style={{marginBottom: '12rem'}}></div>
          </div> }</>

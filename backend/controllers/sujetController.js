@@ -2,7 +2,7 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
 const bcrypt = require("bcrypt");
-
+//linked
 // FUNCTION POUR DEPOSER UN SUJET--ZEDT F SCHEMA A MODEL TA3 USER PSQ 7TAJIT LE ROLE
 exports.deposerSujet = async (req, res) => {
   try {
@@ -157,7 +157,7 @@ exports.deposerSujet = async (req, res) => {
     });
   }
 };
-
+//linked
 // FUNTION T3 SUPPRESSION
 exports.deleteSujet = async (req, res) => {
   const { id } = req.params;
@@ -226,6 +226,7 @@ exports.deleteSujet = async (req, res) => {
     res.status(500).json({ error: "Erreur serveur" });
   }
 };
+//linked
 // Récupérer tous les sujets (BAYNAA)
 exports.getSujets = async (req, res) => {
   try {
@@ -246,6 +247,7 @@ exports.getSujets = async (req, res) => {
     res.status(500).json({ error: "Erreur serveur" });
   }
 };
+//linked
 //afficher un sujet par un  enseignant or une entreprise specifier
 exports.getMySujets = async (req, res) => {
   const userId = req.user?.userId;
@@ -334,7 +336,7 @@ exports.getSujetById = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
+//linked (need fix f file f front)
 // MISE A JOUR
 exports.updateSujet = async (req, res) => {
   const { id } = req.params;

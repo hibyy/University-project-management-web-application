@@ -128,8 +128,8 @@ justify-content: space-between;
 .accounts-list {
     max-height: 60vh; /* Limit the height for scrolling */
     overflow-y: auto;
+    scrollbar-width: none;
     padding: 10px 0; /* Add vertical padding only */
-    border-bottom: 1px solid #ddd; /* Subtle bottom border for separation */
     background-color: transparent; /* Transparent background for a clean look */
 }
 

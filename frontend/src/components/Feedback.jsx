@@ -1,7 +1,7 @@
 import { ThreeDots } from '../icons/projectIcons';
 import './Feedback.css';
 
-export default function Feedback({ feedback,nom,prenom,picture,date }) {
+export default function Feedback({ feedback,nom,prenom,picture,date,role}) {
     function timeAgo(dateString) {
         const now = new Date();
         const date = new Date(dateString);
@@ -38,7 +38,7 @@ export default function Feedback({ feedback,nom,prenom,picture,date }) {
                 <p>{nom} {prenom}</p>
                 <span>{dateago}</span>
                 </div>
-                <ThreeDots/>
+               {role==="professor" && <ThreeDots/>}
 
                </div>
                 <div className="feedback-content">
