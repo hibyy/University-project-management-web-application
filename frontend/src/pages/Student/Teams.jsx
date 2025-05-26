@@ -433,14 +433,14 @@ const TeamCard = ({
             {processedMembers.length > 0 ? (
               processedMembers.map((member) => (
                 <span
-  key={member.id}
-  className={`avatar-link ...`}
-  style={{ cursor: 'pointer' }}
-  onClick={() => {
-    setSelectedMember(member);
-    setShowMemberPopup(true);
-  }}
->
+                  key={member.id}
+                  className={`avatar-link ...`}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    setSelectedMember(member);
+                    setShowMemberPopup(true);
+                  }}
+                >
                   <span className={`avatar ${member.isLeader ? 'avatar-gold' : ''}`}>
                     {member.avatarUrl ? (
                       <img src={member.avatarUrl} alt={member.name} />

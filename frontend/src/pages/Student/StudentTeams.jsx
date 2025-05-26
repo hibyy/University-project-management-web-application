@@ -7,6 +7,8 @@ import TeamCard from '../../pages/Student/Teams';
 import axios from 'axios';
 import { TeamsEmptyIcon } from '../../icons/projectIcons';
 import NewLeaderModal from '../../components/NewLeaderModal';
+import SuccMsg from '../../components/SuccMsg';
+import ConfirmMsg from '../../components/ConfirmMsg';
 
 const api = axios.create({
   baseURL: process.env.REACT_APP_API_URL,
@@ -22,6 +24,8 @@ export default function StudentTeams() {
   const [loading, setLoading] = useState(true);
   const [showLeaderModal, setShowLeaderModal] = useState(false);
   const [teamMembersForModal, setTeamMembersForModal] = useState([]);
+  const [successMsg, setSuccessMsg] = useState('');
+  const [confirmMessage, setConfirmMessage] = useState(null);
   
   useEffect(() => {
     const fetchData = async () => {
@@ -266,179 +270,156 @@ const handleTeamCreated = (newTeam) => {
     }
   };
   const handleDeleteTeam = async (teamId) => {
-    if (!window.confirm("Are you sure you want to delete this team?")) return;
+    setConfirmMessage({
+      message: "Are you sure you want to delete this team?",
+      onConfirm: async () => {
+        try {
+          // Call API to delete first
+          const response = await api.delete(`/delete/${teamId}`, {
+            headers: { 
+              Authorization: `Bearer ${localStorage.getItem('token')}` 
+            }
+          });
   
-    try {
-      // Call API to delete first
-      const response = await api.delete(`/delete/${teamId}`, {
-        headers: { 
-          Authorization: `Bearer ${localStorage.getItem('token')}` 
-        }
-      });
-  
-      // Verify successful response
-      if (!response.data.success) {
-        throw new Error(response.data.error || "Deletion failed on server");
-      }
-  
-      // Only update state after successful deletion
-      setAllTeams(prev => prev.filter(t => t.id !== teamId));
-  
-      // Clean up user data if it was their team
-      if (userTeamId === teamId) {
-        localStorage.removeItem("equipeId");
-        localStorage.removeItem("chefEquipe");
-        localStorage.removeItem("teamStatus");
-        setUserTeamId(null);
-        setUserRole('student');
-        
-        // Refresh user data
-        const userRes = await api.get('/user/profile');
-        setUser(userRes.data.user);
-        localStorage.setItem("user", JSON.stringify(userRes.data.user));
-      }
-  
-      console.log("Team deleted successfully:", response.data.message);
-      
-    } catch (error) {
-      console.error("Delete failed:", {
-        message: error.message,
-        response: error.response?.data,
-        config: error.config
-      });
-      
-      // Only show error if it wasn't a 404 (not found) which might mean already deleted
-      if (!error.response || error.response.status !== 404) {
-        alert(error.response?.data?.error || error.message || "Failed to delete team");
-      }
-      
-      // Instead of trying to reload all teams, just revert the optimistic update
-      // by triggering a refetch of all teams data
-      try {
-        const teamsResponse = await api.get('/teams', {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          // Verify successful response
+          if (!response.data.success) {
+            throw new Error(response.data.error || "Deletion failed on server");
           }
-        });
-        
-        const baseUrl = "http://localhost:3000";
-        const formattedTeams = teamsResponse.data.teams.filter(team => team && team.id).map(team => ({
-          id: team.id,
-          name: team.nom || `Team ${team.id}`,
-          status: team.status,
-          skills: team.skillsRequired || [],
-          members: [
-            ...(team.chefEquipe ? [{
-              id: team.chefEquipe.id,
-              nom: team.chefEquipe.nom,
-              prenom: team.chefEquipe.prenom,
-              chefEquipe: true,
-              email: team.chefEquipe.email,
-              skills: team.chefEquipe.skills,
-              profileImageUrl: team.chefEquipe.profileImageUrl,
-              name: `${team.chefEquipe.nom} ${team.chefEquipe.prenom}`,
-              role: 'Team Leader',
-              avatarUrl: team.chefEquipe.profileImageUrl 
-                ? baseUrl + team.chefEquipe.profileImageUrl 
-                : `https://ui-avatars.com/api/?name=${team.chefEquipe.nom}+${team.chefEquipe.prenom}`
-            }] : []),
-            ...(team.membres?.map(member => ({
-              id: member.id,
-              nom: member.nom,
-              prenom: member.prenom,
-              chefEquipe: false,
-              email: member.email,
-              skills: member.skills,
-              profileImageUrl: member.profileImageUrl,
-              name: `${member.nom} ${member.prenom}`,
-              role: 'Member',
-              avatarUrl: member.profileImageUrl ? baseUrl + member.profileImageUrl : 
-                `https://ui-avatars.com/api/?name=${member.nom}+${member.prenom}`
-            })) || [])
-          ]
-        }));
-        
-        setAllTeams(formattedTeams);
-      } catch (fetchError) {
-        console.error("Failed to reload teams:", fetchError);
-      }
-    }
+  
+          // Only update state after successful deletion
+          setAllTeams(prev => prev.filter(t => t.id !== teamId));
+  
+          // Clean up user data if it was their team
+          if (userTeamId === teamId) {
+            localStorage.removeItem("equipeId");
+            localStorage.removeItem("chefEquipe");
+            localStorage.removeItem("teamStatus");
+            setUserTeamId(null);
+            setUserRole('student');
+          }
+
+          // Refetch teams filtered by specialite and niveau
+          const storedUser = JSON.parse(localStorage.getItem("user"));
+          const teamsResponse = await api.get('/teams', {
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
+            params: {
+              niveau: storedUser.niveau,
+              specialite: storedUser.specialite !== 'none' ? storedUser.specialite : undefined
+            }
+          });
+
+          const baseUrl = "http://localhost:3000";
+          const formattedTeams = teamsResponse.data.teams.filter(team => team && team.id).map(team => ({
+            id: team.id,
+            name: team.nom || `Team ${team.id}`,
+            status: team.status,
+            skills: team.skillsRequired || [],
+            members: [
+              ...(team.chefEquipe ? [{
+                id: team.chefEquipe.id,
+                nom: team.chefEquipe.nom,
+                prenom: team.chefEquipe.prenom,
+                chefEquipe: true,
+                email: team.chefEquipe.email,
+                skills: team.chefEquipe.skills,
+                profileImageUrl: team.chefEquipe.profileImageUrl,
+                name: `${team.chefEquipe.nom} ${team.chefEquipe.prenom}`,
+                role: 'Team Leader',
+                avatarUrl: team.chefEquipe.profileImageUrl 
+                  ? baseUrl + team.chefEquipe.profileImageUrl 
+                  : `https://ui-avatars.com/api/?name=${team.chefEquipe.nom}+${team.chefEquipe.prenom}`
+              }] : []),
+              ...(team.membres?.map(member => ({
+                id: member.id,
+                nom: member.nom,
+                prenom: member.prenom,
+                chefEquipe: false,
+                email: member.email,
+                skills: member.skills,
+                profileImageUrl: member.profileImageUrl,
+                name: `${member.nom} ${member.prenom}`,
+                role: 'Member',
+                avatarUrl: member.profileImageUrl ? baseUrl + member.profileImageUrl : 
+                  `https://ui-avatars.com/api/?name=${member.nom}+${member.prenom}`
+              })) || [])
+            ]
+          }));
+
+          setAllTeams(formattedTeams);
+
+          console.log("Team deleted successfully:", response.data.message);
+        } catch (error) {
+          console.error("Delete failed:", {
+            message: error.message,
+            response: error.response?.data,
+            config: error.config
+          });
+
+          if (!error.response || error.response.status !== 404) {
+            alert(error.response?.data?.error || error.message || "Failed to delete team");
+          }
+        }
+      },
+      onCancel: () => setConfirmMessage(null),
+    });
   };
 
   const handleQuitTeam = async (teamId) => {
     try {
-      const confirmLeave = window.confirm("Are you sure you want to leave this team?");
-      if (!confirmLeave) return;
-
-      let response;
-      let newLeaderId = null;
-
-      if (userRole === 'leader') {
-        const team = allTeams.find(t => t.id === teamId);
-        const otherMembers = team.members.filter(m => m.id !== user?.id && !m.chefEquipe);
-
-        if (otherMembers.length > 0) {
-          setTeamMembersForModal(otherMembers);
-          setShowLeaderModal(true);
-          return; // Wait for modal confirmation
-        } else {
-          response = await api.post('/leave', {}, {
-            headers: {
-              'Authorization': `Bearer ${localStorage.getItem('token')}`
+      const currentTeam = allTeams.find(t => t.id === teamId);
+      
+      // If user is leader and there are other members, show leader selection modal
+      if (userRole === 'leader' && currentTeam.members.length > 1) {
+        const otherMembers = currentTeam.members.filter(m => m.id !== user?.id);
+        setTeamMembersForModal(otherMembers);
+        setShowLeaderModal(true);
+        return; // Exit early, let modal handle the rest
+      }
+  
+      setConfirmMessage({
+        message: "Are you sure you want to leave the team?",
+        onConfirm: async () => {
+          try {
+            const response = await api.post('/leave', {}, {
+              headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+              }
+            });
+  
+            if (response.status !== 200) {
+              throw new Error(response.data?.message || "Failed to leave team");
             }
-          });
-        }
-      } else {
-        response = await api.post('/leave', {}, {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
+  
+            // Update local state and storage
+            updateUserAndTeamState(teamId, currentTeam);
+  
+            // Refresh user data
+            await refreshUserData();
+  
+            setSuccessMsg("You have successfully left the team.");
+          } catch (error) {
+            console.error("Error leaving team:", error);
+            const errorMessage = error.response?.data?.message || 
+                                error.response?.data?.error || 
+                                error.message || 
+                                "An unexpected error occurred.";
+            alert(errorMessage);
           }
-        });
-      }
-
-      if (!response || response.status !== 200) {
-        throw new Error(response?.data?.message || "Failed to leave team");
-      }
-
-      localStorage.removeItem("equipeId");
-      localStorage.removeItem("chefEquipe");
-      localStorage.removeItem("teamStatus");
-      setUserTeamId(null);
-      setUserRole('student');
-
-      setAllTeams(prevTeams => {
-        const updatedTeams = prevTeams.map(team => {
-          if (team.id === teamId) {
-            const updatedMembers = team.members.filter(member => member.id !== user?.id);
-            return {
-              ...team,
-              members: updatedMembers
-            };
-          }
-          return team;
-        });
-        return updatedTeams.filter(team => team.id !== teamId || team.members.length > 0);
+        },
+        onCancel: () => setConfirmMessage(null),
       });
-
-      const userRes = await api.get('/user/profile');
-      setUser(userRes.data.user);
-      localStorage.setItem("user", JSON.stringify(userRes.data.user));
-
-      alert("You have successfully left the team.");
     } catch (error) {
       console.error("Error leaving team:", error);
-
-      // Handle cases where error.response or error.response.status is undefined
-      const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || "An unexpected error occurred.";
-
-      if (error.response?.status && error.response.status !== 200) {
-        alert(errorMessage);
-      } else if (!error.response) {
-        alert("An unexpected error occurred. Please try again later.");
-      }
+      const errorMessage = error.response?.data?.message || 
+                          error.response?.data?.error || 
+                          error.message || 
+                          "An unexpected error occurred.";
+      alert(errorMessage);
     }
   };
-
+  
   const handleModalConfirm = async (selectedLeaderId) => {
     setShowLeaderModal(false);
     try {
@@ -447,48 +428,87 @@ const handleTeamCreated = (newTeam) => {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
       });
-
+  
       if (response.status !== 200) {
         throw new Error(response.data?.message || "Failed to leave team");
       }
-
-      localStorage.removeItem("equipeId");
-      localStorage.removeItem("chefEquipe");
-      localStorage.removeItem("teamStatus");
-      setUserTeamId(null);
-      setUserRole('student');
-
-      setAllTeams(prevTeams => {
-        const updatedTeams = prevTeams.map(team => {
-          if (team.id === userTeamId) { // Use userTeamId instead of undefined teamId
-            const updatedMembers = team.members.filter(member => member.id !== user?.id);
-            return {
-              ...team,
-              members: updatedMembers.map(member => 
-                member.id === selectedLeaderId 
-                  ? { ...member, chefEquipe: true, role: 'Team Leader' } 
-                  : member
-              )
-            };
-          }
-          return team;
-        });
-        return updatedTeams.filter(team => team.id !== userTeamId || team.members.length > 0);
-      });
-
-      const userRes = await api.get('/user/profile');
-      setUser(userRes.data.user);
-      localStorage.setItem("user", JSON.stringify(userRes.data.user));
-
-      alert("You have successfully left the team.");
+  
+      // Update local state and storage
+      updateUserAndTeamState(userTeamId, allTeams.find(t => t.id === userTeamId));
+  
+      // Refresh user data
+      await refreshUserData();
+  
+      setSuccessMsg("You have successfully left the team and transferred leadership.");
     } catch (error) {
       console.error("Error leaving team:", error);
-      if (error.response?.status && error.response.status !== 200) {
-        alert(error.response?.data?.message || "Failed to leave team");
-      }
+      const errorMessage = error.response?.data?.message || 
+                          error.response?.data?.error || 
+                          error.message || 
+                          "Failed to leave team";
+      alert(errorMessage);
     }
   };
-
+  
+  // Helper function to update user and team state
+  const updateUserAndTeamState = (teamId, currentTeam) => {
+    // Remove team-related data from localStorage
+    localStorage.removeItem("equipeId");
+    localStorage.removeItem("chefEquipe");
+    localStorage.removeItem("teamStatus");
+    localStorage.removeItem("equipe");
+  
+    // Update the user object in localStorage
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    if (storedUser) {
+      const updatedUser = {
+        ...storedUser,
+        chefEquipe: false,
+        equipeId: null,
+        equipe: null
+      };
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      setUser(updatedUser);
+    }
+  
+    // Update state
+    setUserTeamId(null);
+    setUserRole('student');
+    
+    // Update teams list
+    setAllTeams(prevTeams => {
+      // If team has no members left after user leaves, remove it
+      if (currentTeam.members.length <= 1) {
+        return prevTeams.filter(t => t.id !== teamId);
+      }
+      
+      // Otherwise update the team with new leader if applicable
+      return prevTeams.map(team => {
+        if (team.id === teamId) {
+          // Remove the leaving user
+          const updatedMembers = team.members.filter(m => m.id !== user?.id);
+          return { ...team, members: updatedMembers };
+        }
+        return team;
+      });
+    });
+  };
+  
+  // Helper function to refresh user data
+  const refreshUserData = async () => {
+    try {
+      const userRes = await api.get('/user/profile');
+      const updatedUser = userRes.data.user;
+      
+      // Update user state
+      setUser(updatedUser);
+      
+      // Update localStorage
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+    } catch (error) {
+      console.error("Error refreshing user data:", error);
+    }
+  };
   return (
     <div className="admincontainer">
       <SidebarByUser role="etudiant" />
@@ -532,15 +552,20 @@ const handleTeamCreated = (newTeam) => {
                   onQuitTeam={isCurrentUserTeam ? handleQuitTeam : null}
                   
                 />
+                
               );
             })}
             
            
           </div> {!userTeamId && allTeams.filter(Boolean).length === 0 && (
-  <div className="no-teams-content">
-    <TeamsEmptyIcon />
-    </div>
-  )}</>}
+          <div className="no-teams-content">
+            <TeamsEmptyIcon />
+            </div>
+          )}</>}
+          <SuccMsg 
+  message={successMsg} 
+  onClose={() => setSuccessMsg('')}
+/>
         </div>
       </div>
       {showLeaderModal && (
@@ -550,6 +575,16 @@ const handleTeamCreated = (newTeam) => {
         onConfirm={handleModalConfirm}
       />
     )}
+    <ConfirmMsg 
+      message={confirmMessage?.message} 
+      onConfirm={async () => {
+        if (confirmMessage?.onConfirm) {
+          await confirmMessage.onConfirm();
+        }
+        setConfirmMessage(null); // Ensure the confirm message is cleared after confirmation
+      }} 
+      onCancel={() => setConfirmMessage(null)}
+    />
     </div>
   );
 }
