@@ -9,6 +9,7 @@ import { TeamsEmptyIcon } from '../../icons/projectIcons';
 import NewLeaderModal from '../../components/NewLeaderModal';
 import SuccMsg from '../../components/SuccMsg';
 import ConfirmMsg from '../../components/ConfirmMsg';
+import FailMsg from '../../components/FailMsg';
 
 const api = axios.create({
   baseURL: process.env.REACT_APP_API_URL,
@@ -26,6 +27,7 @@ export default function StudentTeams() {
   const [teamMembersForModal, setTeamMembersForModal] = useState([]);
   const [successMsg, setSuccessMsg] = useState('');
   const [confirmMessage, setConfirmMessage] = useState(null);
+  const [failMsg, setFailMsg] = useState('');
   
   useEffect(() => {
     const fetchData = async () => {
@@ -184,7 +186,7 @@ const handleTeamCreated = (newTeam) => {
   
       if (response.data.warning) {
         // Afficher un avertissement mais continuer
-        alert(response.data.warning);
+        setFailMsg(response.data.warning); // Display warning using FailMsg component
       }
 
       if (response.data.team) {
@@ -196,9 +198,19 @@ const handleTeamCreated = (newTeam) => {
           team.id === teamId ? {...team, status: response.data.team.status} : team
         ));
       }
+
+      if (response.data.error) {
+        setFailMsg(response.data.error); // Display the error message in red using FailMsg component
+      } else if (response.data.successMsg) {
+        setSuccessMsg(response.data.successMsg); // Display the success message using SuccMsg component
+      }
     } catch (error) {
       console.error("Error updating team status:", error);
-      alert(error.response?.data?.error || "Failed to update team status");
+      if (error.response?.data?.error) {
+        setFailMsg(error.response.data.error); // Display the error message in red using FailMsg component
+      } else {
+        setFailMsg("Failed to update team status"); // Fallback error message
+      }
     }
   };
 
@@ -241,7 +253,7 @@ const handleTeamCreated = (newTeam) => {
         status: error.response?.status
       });
       
-      alert(`Failed to update skills: ${error.response?.data?.error || error.message}`);
+      setFailMsg(`Failed to update skills: ${error.response?.data?.error || error.message}`); // Display error using FailMsg component
       return false;
     }
   };
@@ -259,14 +271,14 @@ const handleTeamCreated = (newTeam) => {
       });
   
       if (response.data.message) {
-        alert(response.data.message);
+        setSuccessMsg(response.data.message); // Display success message using SuccMsg component
       }
     } catch (error) {
       console.error("Error sending join request:", error);
       const errorMessage = error.response?.data?.message || 
                           error.response?.data?.error || 
                           "Failed to send join request";
-      alert(errorMessage);
+      setFailMsg(errorMessage); // Display error using FailMsg component
     }
   };
   const handleDeleteTeam = async (teamId) => {
@@ -357,9 +369,7 @@ const handleTeamCreated = (newTeam) => {
             config: error.config
           });
 
-          if (!error.response || error.response.status !== 404) {
-            alert(error.response?.data?.error || error.message || "Failed to delete team");
-          }
+          setFailMsg(error.response?.data?.error || error.message || "Failed to delete team"); // Display error using FailMsg component
         }
       },
       onCancel: () => setConfirmMessage(null),
@@ -392,7 +402,7 @@ const handleTeamCreated = (newTeam) => {
               throw new Error(response.data?.message || "Failed to leave team");
             }
   
-            // Update local state and storage
+            // Update state and storage
             updateUserAndTeamState(teamId, currentTeam);
   
             // Refresh user data
@@ -405,7 +415,7 @@ const handleTeamCreated = (newTeam) => {
                                 error.response?.data?.error || 
                                 error.message || 
                                 "An unexpected error occurred.";
-            alert(errorMessage);
+            setFailMsg(errorMessage); // Display error using FailMsg component
           }
         },
         onCancel: () => setConfirmMessage(null),
@@ -416,7 +426,7 @@ const handleTeamCreated = (newTeam) => {
                           error.response?.data?.error || 
                           error.message || 
                           "An unexpected error occurred.";
-      alert(errorMessage);
+      setFailMsg(errorMessage); // Display error using FailMsg component
     }
   };
   
@@ -446,7 +456,7 @@ const handleTeamCreated = (newTeam) => {
                           error.response?.data?.error || 
                           error.message || 
                           "Failed to leave team";
-      alert(errorMessage);
+      setFailMsg(errorMessage); // Display error using FailMsg component
     }
   };
   
@@ -584,6 +594,10 @@ const handleTeamCreated = (newTeam) => {
         setConfirmMessage(null); // Ensure the confirm message is cleared after confirmation
       }} 
       onCancel={() => setConfirmMessage(null)}
+    />
+    <FailMsg 
+      message={failMsg} 
+      onClose={() => setFailMsg('')}
     />
     </div>
   );

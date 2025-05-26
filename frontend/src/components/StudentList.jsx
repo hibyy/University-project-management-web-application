@@ -5,9 +5,15 @@ import userimage from '../images/User.png';
 import { OrangeCircleIcon, BlueCircleIcon } from '../icons/projectIcons';
 import { useNavigate } from 'react-router-dom';
 
-const StudentList = () => {
+const StudentList = (props) => {
+  const { minMaxConfig } = props;
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedStudents, setSelectedStudents] = useState([]);
+  const [teamLeader, setTeamLeader] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [filterNiveau, setFilterNiveau] = useState('');
+  const [filterSpecialite, setFilterSpecialite] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -17,11 +23,8 @@ const StudentList = () => {
         const response = await axios.get(`${process.env.REACT_APP_API_URL}admin/students-without-team`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        console.log('API Response:', response.data); // Debugging log
         if (response.data && response.data.students) {
           setStudents(response.data.students);
-        } else {
-          console.warn('No students data found in response:', response.data);
         }
       } catch (error) {
         console.error('Error fetching students without team:', error);
@@ -33,9 +36,101 @@ const StudentList = () => {
     fetchStudentsWithoutTeam();
   }, []);
 
-  const handleAffectToTeam = (studentId) => {
-    navigate(`/affect-student-to-team/${studentId}`);
+  useEffect(() => {
+    console.log('Students data:', students);
+  }, [students]);
+
+  useEffect(() => {
+    console.log('Received minMaxConfig:', minMaxConfig);
+  }, [minMaxConfig]);
+
+  const handleSelectStudent = (studentId) => {
+    setSelectedStudents((prev) =>
+      prev.includes(studentId)
+        ? prev.filter((id) => id !== studentId)
+        : [...prev, studentId]
+    );
   };
+
+  const handleCreateTeam = async () => {
+    if (!teamLeader) {
+      alert('Please select a team leader.');
+      return;
+    }
+
+    // Ensure all selected students have the same level and specialty
+    const selectedStudentDetails = students.filter((student) =>
+      selectedStudents.includes(student.id)
+    );
+
+    const niveau = selectedStudentDetails[0]?.niveau;
+    console.log('Selected niveau:', niveau);
+
+    const specialite = selectedStudentDetails[0]?.specialite;
+
+    const isValid = selectedStudentDetails.every(
+      (student) => student.niveau === niveau && student.specialite === specialite
+    );
+
+    if (!isValid) {
+      alert('All selected students must have the same level and specialty.');
+      return;
+    }
+
+    // Use min and max members from props
+    const { minMembers, maxMembers } = minMaxConfig[niveau] || { minMembers: 2, maxMembers: 6 };
+    console.log('Using minMembers:', minMembers, 'and maxMembers:', maxMembers);
+
+    if (selectedStudents.length < minMembers || selectedStudents.length > maxMembers) {
+      alert(`Team size must be between ${minMembers} and ${maxMembers} members.`);
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      console.log('Payload being sent to backend:', {
+        memberIds: selectedStudents,
+        leaderId: Number(teamLeader),
+        niveau,
+        specialite,
+        minMembers,
+        maxMembers,
+      });
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}admin/create-team`,
+        { memberIds: selectedStudents, leaderId: Number(teamLeader), niveau, specialite, minMembers, maxMembers },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      alert(response.data.message || 'Team created successfully!');
+      setSelectedStudents([]);
+      setTeamLeader(null);
+      setIsModalOpen(false);
+      // Refresh the student list
+      const updatedResponse = await axios.get(`${process.env.REACT_APP_API_URL}admin/students-without-team`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setStudents(updatedResponse.data.students || []);
+    } catch (error) {
+      console.error('Error creating team:', error);
+      alert('Failed to create team.');
+    }
+  };
+
+  const filteredStudents = students.filter((student) => {
+    // Filter by niveau if set
+    if (filterNiveau && student.niveau !== filterNiveau) return false;
+  
+    // Only apply specialite filter if niveau is 4 or 5 AND specialite filter is set
+    if ((filterNiveau === '4' || filterNiveau === '5') && filterSpecialite) {
+      // Case-insensitive comparison and handle null/undefined
+      if (!student.specialite || student.specialite.toUpperCase() !== filterSpecialite.toUpperCase()) {
+        return false;
+      }
+    }
+    return true;
+  });
 
   if (loading) {
     return <div>Loading...</div>;
@@ -48,10 +143,81 @@ const StudentList = () => {
   return (
     <div className="student-list">
       <h2>Student List</h2>
+      <div className="filters">
+        <label htmlFor="niveau">Filter by Niveau:</label>
+        <select
+          id="niveau"
+          value={filterNiveau}
+          onChange={(e) => setFilterNiveau(e.target.value)}
+        >
+          <option value="">All</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+
+        {(filterNiveau === '4' || filterNiveau === '5') && (
+          <>
+            <label htmlFor="specialite">Filter by Specialite:</label>
+            <select
+              id="specialite"
+              value={filterSpecialite}
+              onChange={(e) => setFilterSpecialite(e.target.value)}
+            >
+              <option value="">All</option>
+              {[...new Set(
+                students
+                  .filter(student => student.niveau === '4' || student.niveau === '5')
+                  .map(student => student.specialite)
+              )].filter(Boolean).map(spec => (
+                <option key={spec} value={spec}>{spec}</option>
+              ))}
+            </select>
+          </>
+        )}
+      </div>
+
+      <button
+        className="create-team-btn"
+        onClick={() => setIsModalOpen(true)}
+        disabled={selectedStudents.length === 0}
+      >
+        Create Team
+      </button>
+
+      {isModalOpen && (
+        <div className="modal">
+          <h3>Create Team</h3>
+          <p>Select a team leader:</p>
+          <select
+            value={teamLeader || ''}
+            onChange={(e) => setTeamLeader(e.target.value)}
+          >
+            <option value="" disabled>Select leader</option>
+            {selectedStudents.map((studentId) => {
+              const student = students.find((s) => s.id === studentId);
+              return (
+                <option key={studentId} value={studentId}>
+                  {student?.name}
+                </option>
+              );
+            })}
+          </select>
+          <button onClick={handleCreateTeam}>Confirm</button>
+          <button onClick={() => setIsModalOpen(false)}>Cancel</button>
+        </div>
+      )}
+
       <div className="studentlistcontainer">
-        {students.map((student, index) => (
+        {filteredStudents.map((student, index) => (
           <div className="student" key={index}>
             <div className="profile">
+              <input
+                type="checkbox"
+                checked={selectedStudents.includes(student.id)}
+                onChange={() => handleSelectStudent(student.id)}
+              />
               <img src={userimage} alt="userimage" />
               <div className="info">
                 <span><b>{student.name}</b></span>
@@ -69,13 +235,6 @@ const StudentList = () => {
                   <BlueCircleIcon />
                   <span>Inactive</span>
                 </>
-              )}
-            </div>
-            <div className="actions">
-              <button>View</button>
-              <button>Edit</button>
-              {!student.team && (
-                <button onClick={() => handleAffectToTeam(student.id)}>Affect to Team</button>
               )}
             </div>
           </div>

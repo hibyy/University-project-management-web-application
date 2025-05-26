@@ -455,7 +455,7 @@ const TeamCard = ({
                         {getInitials(member.name)}
                       </div>
                     )}
-                    {member.isCurrentUser && <span className="user-badge">Me</span>}
+                    {member.isCurrentUser && <span className="user-badge">**</span>}
                   </span>
                 </span>
               ))

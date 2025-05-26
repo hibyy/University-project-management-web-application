@@ -102,6 +102,8 @@ exports.createTeamByAdmin = async (req, res) => {
 };
 
 
+/// DONE
+
 exports.transferLeadership = async (req, res) => {
   try {
     const { userId } = req.user;

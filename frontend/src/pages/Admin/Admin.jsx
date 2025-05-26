@@ -172,7 +172,7 @@ export default function Admin() {
                 <span className="modal-close" onClick={() => toggleList('students')}>
                   &times;
                 </span>
-                <StudentList />
+                <StudentList minMaxConfig={{ niveau, minMembers, maxMembers }} />
               </div>
             </div>
           )}
