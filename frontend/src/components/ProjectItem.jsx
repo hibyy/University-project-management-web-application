@@ -592,12 +592,12 @@ const handleRefuse = async () => {
               </div>}
              
               
-              {chef && (<div className="choose-project">
+              {(chef && niveau!==3 ) &&  (<div className="choose-project">
              
 
              {requestbtn}
            </div>)}
-              {(!chef || ProjectItemClass==="bigprojectlistitemcontainer")  && (<div className="bywho">
+              {(!chef || niveau===3 || ProjectItemClass==="bigprojectlistitemcontainer")  && (<div className="bywho">
                   <p><b>By:{supervior}</b></p>
               </div>)}
               <div className="year">

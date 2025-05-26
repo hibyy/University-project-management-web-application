@@ -40,23 +40,24 @@ export default function StudentsProjects() {
     setNiveau(storedUser.niveau)
   }, []);
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        setIsLoading(true);
-        const data = await fetchSujetsDisponibles('',niveau);
-        console.log("Fetched sujets:", data);
-        setSujets(Array.isArray(data) ? data : data.sujets || []);
-
-        setIsLoading(false);
-      } catch (error) {
-        console.error("Failed to fetch sujets:", error);
-        setIsLoading(false);
-      }
+useEffect(() => {
+  async function fetchData() {
+    try {
+      setIsLoading(true);
+      // Pass the searchTitle and niveau to the API function
+      const data = await fetchSujetsDisponibles("", niveau);
+      // The backend returns { data: sujets }, so use data.data
+      setSujets(Array.isArray(data?.data) ? data.data : []);
+      setIsLoading(false);
+    } catch (error) {
+      console.error("Failed to fetch sujets:", error);
+      setIsLoading(false);
     }
+  }
 
-    fetchData();
-  }, []);
+  // Only fetch if niveau is set (not null)
+  if (niveau) fetchData();
+}, [searchTitle, niveau]);
 
   // Handle search navigation
   const handleSearch = (searchTerm) => {

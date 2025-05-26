@@ -173,7 +173,7 @@ const handleTeamCreated = (newTeam) => {
 };
 
 
-  const handleTeamStatusUpdate = async (teamId, newStatus) => {
+  const handleTeamStatusUpdate = async (teamId, newStatus,setSelectedStatus) => {
     try {
       const response = await api.put(`/updateEquipe/${teamId}`, {
         status: newStatus,
@@ -192,7 +192,7 @@ const handleTeamCreated = (newTeam) => {
       if (response.data.team) {
         setUserTeamStatus(response.data.team.status);
         localStorage.setItem("teamStatus", response.data.team.status);
-        
+        setSelectedStatus(response.data.team.status); // Update the selected status in the parent component if needed
         // Update the team in state
         setAllTeams(allTeams.map(team => 
           team.id === teamId ? {...team, status: response.data.team.status} : team
