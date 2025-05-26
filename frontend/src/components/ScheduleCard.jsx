@@ -3,7 +3,7 @@ import './ScheduleCard.css';
 import axios from 'axios';
 import { OnlineIcon, PresentialIcon } from '../icons/projectIcons';
 
-const ScheduleCard = ({id, type, title, date, time, duration, locationOrLink, status }) => {
+const ScheduleCard = ({id, type, title, date, time, duration, locationOrLink, status,role }) => {
   const [currentStatus, setCurrentStatus] = useState(status);
   const [showStatusOptions, setShowStatusOptions] = useState(false);
 
@@ -37,9 +37,11 @@ const ScheduleCard = ({id, type, title, date, time, duration, locationOrLink, st
   };
 
   const handleStatusClick = (e) => {
-    e.stopPropagation();
+   if(role==="professor"){
+     e.stopPropagation();
     e.preventDefault();
     setShowStatusOptions(!showStatusOptions);
+   }
   };
 
   return (

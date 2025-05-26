@@ -130,7 +130,7 @@ exports.updateAppointmentStatus = async (req, res) => {
   }
 };
 
-//update status ta3 task (chef dequipe)
+//update status ta3 task (chef dequipe) //linked
 exports.updateTaskStatus = async (req, res) => {
   try {
     const { projectId, taskId } = req.params;

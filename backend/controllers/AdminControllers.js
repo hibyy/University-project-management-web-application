@@ -54,7 +54,7 @@ const getAcceptedSujets = asyncHandler(async (req, res) => {
   const sujets = await prisma.Sujet.findMany({ where: { status: "accepted" } });
   res.json(sujets);
 });
-/// DONE
+
 const affecterSujetsAleatoirement = asyncHandler(async (req, res) => {
   try {
     // Récupérer tous les sujets acceptés de niveau 3

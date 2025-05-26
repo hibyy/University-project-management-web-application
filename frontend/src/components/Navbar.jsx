@@ -4,9 +4,7 @@ import Logo from "./Logo";
 export default function Navbar() {
   return (
     <>
-      <Link to="/chat" className="nav-link">
-        <i className="fas fa-comments"></i> Chat
-      </Link>
+      
       <div className="navbar">
         <div className="homelogo">
           <Logo theme={"dark"} />

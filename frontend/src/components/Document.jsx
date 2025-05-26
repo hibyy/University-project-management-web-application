@@ -34,7 +34,8 @@ import {
           if(role==="professor"){
             e.stopPropagation();
             e.preventDefault();
-            setShowStatusOptions(!showStatusOptions);}
+            setShowStatusOptions(!showStatusOptions);
+          }
         };
       
         const updateLivrableStatus = async (livrableId, newStatus) => {
@@ -86,7 +87,7 @@ import {
                     <div onClick={() => handleStatusChange(id, 'VALIDATED')}><ValidStatus/></div>
                     <div onClick={() => handleStatusChange(id, 'REJECTED')}><InValidStatus/></div>
                     <div onClick={() => handleStatusChange(id, 'NEEDS_IMPROVEMENT')}><ToImproveStatus/></div>
-""                  </div>
+                    </div>
                 )}
               </div>
             </div>

@@ -25,7 +25,14 @@ export default function TeamTracking() {
     const [meetingDuration, setMeetingDuration] = useState("");
     const [meetingLocation, setMeetingLocation] = useState(null);
     const [meetingLink, setMeetingLink] = useState(null);
-    const page=(<><GoBackCircle onClick={goback}/> Tracking Team 10</>);
+      const project = JSON.parse(localStorage.getItem("project"));
+
+     const page = (
+     
+     <>
+    <GoBackCircle onClick={goback} /> Tracking Team {project?.equipeId}
+  </>
+);
     const [appointments, setAppointments] = useState([]);
     const [scheduleError, setScheduleError] = useState(null);
     const [showAddFeedback, setShowAddFeedback] = useState(false);
@@ -72,7 +79,6 @@ export default function TeamTracking() {
       // api to get feedbacks by project id
       const [remarks, setRemarks] = useState([]);
       const [feedbacksLoading, setFeedbacksLoading] = useState(true);
-      const project = JSON.parse(localStorage.getItem("project"));
 
     
       useEffect(() => {
@@ -386,6 +392,7 @@ export default function TeamTracking() {
                         duration={appointment.duration}
                         locationOrLink={appointment.salle}
                         status={appointment.status}
+                        role="professor"
                       />
                     ))}
                     </div>}</>

@@ -263,7 +263,7 @@ export default function TeamTracking() {
                 />
               );
               setShowAddDoc(false);
-              setNewDocument(null);
+              setSelectedFile(null);
             } catch (error) {
               console.error("Erreur lors de l'upload :", error);
               // Tu peux ici gérer un message d’erreur UI si tu veux
@@ -329,6 +329,7 @@ export default function TeamTracking() {
                         duration={appointment.duration}
                         locationOrLink={appointment.salle}
                         status={appointment.status}
+                        role="student"
                       />
                     ))}
                     </div>}</>
