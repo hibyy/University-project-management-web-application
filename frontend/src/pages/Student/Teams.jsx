@@ -131,9 +131,8 @@ const TeamCard = ({
 
   // Handlers
   const handleStatusChange = async (newStatus) => {
-    setSelectedStatus(newStatus);
     if (onStatusUpdate) {
-      await onStatusUpdate(teamId, newStatus);
+      await onStatusUpdate(teamId, newStatus,setSelectedStatus);
     }
   };
 

@@ -3,55 +3,84 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 //linked
 // Obtenir les sujets disponibles en filtrant par niveau et éventuellement spécialité
-const getSujetsDisponibles = asyncHandler(async (req, res) => {
+exports.getSujetsDisponibles = asyncHandler(async (req, res) => {
   try {
-    const { niveau } = req.query;
-    const etudiant = req.etudiant; // Récupérer les infos de l'étudiant depuis le middleware
+    const userId = req.user.userId;
 
-    // Construire la clause de filtrage
-    const whereClause = {
+    // Get authenticated student's information
+    const student = await prisma.etudiant.findUnique({
+      where: { id: userId },
+      select: {
+        niveau: true,
+        specialite: true
+      }
+    });
+
+    if (!student) {
+      return res.status(404).json({
+        status: "error",
+        message: "Étudiant non trouvé"
+      });
+    }
+
+    const search = req.query.search?.toString()?.trim() || null;
+    
+    // Build the where clause with student's niveau and specialite
+    let whereClause = {
       status: "accepted",
-      niveau: parseInt(niveau) || parseInt(etudiant.niveau),
-      ...(etudiant.specialite.toLowerCase() !== null && {
-        specialite: {
-          equals: etudiant.specialite.toLowerCase(),
-          mode: "insensitive", // <-- Prisma case-insensitive match
-        },
-      }),
+   
     };
+ if (student.niveau === '2' || student.niveau === '3') {
+      whereClause.niveau = parseInt(student.niveau);
+    } else {
+      // Otherwise filter by niveau and specialite
+      whereClause.niveau = parseInt(student.niveau);
+     whereClause.specialite=student.specialite?.toUpperCase();
+      }
+    // Add search filter if provided
+    if (search) {
+      whereClause.OR = [
+        { titre: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } }
+      ];
+    }
 
-    // Récupérer les sujets avec leurs relations
+    console.log('Where clause:', JSON.stringify(whereClause, null, 2));
+
     const sujets = await prisma.sujet.findMany({
       where: whereClause,
       include: {
-        Entreprise: true,
-        Enseignant: true,
-        equipeEncadrants: {
-          include: {
-            Enseignants: true,
+        Entreprise: {
+          select: {
+            nom: true,
+          },
+        },
+        Enseignant: {
+          select: {
+            nom: true,
+            prenom: true,
           },
         },
       },
     });
 
-    if (sujets.length === 0) {
-      return res
-        .status(200)
-        .json({
-          message: "Aucun sujet ne correspond à vos critères",
-          subjects: [],
-        });
-    }
+    return res.status(200).json({
+      status: "success",
+      count: sujets.length,
+      studentInfo: {
+        niveau: student.niveau,
+        specialite: student.specialite
+      },
+      data: sujets
+    });
 
-    res.status(200).json(sujets);
   } catch (error) {
-    console.error("Erreur lors de la récupération des sujets:", error);
-    res
-      .status(500)
-      .json({ message: "Erreur serveur lors de la récupération des sujets" });
+    console.error("Error fetching subjects:", error);
+    console.error("Error stack:", error.stack);
+    return res.status(500).json({
+      status: "error",
+      message: "Erreur lors de la récupération des sujets",
+      error: process.env.NODE_ENV === "development" ? error.message : undefined
+    });
   }
 });
-
-module.exports = {
-  getSujetsDisponibles,
-};
