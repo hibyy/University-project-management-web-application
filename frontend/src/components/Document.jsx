@@ -9,7 +9,7 @@ import {
     import axios from 'axios';
     import './Document.css';
 
-    export default function Document({ id, document, name, status }) {
+    export default function Document({ id, document, name, status, role }) {
         const [showStatusOptions, setShowStatusOptions] = useState(false);
         const [currentStatus, setCurrentStatus] = useState(status);
       
@@ -24,14 +24,18 @@ import {
             case 'NEEDS_IMPROVEMENT':
               return <ToImproveStatus />;
             default:
-              return <AddStatus />;
+              if(role==="professor"){
+                return <AddStatus/>
+              } else {return null};
           }
         };
       
         const handleStatusClick = (e) => {
-          e.stopPropagation();
-          e.preventDefault();
-          setShowStatusOptions(!showStatusOptions);
+          if(role==="professor"){
+            e.stopPropagation();
+            e.preventDefault();
+            setShowStatusOptions(!showStatusOptions);
+          }
         };
       
         const updateLivrableStatus = async (livrableId, newStatus) => {
@@ -83,7 +87,7 @@ import {
                     <div onClick={() => handleStatusChange(id, 'VALIDATED')}><ValidStatus/></div>
                     <div onClick={() => handleStatusChange(id, 'REJECTED')}><InValidStatus/></div>
                     <div onClick={() => handleStatusChange(id, 'NEEDS_IMPROVEMENT')}><ToImproveStatus/></div>
-""                  </div>
+                    </div>
                 )}
               </div>
             </div>

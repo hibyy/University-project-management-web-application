@@ -560,7 +560,7 @@ const handleRefuse = async () => {
                   <span>Description:</span>
                   {isZoomed ? <p>{description}</p>:<p>{description.length > 130 ? description.slice(0, 130) + "..." : description}</p>}
               </div>
-              <div className="projectsupervisors">
+             {(enseignant!==null || encadrants!==null) &&  <div className="projectsupervisors">
                   <span>Supervior(s):</span>
                   <ul>
                     {enseignant!==null && <li>{enseignant.nom+" "+enseignant.prenom}</li>}
@@ -569,7 +569,7 @@ const handleRefuse = async () => {
 
 
                   </ul>
-              </div>
+              </div>}
               {(niveau===4 || niveau===5) && <div className="feild">
                 <span>feild</span>
                 <ul>

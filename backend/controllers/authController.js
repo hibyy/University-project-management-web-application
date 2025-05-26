@@ -13,8 +13,86 @@ const upload = multer({ dest: "uploads/" });
 
 //console.log(bcrypt.hashSync("admin", 10));
 
-//LISTE DES ETUDIANTS
+//LISTE DES ETUDIANTS          : DONE
 
+//RESET PASSWORD (et connexion directement)               : NOT MY WORK
+exports.resetPassword = async (req, res, next) => {
+  try {
+    const { token } = req.params;
+    const { password } = req.body;
+
+    // Vérifier le token
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const hashedPassword = bcrypt.hashSync(password, 10);
+
+    // Variables pour stocker l'utilisateur et son rôle
+    let user = null;
+    let table = null;
+
+    // Chercher l'utilisateur dans toutes les tables
+    const [admin, entreprise, enseignant, etudiant] = await Promise.all([
+      prisma.admin.findUnique({ where: { id: decoded.userId } }),
+      prisma.entreprise.findUnique({ where: { id: decoded.userId } }),
+      prisma.enseignant.findUnique({ where: { id: decoded.userId } }),
+      prisma.etudiant.findUnique({ where: { id: decoded.userId } }),
+    ]);
+
+    // Déterminer la table correcte
+    if (admin) {
+      table = prisma.admin;
+      role = "admin";
+      user = admin;
+    } else if (entreprise) {
+      table = prisma.entreprise;
+      role = "entreprise";
+      user = entreprise;
+    } else if (enseignant) {
+      table = prisma.enseignant;
+      role = "enseignant";
+      user = enseignant;
+    } else if (etudiant) {
+      table = prisma.etudiant;
+      role = "etudiant";
+      user = etudiant;
+    }
+
+    if (!user || !table) {
+      return res.status(404).json({ error: "Utilisateur introuvable" });
+    }
+
+    // Mettre à jour le mot de passe
+    const updatedUser = await table.update({
+      where: { id: decoded.userId },
+      data: { password: hashedPassword },
+    });
+    console.log("Updated user:", updatedUser);
+    if (!updatedUser) {
+      throw new Error("Échec de la mise à jour du mot de passe");
+    }
+
+    console.log("Mot de passe mis à jour pour l'utilisateur:", updatedUser.id);
+
+    // Préparer la connexion
+    req.body = {
+      email: updatedUser.email,
+      password, // password non hashé pour le login
+    };
+
+    // Connexion automatique
+    return exports.login(req, res);
+  } catch (error) {
+    console.error("Erreur lors de la réinitialisation:", error);
+    return res.status(500).json({
+      error: "Erreur lors de la réinitialisation du mot de passe",
+      details: error.message,
+    });
+  }
+};
+
+
+/*________________________________________DONE______________________________________________________*/
+
+//LISTE DES ETUDIANTS          : DONE 
 exports.listeEtudiants = async (req, res) => {
   try {
     if (req.file?.filename == null || req.file?.filename == "undefind") {
@@ -39,27 +117,49 @@ exports.listeEtudiants = async (req, res) => {
       });
       const feuille = Object.keys(excelData)[0];
       const etudiants = excelData[feuille] || [];
-      // console.log("excelData:", excelData);
-      // console.log("etudiants:", etudiants);
 
-      // Insertion
       if (Array.isArray(etudiants)) {
+        let addedCount = 0;
+        let existingCount = 0;
+
         for (const etudiant of etudiants) {
-          await prisma.etudiant.create({
-            data: {
-              nom: etudiant.nom,
-              prenom: etudiant.prenom,
-              email: etudiant.email,
-              password: bcrypt.hashSync(etudiant.password, 10),
-              equipeId: etudiant.equipeId ? parseInt(etudiant.equipeId) : null,
-              chefEquipe: etudiant.chefEquipe === "false",
-              niveau: parseInt(etudiant.niveau),
-              specialite: etudiant.specialite || "none",
-            },
-          });
+          try {
+            // Vérifier si l'étudiant existe déjà
+            const existingStudent = await prisma.etudiant.findUnique({
+              where: { email: etudiant.email },
+            });
+
+            if (!existingStudent) {
+              // Créer l'étudiant seulement s'il n'existe pas
+              await prisma.etudiant.create({
+                data: {
+                  nom: etudiant.nom,
+                  prenom: etudiant.prenom,
+                  email: etudiant.email,
+                  password: bcrypt.hashSync(etudiant.password, 10),
+                  equipeId: etudiant.equipeId
+                    ? parseInt(etudiant.equipeId)
+                    : null,
+                  chefEquipe: etudiant.chefEquipe === "false",
+                  niveau: etudiant.niveau.toString(),
+                  specialite: etudiant.specialite || null,
+                },
+              });
+              addedCount++;
+            } else {
+              existingCount++;
+            }
+          } catch (error) {
+            console.error(
+              `Erreur lors du traitement de l'étudiant ${etudiant.email}:`,
+              error
+            );
+          }
         }
 
-        res.status(200).json({ message: "Etudiants enregistrés avec succès" });
+        res.status(200).json({
+          message: `Traitement terminé: ${addedCount} nouveaux étudiants ajoutés, ${existingCount} étudiants déjà existants.`,
+        });
       } else {
         throw new Error("Le format des données Excel n'est pas valide");
       }
@@ -72,9 +172,7 @@ exports.listeEtudiants = async (req, res) => {
     }
   }
 };
-
-//LISTE DES ENSEIGNANTS
-
+//LISTE DES ENSEIGNANTS        : DONE
 exports.listeEnseignants = async (req, res) => {
   try {
     if (req.file?.filename == null || req.file?.filename == "undefind") {
@@ -95,25 +193,43 @@ exports.listeEnseignants = async (req, res) => {
       });
       const Feuille = Object.keys(excelData)[0];
       const enseignants = excelData[Feuille] || [];
-      // console.log("excelData:", excelData);
-      // console.log("etudiants:", enseignants);
 
-      // Insertion
       if (Array.isArray(enseignants)) {
+        let addedCount = 0;
+        let existingCount = 0;
+
         for (const enseignant of enseignants) {
-          await prisma.enseignant.create({
-            data: {
-              nom: enseignant.nom,
-              prenom: enseignant.prenom,
-              email: enseignant.email,
-              password: bcrypt.hashSync(enseignant.password, 10),
-            },
-          });
+          try {
+            // Vérifier si l'enseignant existe déjà
+            const existingTeacher = await prisma.enseignant.findUnique({
+              where: { email: enseignant.email },
+            });
+
+            if (!existingTeacher) {
+              // Créer l'enseignant seulement s'il n'existe pas
+              await prisma.enseignant.create({
+                data: {
+                  nom: enseignant.nom,
+                  prenom: enseignant.prenom,
+                  email: enseignant.email,
+                  password: bcrypt.hashSync(enseignant.password, 10),
+                },
+              });
+              addedCount++;
+            } else {
+              existingCount++;
+            }
+          } catch (error) {
+            console.error(
+              `Erreur lors du traitement de l'enseignant ${enseignant.email}:`,
+              error
+            );
+          }
         }
 
-        res
-          .status(200)
-          .json({ message: "Enseignants enregistrés avec succès" });
+        res.status(200).json({
+          message: `Traitement terminé: ${addedCount} nouveaux enseignants ajoutés, ${existingCount} enseignants déjà existants.`,
+        });
       } else {
         throw new Error("Le format des données Excel n'est pas valide");
       }
@@ -127,8 +243,7 @@ exports.listeEnseignants = async (req, res) => {
   }
 };
 
-//CONNEXION
-
+//CONNEXION                    : DONE
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -212,9 +327,13 @@ exports.login = async (req, res) => {
       return res.status(401).json({ error: "Mot de passe incorrect" });
     }
 
-    const token = jwt.sign({ userId: user.id, role ,equipeId: user.equipeId }, JWT_SECRET, {
-      expiresIn: "2h",
-    });
+    const token = jwt.sign(
+      { userId: user.id, role, equipeId: user.equipeId },
+      JWT_SECRET,
+      {
+        expiresIn: "2h",
+      }
+    );
 
     const cookieOptions = {
       httpOnly: true,
@@ -239,10 +358,7 @@ exports.login = async (req, res) => {
   }
 };
 
-
-
-//DECONNEXION
-
+//DECONNEXION                  : DONE
 exports.logout = (req, res) => {
   res.cookie("jwt", "", {
     httpOnly: true,
@@ -253,7 +369,6 @@ exports.logout = (req, res) => {
 };
 
 //CHANGE PASSWORD
-
 exports.changePassword = async (req, res) => {
   try {
     const userId = req.user.userId;
@@ -313,8 +428,7 @@ exports.changePassword = async (req, res) => {
   }
 };
 
-//MOT DE PASSE OUBLIE
-
+//MOT DE PASSE OUBLIE           : DONE
 exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
@@ -349,7 +463,7 @@ exports.forgotPassword = async (req, res) => {
     });
 
     // Générer l'URL de réinitialisation
-    const resetUrl = `http://localhost:3000/reset-password/${token}`;
+    const resetUrl = `http://localhost:3000/reset-password?token=${token}`;
     console.log(resetUrl);
 
     // Envoyer l'email
@@ -366,82 +480,8 @@ exports.forgotPassword = async (req, res) => {
   }
 };
 
-//RESET PASSWORD (et connexion directement)
 
-exports.resetPassword = async (req, res, next) => {
-  try {
-    const { token } = req.params;
-    const { password } = req.body;
-
-    // Vérifier le token
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const hashedPassword = bcrypt.hashSync(password, 10);
-
-    // Variables pour stocker l'utilisateur et son rôle
-    let user = null;
-    let table = null;
-
-    // Chercher l'utilisateur dans toutes les tables
-    const [admin, entreprise, enseignant, etudiant] = await Promise.all([
-      prisma.admin.findUnique({ where: { id: decoded.userId } }),
-      prisma.entreprise.findUnique({ where: { id: decoded.userId } }),
-      prisma.enseignant.findUnique({ where: { id: decoded.userId } }),
-      prisma.etudiant.findUnique({ where: { id: decoded.userId } }),
-    ]);
-
-    // Déterminer la table correcte
-    if (admin) {
-      table = prisma.admin;
-      role = "admin";
-      user = admin;
-    } else if (entreprise) {
-      table = prisma.entreprise;
-      role = "entreprise";
-      user = entreprise;
-    } else if (enseignant) {
-      table = prisma.enseignant;
-      role = "enseignant";
-      user = enseignant;
-    } else if (etudiant) {
-      table = prisma.etudiant;
-      role = "etudiant";
-      user = etudiant;
-    }
-
-    if (!user || !table) {
-      return res.status(404).json({ error: "Utilisateur introuvable" });
-    }
-
-    // Mettre à jour le mot de passe
-    const updatedUser = await table.update({
-      where: { id: decoded.userId },
-      data: { password: hashedPassword },
-    });
-    console.log("Updated user:", updatedUser);
-    if (!updatedUser) {
-      throw new Error("Échec de la mise à jour du mot de passe");
-    }
-
-    console.log("Mot de passe mis à jour pour l'utilisateur:", updatedUser.id);
-
-    // Préparer la connexion
-    req.body = {
-      email: updatedUser.email,
-      password, // password non hashé pour le login
-    };
-
-    // Connexion automatique
-    return exports.login(req, res);
-  } catch (error) {
-    console.error("Erreur lors de la réinitialisation:", error);
-    return res.status(500).json({
-      error: "Erreur lors de la réinitialisation du mot de passe",
-      details: error.message,
-    });
-  }
-};
-
-//generer mot de passe aleatoire
+//generer mot de passe aleatoire        : DONE
 exports.generateRandomPassword = () => {
   const characters =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -553,5 +593,38 @@ The E-project team`,
     return res.status(500).json({
       error: "An internal error occurred. Please try again later.",
     });
+  }
+};
+
+// Endpoint to get the count of students.  : DONE
+exports.getStudentCount = async (req, res) => {
+  try {
+    const count = await prisma.etudiant.count();
+    res.status(200).json({ count });
+  } catch (error) {
+    console.error("Error fetching student count:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// Endpoint to get the count of teachers    : DONE
+exports.getTeacherCount = async (req, res) => {
+  try {
+    const count = await prisma.enseignant.count();
+    res.status(200).json({ count });
+  } catch (error) {
+    console.error("Error fetching teacher count:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// Endpoint to get the count of companies   :DONE
+exports.getCompanyCount = async (req, res) => {
+  try {
+    const count = await prisma.entreprise.count();
+    res.status(200).json({ count });
+  } catch (error) {
+    console.error("Error fetching company count:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 };

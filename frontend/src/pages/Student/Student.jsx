@@ -1,6 +1,7 @@
 import Header from '../../components/Header';
 import SidebarByUser from '../../components/SidebarByUser';
 import { useEffect,useState } from 'react';
+import axios from 'axios';
 export default function Student() {
      const [user, setUser] = useState(null);
      
@@ -8,6 +9,7 @@ export default function Student() {
         const storedUser = JSON.parse(localStorage.getItem("user"));
         setUser(storedUser);
       }, []);
+      
     return(
     <div className="admincontainer">
         <SidebarByUser role="etudiant"/>

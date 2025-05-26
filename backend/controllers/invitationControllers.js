@@ -1,5 +1,8 @@
 const { PrismaClient, InvitationStatus } = require("@prisma/client");
 const prisma = new PrismaClient();
+
+/*________________________________________DONE______________________________________________________*/
+//// DONE
 exports.sendInvitations = async (req, res) => {
   const senderId = req.user.userId; // Get the sender's ID from the token
   const { equipeId } = req.body;
@@ -70,7 +73,7 @@ exports.sendInvitations = async (req, res) => {
     }
 
     return res.status(200).json({
-      message: `invitation sent successfully.`,
+      invitationsSent,
       alreadySent: alreadySentCount,
     });
   } catch (err) {
@@ -80,6 +83,8 @@ exports.sendInvitations = async (req, res) => {
       .json({ message: "Server error while sending invitations." });
   }
 };
+
+//// DONE
 
 exports.acceptInvitation = async (req, res) => {
   const { invitationId } = req.body;
@@ -144,6 +149,7 @@ exports.acceptInvitation = async (req, res) => {
   }
 };
 
+/// DONE
 // Rejeter une invitation
 exports.rejectInvitation = async (req, res) => {
   const { invitationId } = req.body;
@@ -180,7 +186,7 @@ exports.rejectInvitation = async (req, res) => {
     res.status(500).json({ message: "Erreur serveur" });
   }
 };
-
+/// DONE
 exports.getMyNotifications = async (req, res) => {
   const studentId = req.user.userId;
 

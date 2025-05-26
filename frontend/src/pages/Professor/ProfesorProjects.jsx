@@ -138,6 +138,7 @@ export default function ProfessorProjects() {
                 setShowFilter={setShowFilter}
                 searchTitle={searchTitle}
                 setSearchTitle={handleSearch}
+                role="professor"
               />
               {error && <div className="error-message">{error}</div>}
               {!isZoomed && <ProjectListHeader />}

@@ -1,6 +1,8 @@
 import './Search.css';
 import { SearchIcon, PlusIcon, FilterIcon, NotificationIcon, BlueX, MiniCheckPhoto, MiniRefusePhoto } from '../icons/projectIcons';
 import NotificationsDropdown from './NotificationsDropdown';
+import ProfNotificationsDropdown from './ProfNotificationDropdown';
+
 import { useState, useEffect } from "react";
 import { createEquipe } from '../pages/Student/CreateEquipe';
 import axios from 'axios';
@@ -26,7 +28,7 @@ function Skill({ skill, setSkills,background,text }) {
   );
 }
 
-export default function Search({ page, setAddcompanypage, setShowFilter, setSearchTitle, searchTitle, onTeamCreated }) {
+export default function Search({ page, setAddcompanypage, setShowFilter, setSearchTitle, searchTitle, onTeamCreated,role }) {
   const [inputValue, setInputValue] = useState(searchTitle || "");
   const [showCreate, setShowCreate] = useState(false);
   const [firstText, setFirstText] = useState(true);
@@ -171,10 +173,47 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
   const handleKeyDown = (e) => { if (e.key === "Enter") handleSearchSubmit(); };
   const handleFilterClick = () => setShowFilter && setShowFilter(true);
   const handleAddCompanyClick = () => setAddcompanypage && setAddcompanypage(true);
+  const [invitationsProf, setInvitationsProf] = useState(null);
+  const fetchNotificationsProf = async () => {
+  try {
+    setLoading(true);
+    const response = await axios.get('http://localhost:3000/api/demandes/received', { withCredentials: true });
+    setInvitationsProf(response.data || null);
+    console.log("invitation:",invitationsProf);
+    setError(null);
+  } catch (err) {
+   console.error("Fetch professor notifications error:", err);
+   setError("Failed to load professor notifications");
+    setInvitationsProf(null);
+  } finally {
+    setLoading(false);
+  }
+};
+const handleAcceptProf = async (demandeId) => {
+  try {
+    setInvitationsProf(prev => prev.filter(inv => inv.id !== demandeId));
+    await axios.post(`http://localhost:3000/api/demandes/accept/${demandeId}`, {}, { withCredentials: true });
+  } catch (err) {
+    await fetchNotificationsProf();
+    setError(err.response?.data?.error || "Failed to accept demande");
+  }
+};
+const handleDeclineProf = async (demandeId, motifRefus = "Demande refusée par l'enseignant.") => {
+  try {
+    setInvitationsProf(prev => prev.filter(inv => inv.id !== demandeId));
+    await axios.post(`http://localhost:3000/api/demandes/reject/${demandeId}`, { motifRefus }, { withCredentials: true });
+  } catch (err) {
+    await fetchNotificationsProf();
+    setError(err.response?.data?.error || "Failed to decline demande");
+  }
+};
+useEffect(() => {
+  if (showNotifications && page === "Projects" && role === "professor") fetchNotificationsProf();
+}, [showNotifications, page, role]);
 
   return (
     <>
-      {(page !== "Accounts" && page !== "Teams") &&
+      {(page==="Projects" && role!=="professor") &&
         <div className="searchsection">
           <div className="search">
             <SearchIcon onClick={handleSearchSubmit} />
@@ -205,6 +244,25 @@ export default function Search({ page, setAddcompanypage, setShowFilter, setSear
             <NotificationsDropdown invitations={invitations} onAccept={handleAccept} onDecline={handleDecline} loading={loading} error={error} isTeamLeader={user?.chefEquipe} />
           }
         </div>}
+        {(page==="Projects" && role==="professor") && <> <div className="searchsection">
+          <div className="searchacc">
+            <SearchIcon onClick={handleSearchSubmit} />
+            <input placeholder="Search a project" type="text" className="input" value={inputValue} onChange={(e) => setInputValue(e.target.value)} onKeyDown={handleKeyDown} />
+          </div>
+          <div className="notifprof">
+            <div className="notification-icon-container" onClick={() => setShowNotifications(!showNotifications)}>
+              <NotificationIcon className="notif" />
+              {invitationsProf!==0 && <div className="notification-badge"></div>}
+            </div>
+          </div>
+          <div className="filteracc">
+            <button onClick={handleFilterClick}>Filter<FilterIcon /></button>
+          </div>
+          {showNotifications &&
+            <ProfNotificationsDropdown demandes={invitationsProf} onAccept={handleAcceptProf} onDecline={handleDeclineProf} loading={loading} error={error} />
+          }
+          
+        </div></>}
 
       {page === "Accounts" &&
         <div className="searchsection">

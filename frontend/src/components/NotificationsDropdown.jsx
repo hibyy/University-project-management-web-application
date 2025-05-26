@@ -31,7 +31,9 @@ export default function NotificationsDropdown({ invitations, onAccept, onDecline
           <div className="empty-message">No new notifications</div>
         )}
 
-        {invitations.map((invitation) => (
+        {invitations.map((invitation) => {if (!invitation || !invitation.sender) return null;
+
+  return (
           <div key={invitation.id} className="invitation-item">
             <div className="invitation-info">
               <div className="sender-avatar-container">
@@ -75,8 +77,8 @@ export default function NotificationsDropdown({ invitations, onAccept, onDecline
                 </button>
               </div>
             )}
-          </div>
-        ))}
+          </div>);
+})}
       </div>
     </div>
   );

@@ -251,3 +251,50 @@
     color: #ff6000;
     font-family:"Inria Sans", serif ;
 }
+
+/* Ensure the header is sticky and only the projects list is scrollable */
+.admincontainer {
+    display: flex;
+    flex-direction: column;
+    height: 100vh; /* Full viewport height */
+}
+
+.adminwrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    
+    overflow: hidden; /* Prevent scrolling of the entire page */
+}
+
+.allcontains {
+    display: flex;
+    flex-direction: column;
+    flex: 1; 
+    overflow-y: auto;
+   scrollbar-width: none; /* Prevent scrolling of the entire container */
+}
+
+.projects-list {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none; /* Make only the list scrollable */
+    padding: 10px 0; /* Add vertical padding only */
+    border-bottom: 1px solid #ddd; /* Subtle bottom border for separation */
+    background-color: transparent; /* Transparent background for a clean look */
+}
+
+.header-container {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: #fff; /* Match the background color of the header */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Optional: Add a shadow for better visibility */
+}
+.adminpload{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 10vh;
+}

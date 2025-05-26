@@ -125,6 +125,20 @@ const MultiStepForm = () => {
       });
   
       setStep(3);
+      setStep(3);
+setTimeout(() => {
+  setStep(1);
+  setFormData({
+    title: "",
+    description: "",
+    level: "",
+    speciality: "",
+    document: null,
+    membersCount: 0,
+    teamLeaderEmail: localStorage.getItem("userEmail") || "",
+    teamMembers: [],
+  });
+}, 3000);
     } catch (error) {
       console.error("Erreur lors de l'envoi :", error);
       alert(`Erreur: ${error.response?.data?.error || "Échec de l'envoi du sujet"}`);

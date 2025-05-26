@@ -35,18 +35,36 @@ export default function Pagelogin() {
       localStorage.setItem("user", JSON.stringify(user));
       localStorage.setItem("userEmail", user.email);
       
-      // Store team information if user is a student
-      if (user.role === "etudiant") {
-        localStorage.setItem("equipe", JSON.stringify(user.equipe || {}));
-        localStorage.setItem("equipeId", user.equipeId || '');
-        localStorage.setItem("chefEquipe", user.chefEquipe ? 'true' : 'false');
-        localStorage.setItem("teamStatus", user.equipe?.status || 'Incomplete');
-        
-        // Store team skills if available
-        if (user.equipe?.skillsRequired) {
-          localStorage.setItem("teamSkills", JSON.stringify(user.equipe.skillsRequired));
-        }
+     // Store team information if user is a student
+if (user.role === "etudiant") {
+  localStorage.setItem("equipe", JSON.stringify(user.equipe || {}));
+  localStorage.setItem("equipeId", user.equipeId || '');
+  localStorage.setItem("chefEquipe", user.chefEquipe ? 'true' : 'false');
+  localStorage.setItem("teamStatus", user.equipe?.status || 'Incomplete');
+  
+  // Store team skills if available
+  if (user.equipe?.skillsRequired) {
+    localStorage.setItem("teamSkills", JSON.stringify(user.equipe.skillsRequired));
+  }
+
+   // Fetch project and team from backend and store in localStorage (non-blocking)
+  api.get("/projectStudent", { withCredentials: true })
+    .then(res => {
+      const project = res.data.data.projet;
+      const team = res.data.data.equipe;
+      if (project) {
+        localStorage.setItem("project", JSON.stringify(project));
+      } else {
+        localStorage.setItem("project", null);
       }
+      if (team) {
+        localStorage.setItem("equipe", JSON.stringify(team));
+      }
+    })
+    .catch(error => {
+      console.error("Failed to fetch project:", error);
+    });
+}
       
       // reset my states
       setEmail('');
@@ -99,7 +117,6 @@ export default function Pagelogin() {
               <input
                 type="email"
                 placeholder=" "
-                autoComplete='off'
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -112,7 +129,6 @@ export default function Pagelogin() {
                 className="passinput"
                 type="password"
                 placeholder=" "
-                autoComplete='new-password'
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required

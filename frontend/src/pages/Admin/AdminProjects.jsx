@@ -163,40 +163,38 @@ const filteredSujets = sujets
               />
               {!isZoomed && <ProjectListHeader />}
               
-              {isLoading ? (
-                <div className="loadercontainer">
-                  <div className="loader">
+              <div className="projects-list">
+                {isLoading ? (
+                    <div className="adminpload"><div className="loader">
                     <div></div>
                     <div></div>
                     <div></div>
                     <div></div>
-                  </div>
-                </div>
-              ) : filteredSujets.length > 0 ? (
-                filteredSujets.map((sujet) => (
-                  <ProjectItem
-                    key={sujet.id}
-                    sujetId={sujet.id}
-                    role="admin"
-                    title={sujet.titre}
-                    entreprise={sujet.Entreprise}
-                    enseignant={sujet.Enseignant}
-                    document={sujet.document}
-                    encadrants={sujet.equipeEncadrants}
-                    niveau={sujet.niveau}
-                    feild={sujet.specialite}
-                    isZoomed={isZoomed}
-                    description={sujet.description}
-                    setIsZoomed={setIsZoomed}
-                    isValidated={sujet.status}
-                  />
-                ))
-              ) : (
-                <div className="no-results">
-                  <NotFoundPhoto/>
-                  <h1><b>No Project Found</b></h1>
-                </div>
-              )}
+                  </div></div>
+                       
+                ) : filteredSujets.length === 0 ? (
+                    <div>No projects found.</div>
+                ) : (
+                    filteredSujets.map((sujet, index) => (
+                        <ProjectItem
+                            key={index}
+                            sujetId={sujet.id}
+                            role="admin"
+                            title={sujet.titre}
+                            entreprise={sujet.Entreprise}
+                            enseignant={sujet.Enseignant}
+                            document={sujet.document}
+                            encadrants={sujet.equipeEncadrants}
+                            niveau={sujet.niveau}
+                            feild={sujet.specialite}
+                            isZoomed={isZoomed}
+                            description={sujet.description}
+                            setIsZoomed={setIsZoomed}
+                            isValidated={sujet.status}
+                        />
+                    ))
+                )}
+              </div>
 
               <div className="space"></div>
             </div>

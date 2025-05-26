@@ -22,6 +22,7 @@ const {
   deleteTache,
   getRendezVous,
   updateLivrableStatus,
+  getProjetEtudiant,
 } = require("../controllers/projectController");
 
 router.put(
@@ -78,5 +79,13 @@ router.post(
 router.get("/getLivrables/:projectId", authenticateToken, getLivrables);
 
 router.put("/livrables/:livrableId", authenticateToken, updateLivrableStatus);
+
+// Routes pour les projets étudiants
+router.get(
+  "/projectStudent",
+  authenticateToken,
+  verificationEtudiant,
+  getProjetEtudiant
+);
 
 module.exports = router;
