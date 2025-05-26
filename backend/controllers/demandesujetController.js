@@ -58,7 +58,7 @@ const sendDemande = async (req, res) => {
   }
   
 };
-
+//linked
 // Voir les demandes reçues par un enseignant
 const getDemandesReceived = async (req, res) => {
   try {
@@ -82,7 +82,7 @@ const getDemandesReceived = async (req, res) => {
     res.status(500).json({ error: "Erreur lors de la récupération des demandes." });
   }
 };
-
+//linekd
 const acceptDemande = async (req, res) => {
   try {
     const { demandeId } = req.params;
@@ -219,7 +219,7 @@ const acceptDemande = async (req, res) => {
     res.status(500).json({ error: "Erreur lors de l'acceptation." });
   }
 };
-
+//linked
 const rejectDemande = async (req, res) => {
   try {
     const { demandeId } = req.params;
