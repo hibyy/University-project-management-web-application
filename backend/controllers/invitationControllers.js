@@ -1,5 +1,7 @@
 const { PrismaClient, InvitationStatus } = require("@prisma/client");
 const prisma = new PrismaClient();
+
+/*________________________________________DONE______________________________________________________*/
 //// DONE
 exports.sendInvitations = async (req, res) => {
   const senderId = req.user.userId; // Get the sender's ID from the token

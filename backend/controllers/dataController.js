@@ -1,6 +1,50 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
+
+
+//supprimmer un utilisateur
+exports.supprimerUtilisateur = async (req, res) => {
+  const { id } = req.params;
+  const parsedId = parseInt(id);
+
+  try {
+    try {
+      const entreprise = await prisma.entreprise.delete({
+        where: { id: parsedId },
+      });
+      return res
+        .status(200)
+        .json({ message: "Entreprise supprimée avec succès" });
+    } catch (err) {
+      try {
+        const enseignant = await prisma.enseignant.delete({
+          where: { id: parsedId },
+        });
+        return res
+          .status(200)
+          .json({ message: "Enseignant supprimé avec succès" });
+      } catch (err) {
+        try {
+          const etudiant = await prisma.etudiant.delete({
+            where: { id: parsedId },
+          });
+          return res
+            .status(200)
+            .json({ message: "Etudiant supprimé avec succès" });
+        } catch (err) {
+          return res.status(404).json({ error: "Utilisateur non trouvé" });
+        }
+      }
+    }
+  } catch (err) {
+    console.error("Erreur lors de la suppression de l'utilisateur", err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+/*________________________________________DONE______________________________________________________*/
+
 //LES AFFICHAGES SONT POUR LES FILTRES + D'AUTRES UTILISATIONS FUTURES
 
 //affichage liste des etudiants                :DONE
@@ -28,6 +72,7 @@ exports.afficherEtudiants = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+
 //affichage liste des enseignants              :DONE
 exports.afficherEnseignants = async (req, res) => {
   try {
@@ -124,46 +169,6 @@ exports.afficherUtilisateurs = async (req, res) => {
     res.status(200).json(utilisateurs);
   } catch (err) {
     console.error("Erreur lors de l'affichage des utilisateurs", err);
-    res.status(500).json({ error: err.message });
-  }
-};
-
-//supprimmer un utilisateur
-exports.supprimerUtilisateur = async (req, res) => {
-  const { id } = req.params;
-  const parsedId = parseInt(id);
-
-  try {
-    try {
-      const entreprise = await prisma.entreprise.delete({
-        where: { id: parsedId },
-      });
-      return res
-        .status(200)
-        .json({ message: "Entreprise supprimée avec succès" });
-    } catch (err) {
-      try {
-        const enseignant = await prisma.enseignant.delete({
-          where: { id: parsedId },
-        });
-        return res
-          .status(200)
-          .json({ message: "Enseignant supprimé avec succès" });
-      } catch (err) {
-        try {
-          const etudiant = await prisma.etudiant.delete({
-            where: { id: parsedId },
-          });
-          return res
-            .status(200)
-            .json({ message: "Etudiant supprimé avec succès" });
-        } catch (err) {
-          return res.status(404).json({ error: "Utilisateur non trouvé" });
-        }
-      }
-    }
-  } catch (err) {
-    console.error("Erreur lors de la suppression de l'utilisateur", err);
     res.status(500).json({ error: err.message });
   }
 };

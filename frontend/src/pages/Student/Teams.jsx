@@ -45,7 +45,6 @@ const TeamCard = ({
   const [selectedSkills, setSelectedSkills] = useState(skills);
   const [showSkillsDropdown, setShowSkillsDropdown] = useState(false);
   const [newSkillInput, setNewSkillInput] = useState("");
-  const [isSavingSkills, setIsSavingSkills] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
 
   const processMembers = () => {
@@ -144,7 +143,6 @@ const TeamCard = ({
     setSelectedSkills(newSkills);
     
     if (onSkillsUpdate) {
-      setIsSavingSkills(true);
       try {
         const success = await onSkillsUpdate(teamId, newSkills);
         if (!success) {
@@ -152,7 +150,6 @@ const TeamCard = ({
           setSelectedSkills(selectedSkills);
         }
       } finally {
-        setIsSavingSkills(false);
       }
     }
   };
@@ -163,7 +160,6 @@ const TeamCard = ({
     setSelectedSkills(newSkills);
     
     if (onSkillsUpdate) {
-      setIsSavingSkills(true);
       try {
         const success = await onSkillsUpdate(teamId, newSkills);
         if (!success) {
@@ -171,7 +167,6 @@ const TeamCard = ({
           setSelectedSkills(selectedSkills);
         }
       } finally {
-        setIsSavingSkills(false);
       }
     }
   };
@@ -193,7 +188,6 @@ const TeamCard = ({
       setNewSkillInput("");
       
       if (onSkillsUpdate) {
-        setIsSavingSkills(true);
         try {
           const success = await onSkillsUpdate(teamId, newSkills);
           if (!success) {
@@ -202,7 +196,6 @@ const TeamCard = ({
             setSkillsOptions(skillsOptions.filter(s => s.value !== newSkillInput));
           }
         } finally {
-          setIsSavingSkills(false);
         }
       }
     }
@@ -232,7 +225,7 @@ const TeamCard = ({
   };
   
   const handleQuitTeam = () => {
-    if (onQuitTeam && window.confirm("Are you sure you want to quit this team?")) {
+    if (onQuitTeam) {
       onQuitTeam(teamId);
     }
   };

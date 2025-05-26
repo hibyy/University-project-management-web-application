@@ -15,6 +15,84 @@ const upload = multer({ dest: "uploads/" });
 
 //LISTE DES ETUDIANTS          : DONE
 
+//RESET PASSWORD (et connexion directement)               : NOT MY WORK
+exports.resetPassword = async (req, res, next) => {
+  try {
+    const { token } = req.params;
+    const { password } = req.body;
+
+    // Vérifier le token
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const hashedPassword = bcrypt.hashSync(password, 10);
+
+    // Variables pour stocker l'utilisateur et son rôle
+    let user = null;
+    let table = null;
+
+    // Chercher l'utilisateur dans toutes les tables
+    const [admin, entreprise, enseignant, etudiant] = await Promise.all([
+      prisma.admin.findUnique({ where: { id: decoded.userId } }),
+      prisma.entreprise.findUnique({ where: { id: decoded.userId } }),
+      prisma.enseignant.findUnique({ where: { id: decoded.userId } }),
+      prisma.etudiant.findUnique({ where: { id: decoded.userId } }),
+    ]);
+
+    // Déterminer la table correcte
+    if (admin) {
+      table = prisma.admin;
+      role = "admin";
+      user = admin;
+    } else if (entreprise) {
+      table = prisma.entreprise;
+      role = "entreprise";
+      user = entreprise;
+    } else if (enseignant) {
+      table = prisma.enseignant;
+      role = "enseignant";
+      user = enseignant;
+    } else if (etudiant) {
+      table = prisma.etudiant;
+      role = "etudiant";
+      user = etudiant;
+    }
+
+    if (!user || !table) {
+      return res.status(404).json({ error: "Utilisateur introuvable" });
+    }
+
+    // Mettre à jour le mot de passe
+    const updatedUser = await table.update({
+      where: { id: decoded.userId },
+      data: { password: hashedPassword },
+    });
+    console.log("Updated user:", updatedUser);
+    if (!updatedUser) {
+      throw new Error("Échec de la mise à jour du mot de passe");
+    }
+
+    console.log("Mot de passe mis à jour pour l'utilisateur:", updatedUser.id);
+
+    // Préparer la connexion
+    req.body = {
+      email: updatedUser.email,
+      password, // password non hashé pour le login
+    };
+
+    // Connexion automatique
+    return exports.login(req, res);
+  } catch (error) {
+    console.error("Erreur lors de la réinitialisation:", error);
+    return res.status(500).json({
+      error: "Erreur lors de la réinitialisation du mot de passe",
+      details: error.message,
+    });
+  }
+};
+
+
+/*________________________________________DONE______________________________________________________*/
+
+//LISTE DES ETUDIANTS          : DONE 
 exports.listeEtudiants = async (req, res) => {
   try {
     if (req.file?.filename == null || req.file?.filename == "undefind") {
@@ -95,7 +173,6 @@ exports.listeEtudiants = async (req, res) => {
   }
 };
 //LISTE DES ENSEIGNANTS        : DONE
-
 exports.listeEnseignants = async (req, res) => {
   try {
     if (req.file?.filename == null || req.file?.filename == "undefind") {
@@ -167,7 +244,6 @@ exports.listeEnseignants = async (req, res) => {
 };
 
 //CONNEXION                    : DONE
-
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -283,7 +359,6 @@ exports.login = async (req, res) => {
 };
 
 //DECONNEXION                  : DONE
-
 exports.logout = (req, res) => {
   res.cookie("jwt", "", {
     httpOnly: true,
@@ -294,7 +369,6 @@ exports.logout = (req, res) => {
 };
 
 //CHANGE PASSWORD
-
 exports.changePassword = async (req, res) => {
   try {
     const userId = req.user.userId;
@@ -355,7 +429,6 @@ exports.changePassword = async (req, res) => {
 };
 
 //MOT DE PASSE OUBLIE           : DONE
-
 exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
@@ -407,80 +480,6 @@ exports.forgotPassword = async (req, res) => {
   }
 };
 
-//RESET PASSWORD (et connexion directement)               : NOT MY WORK
-
-exports.resetPassword = async (req, res, next) => {
-  try {
-    const { token } = req.params;
-    const { password } = req.body;
-
-    // Vérifier le token
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const hashedPassword = bcrypt.hashSync(password, 10);
-
-    // Variables pour stocker l'utilisateur et son rôle
-    let user = null;
-    let table = null;
-
-    // Chercher l'utilisateur dans toutes les tables
-    const [admin, entreprise, enseignant, etudiant] = await Promise.all([
-      prisma.admin.findUnique({ where: { id: decoded.userId } }),
-      prisma.entreprise.findUnique({ where: { id: decoded.userId } }),
-      prisma.enseignant.findUnique({ where: { id: decoded.userId } }),
-      prisma.etudiant.findUnique({ where: { id: decoded.userId } }),
-    ]);
-
-    // Déterminer la table correcte
-    if (admin) {
-      table = prisma.admin;
-      role = "admin";
-      user = admin;
-    } else if (entreprise) {
-      table = prisma.entreprise;
-      role = "entreprise";
-      user = entreprise;
-    } else if (enseignant) {
-      table = prisma.enseignant;
-      role = "enseignant";
-      user = enseignant;
-    } else if (etudiant) {
-      table = prisma.etudiant;
-      role = "etudiant";
-      user = etudiant;
-    }
-
-    if (!user || !table) {
-      return res.status(404).json({ error: "Utilisateur introuvable" });
-    }
-
-    // Mettre à jour le mot de passe
-    const updatedUser = await table.update({
-      where: { id: decoded.userId },
-      data: { password: hashedPassword },
-    });
-    console.log("Updated user:", updatedUser);
-    if (!updatedUser) {
-      throw new Error("Échec de la mise à jour du mot de passe");
-    }
-
-    console.log("Mot de passe mis à jour pour l'utilisateur:", updatedUser.id);
-
-    // Préparer la connexion
-    req.body = {
-      email: updatedUser.email,
-      password, // password non hashé pour le login
-    };
-
-    // Connexion automatique
-    return exports.login(req, res);
-  } catch (error) {
-    console.error("Erreur lors de la réinitialisation:", error);
-    return res.status(500).json({
-      error: "Erreur lors de la réinitialisation du mot de passe",
-      details: error.message,
-    });
-  }
-};
 
 //generer mot de passe aleatoire        : DONE
 exports.generateRandomPassword = () => {
