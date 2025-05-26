@@ -14,6 +14,9 @@ const StudentList = (props) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [filterNiveau, setFilterNiveau] = useState('');
   const [filterSpecialite, setFilterSpecialite] = useState('');
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [selectedTeam, setSelectedTeam] = useState(null);
+  const [teams, setTeams] = useState([]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -43,6 +46,28 @@ const StudentList = (props) => {
   useEffect(() => {
     console.log('Received minMaxConfig:', minMaxConfig);
   }, [minMaxConfig]);
+
+  useEffect(() => {
+    console.log('minMaxConfig prop received in StudentList:', minMaxConfig);
+  }, [minMaxConfig]);
+
+  useEffect(() => {
+    const fetchTeams = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await axios.get(`${process.env.REACT_APP_API_URL}admin/teams`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (response.data && response.data.teams) {
+          setTeams(response.data.teams);
+        }
+      } catch (error) {
+        console.error('Error fetching teams:', error);
+      }
+    };
+
+    fetchTeams();
+  }, []);
 
   const handleSelectStudent = (studentId) => {
     setSelectedStudents((prev) =>
@@ -77,8 +102,10 @@ const StudentList = (props) => {
       return;
     }
 
-    // Use min and max members from props
-    const { minMembers, maxMembers } = minMaxConfig[niveau] || { minMembers: 2, maxMembers: 6 };
+    // Correctly access minMembers and maxMembers for the selected niveau
+    const minMembers = minMaxConfig.niveau === String(niveau) ? parseInt(minMaxConfig.minMembers, 10) : 2;
+    const maxMembers = minMaxConfig.niveau === String(niveau) ? parseInt(minMaxConfig.maxMembers, 10) : 6;
+
     console.log('Using minMembers:', minMembers, 'and maxMembers:', maxMembers);
 
     if (selectedStudents.length < minMembers || selectedStudents.length > maxMembers) {
@@ -115,6 +142,36 @@ const StudentList = (props) => {
     } catch (error) {
       console.error('Error creating team:', error);
       alert('Failed to create team.');
+    }
+  };
+
+  const handleAssignToTeam = async () => {
+    if (!selectedTeam) {
+      alert('Please select a team.');
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}admin/affect-student`,
+        { studentId: selectedStudents[0], equipeId: selectedTeam },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      alert(response.data.message || 'Student assigned to team successfully!');
+      setSelectedStudents([]);
+      setSelectedTeam(null);
+      setIsAssignModalOpen(false);
+      // Refresh the student list
+      const updatedResponse = await axios.get(`${process.env.REACT_APP_API_URL}admin/students-without-team`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setStudents(updatedResponse.data.students || []);
+    } catch (error) {
+      console.error('Error assigning student to team:', error);
+      alert('Failed to assign student to team.');
     }
   };
 
@@ -186,6 +243,14 @@ const StudentList = (props) => {
         Create Team
       </button>
 
+      <button
+        className="assign-team-btn"
+        onClick={() => setIsAssignModalOpen(true)}
+        disabled={selectedStudents.length !== 1} // Only allow if exactly one student is selected
+      >
+        Assign to Team
+      </button>
+
       {isModalOpen && (
         <div className="modal">
           <h3>Create Team</h3>
@@ -206,6 +271,26 @@ const StudentList = (props) => {
           </select>
           <button onClick={handleCreateTeam}>Confirm</button>
           <button onClick={() => setIsModalOpen(false)}>Cancel</button>
+        </div>
+      )}
+
+      {isAssignModalOpen && (
+        <div className="modal">
+          <h3>Assign Student to Team</h3>
+          <p>Select a team:</p>
+          <select
+            value={selectedTeam || ''}
+            onChange={(e) => setSelectedTeam(e.target.value)}
+          >
+            <option value="" disabled>Select team</option>
+            {teams.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.name}
+              </option>
+            ))}
+          </select>
+          <button onClick={handleAssignToTeam}>Assign</button>
+          <button onClick={() => setIsAssignModalOpen(false)}>Cancel</button>
         </div>
       )}
 
@@ -235,7 +320,7 @@ const StudentList = (props) => {
                   <BlueCircleIcon />
                   <span>Inactive</span>
                 </>
-              )}
+              )}*/
             </div>
           </div>
         ))}

@@ -36,6 +36,16 @@ export default function Admin() {
     fetchCounts();
   }, []);
 
+  useEffect(() => {
+    const storedMinMembers = localStorage.getItem('minMembers');
+    const storedMaxMembers = localStorage.getItem('maxMembers');
+    const storedNiveau = localStorage.getItem('niveau');
+
+    if (storedMinMembers) setMinMembers(storedMinMembers);
+    if (storedMaxMembers) setMaxMembers(storedMaxMembers);
+    if (storedNiveau) setNiveau(storedNiveau);
+  }, []);
+
   const fetchCounts = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -118,6 +128,11 @@ export default function Admin() {
       console.log('Response:', response.data);
       setFormMessage(response.data.message);
       setSuccessMessage('Min/Max members updated successfully!');
+
+      // Store values in localStorage
+      localStorage.setItem('minMembers', minMembers);
+      localStorage.setItem('maxMembers', maxMembers);
+      localStorage.setItem('niveau', niveau);
     } catch (error) {
       console.error('Error Response:', error.response);
       setFormMessage(error.response?.data?.error || 'An error occurred.');
@@ -172,7 +187,7 @@ export default function Admin() {
                 <span className="modal-close" onClick={() => toggleList('students')}>
                   &times;
                 </span>
-                <StudentList minMaxConfig={{ niveau, minMembers, maxMembers }} />
+                <StudentList minMaxConfig={{ [niveau]: { minMembers, maxMembers } }} />
               </div>
             </div>
           )}

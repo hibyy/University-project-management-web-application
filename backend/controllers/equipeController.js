@@ -8,7 +8,7 @@ const prisma = new PrismaClient();
 // Create team by admin
 exports.createTeamByAdmin = async (req, res) => {
   try {
-    const { memberIds, leaderId, niveau, specialite } = req.body;
+    const { memberIds, leaderId, niveau, specialite, minMembers: customMin, maxMembers: customMax } = req.body;
 
     // Validation
     if (!memberIds || !Array.isArray(memberIds) || memberIds.length === 0) {
@@ -42,13 +42,22 @@ exports.createTeamByAdmin = async (req, res) => {
       });
     }
 
-    const existingTeamConfig = await prisma.equipe.findFirst({
-      where: { niveau: niveau },
-      select: { minMembers: true, maxMembers: true },
-    });
-
-    const minMembers = existingTeamConfig?.minMembers ?? 2;
-    const maxMembers = existingTeamConfig?.maxMembers ?? 4;
+    // Chercher la configuration d'équipe pour ce niveau
+    // Si une configuration personnalisée est fournie, l'utiliser
+    let minMembers = customMin;
+    let maxMembers = customMax;
+    
+    // Si aucune configuration personnalisée n'est fournie, chercher dans la base de données
+    if (!minMembers || !maxMembers) {
+      const teamConfig = await prisma.equipe.findFirst({
+        where: { niveau: niveau },
+        select: { minMembers: true, maxMembers: true },
+      });
+      
+      // Utiliser les valeurs de la configuration trouvée ou les valeurs par défaut
+      minMembers = minMembers || teamConfig?.minMembers || 2;
+      maxMembers = maxMembers || teamConfig?.maxMembers || 6;
+    }
 
     if (memberIds.length < minMembers || memberIds.length > maxMembers) {
       return res.status(400).json({
@@ -100,10 +109,7 @@ exports.createTeamByAdmin = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
-
-
 /// DONE
-
 exports.transferLeadership = async (req, res) => {
   try {
     const { userId } = req.user;
@@ -257,7 +263,7 @@ exports.createEquipe = async (req, res) => {
         .json({ error: "You are already a member of a team" });
     }
     //sidSara : ajout verification du nombre d'equipes maximal
-    // calcul max teams bach nchoufou si on peut creer
+    // calcul max teams bach nchoufou si on peux creer
     const studentNiveau = student.niveau;
     const currentTeamsCount = await prisma.equipe.count({
       where: { niveau: studentNiveau },

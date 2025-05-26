@@ -34,85 +34,157 @@
 }
 
 .studentlistcontainer {
-    width: 100%;
-    height: auto;
-    margin-bottom: 15px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    font-family: "Inria Sans", serif;
+  display: block;
+  padding: 0;
 }
 
 .studentlistcontainer .student {
-    width: 100%;
-    height: 8vh;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid #ddd;
-    padding: 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 10px 15px;
+  border-bottom: 1px solid #ddd;
+  background: #fff;
+  transition: background-color 0.2s;
+}
+
+.studentlistcontainer .student:hover {
+  background-color: #f9f9f9;
 }
 
 .studentlistcontainer .student .profile {
-    display: flex;
-    align-items: center;
-    width: 40%; /* Adjust this as needed */
-    min-width: 300px; /* Ensures the profile section has a minimum width */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 0;
 }
 
 .studentlistcontainer .student .profile img {
-    width: 50px;
-    height: 50px;
-    margin-right: 15px; /* Increased margin for better spacing */
-    flex-shrink: 0; /* Prevents image from shrinking */
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
-.studentlistcontainer .student .profile .info {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+.studentlistcontainer .student .profile input[type="checkbox"] {
+  margin-right: 10px;
 }
 
-.studentlistcontainer .student .profile .info span {
-    font-size: 18px;
-    color: #112b3c;
-    font-weight: bold;
+.studentlistcontainer .student .info {
+  font-size: 14px;
+  color: #333;
+  flex-grow: 1;
 }
 
-.studentlistcontainer .student .profile .info p {
-    font-size: 16px;
-    color: #999;
-    margin: 0;
-}
-
-.studentlistcontainer .student .status {
-    display: flex;
-    align-items: center;
-    font-size: 16px;
-    color: #225375;
-}
-
-.studentlistcontainer .student .status.active {
-    color: #ff6000;
+.studentlistcontainer .student .info p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
 }
 
 .studentlistcontainer .student .actions {
-    display: flex;
-    gap: 10px;
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
 }
 
 .studentlistcontainer .student .actions button {
-    border: 1px solid #ff6000;
-    background-color: transparent;
-    color: #ff6000;
-    border-radius: 50px;
-    padding: 5px 15px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: background-color 0.3s ease;
+  border: 1px solid #ff6000;
+  background-color: transparent;
+  color: #ff6000;
+  border-radius: 50px;
+  padding: 5px 15px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s ease;
 }
 
 .studentlistcontainer .student .actions button:hover {
-    background-color: #ff6000;
-    color: #fff;
+  background-color: #ff6000;
+  color: #fff;
 }
+
+.studentlistcontainer .student .status {
+  display: none;
+}
+
+select {
+  color: #000 !important; /* Ensure text is visible */
+  background-color: #fff !important; /* Ensure background contrasts with text */
+  border: 1px solid #ccc;
+  padding: 5px;
+  border-radius: 4px;
+  font-size: 14px;
+  appearance: none; /* Remove default styling */
+  outline: none;
+  cursor: pointer;
+}
+
+select option {
+  color: #000 !important; /* Ensure dropdown options are visible */
+  background-color: #fff !important; /* Match the dropdown background */
+}
+
+.modal select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 16px;
+  background-color: #f9f9f9;
+  color: #333;
+}
+
+.modal select option {
+  background-color: #fff;
+  color: #333;
+}
+
+.create-team-btn,
+.assign-team-btn {
+  display: inline-block;
+  margin: 10px 5px;
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  background-color: #FF6600; /* Change button color to orange */
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.create-team-btn:hover,
+.assign-team-btn:hover {
+  background-color: #cc5200; /* Darker shade for hover effect */
+}
+
+.create-team-btn:disabled,
+.assign-team-btn:disabled {
+  background-color: #FF6600; /* Keep disabled state as grey */
+}
+
+@media (max-width: 1024px) {
+  .studentlistcontainer .student {
+    flex: 1 1 calc(33.33% - 20px); /* Adjust width to fit 3 items per row */
+    max-width: calc(33.33% - 20px);
+  }
+}
+
+@media (max-width: 768px) {
+  .studentlistcontainer .student {
+    flex: 1 1 calc(50% - 20px); /* Adjust width to fit 2 items per row */
+    max-width: calc(50% - 20px);
+  }
+}
+
+@media (max-width: 480px) {
+  .studentlistcontainer .student {
+    flex: 1 1 100%; /* Full width for small screens */
+    max-width: 100%;
+  }
+}
+
+
