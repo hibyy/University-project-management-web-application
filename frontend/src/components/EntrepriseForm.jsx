@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "./MultiStepForm.css"; 
 import axios from "axios";
+import { CheckPhoto, EndStepLine } from "../icons/projectIcons";
 
 const api = axios.create({
   baseURL: process.env.REACT_APP_API_URL || 'http://localhost:3000/deposerSujet',
@@ -50,6 +51,16 @@ const EntrepriseForm = () => {
 
       console.log("Project submitted successfully:", response.data);
       setIsSubmitted(true);
+      setIsSubmitted(true);
+setTimeout(() => {
+  setIsSubmitted(false);
+  setFormData({
+    title: "",
+    description: "",
+    field: "",
+    docs: null,
+  });
+}, 3000);
     } catch (error) {
       console.error("Error submitting project:", error);
       alert(`Error: ${error.response?.data?.error || "Failed to submit project"}`);
@@ -133,29 +144,8 @@ const EntrepriseForm = () => {
         </form>
       ) : (
         <div className="form-success">
-          <svg width="795" height="197" viewBox="0 0 795 197" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect opacity="0.5" x="309.123" width="70.4803" height="70.4803" rx="10" fill="#FF6600"/>
-            <rect opacity="0.5" x="464.941" y="44.9471" width="40.1465" height="40.1465" rx="10" fill="#FF6600"/>
-            <rect opacity="0.5" x="289.912" y="102.379" width="43.1186" height="43.1186" rx="8" fill="#FF6600"/>
-            <rect opacity="0.5" x="446.19" y="146.069" width="50.0385" height="50.0385" rx="8" fill="#FF6600"/>
-            <circle cx="404.059" cy="107.172" r="82.045" fill="#FF6600"/>
-            <g filter="url(#filter0_d_109_957)">
-              <path d="M372.996 111.609L390.746 129.358L435.12 84.984" fill="#FF6600"/>
-              <path d="M372.996 111.609L390.746 129.358L435.12 84.984" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-            </g>
-            <defs>
-              <filter id="filter0_d_109_957" x="338.996" y="54.984" width="130.124" height="112.374" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-                <feFlood flood-opacity="0" result="BackgroundImageFix"/>
-                <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-                <feOffset dy="4"/>
-                <feGaussianBlur stdDeviation="15"/>
-                <feColorMatrix type="matrix" values="0 0 0 0 0.290196 0 0 0 0 0.227451 0 0 0 0 1 0 0 0 0.3 0"/>
-                <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_109_957"/>
-                <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_109_957" result="shape"/>
-              </filter>
-            </defs>
-          </svg>
-
+          <EndStepLine/>
+        <CheckPhoto/>
           <h2>Form Submitted Successfully</h2>
         </div>
       )}

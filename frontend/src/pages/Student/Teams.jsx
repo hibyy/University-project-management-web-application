@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./Teams.css";
-import { DeleteIcon, QuitIcon } from "../../icons/projectIcons";
+import { DeleteIcon, QuitIcon, XIcon } from "../../icons/projectIcons";
 import SuccMsg from '../../components/SuccMsg';
 
 
@@ -46,6 +46,8 @@ const TeamCard = ({
   const [showSkillsDropdown, setShowSkillsDropdown] = useState(false);
   const [newSkillInput, setNewSkillInput] = useState("");
   const [successMsg, setSuccessMsg] = useState('');
+  const [showMemberPopup, setShowMemberPopup] = useState(false);
+  const [selectedMember, setSelectedMember] = useState(null);
 
   const processMembers = () => {
     if (!members || members.length === 0) return [];
@@ -430,12 +432,15 @@ const TeamCard = ({
           <div className="team-avatars">
             {processedMembers.length > 0 ? (
               processedMembers.map((member) => (
-                <a
-                  key={member.id}
-                  href={`/profile/${member.id}`}
-                  className={`avatar-link ${member.isLeader ? 'leader' : ''} ${member.isCurrentUser ? 'current-user' : ''}`}
-                  title={`${member.name}${member.isCurrentUser ? '' : ` (${member.role})`}`}
-                >
+                <span
+  key={member.id}
+  className={`avatar-link ...`}
+  style={{ cursor: 'pointer' }}
+  onClick={() => {
+    setSelectedMember(member);
+    setShowMemberPopup(true);
+  }}
+>
                   <span className={`avatar ${member.isLeader ? 'avatar-gold' : ''}`}>
                     {member.avatarUrl ? (
                       <img src={member.avatarUrl} alt={member.name} />
@@ -452,7 +457,7 @@ const TeamCard = ({
                     )}
                     {member.isCurrentUser && <span className="user-badge">Me</span>}
                   </span>
-                </a>
+                </span>
               ))
             ) : (
               <div className="placeholder">No members yet</div>
@@ -489,7 +494,66 @@ const TeamCard = ({
   message={successMsg} 
   onClose={() => setSuccessMsg('')}
 />
+{showMemberPopup && selectedMember && (
+  <div className="profile-popup-overlay" onClick={() => setShowMemberPopup(false)}>
+    <div className="profile-popup-mini" onClick={e => e.stopPropagation()}>
+      <div className="profile-banner mini" />
+      <img
+        className="profile-photo mini"
+        src={selectedMember.avatarUrl || require('../../images/User.png')}
+        alt="User"
+      />
+      <button
+        className="close-popup mini"
+        onClick={() => setShowMemberPopup(false)}
+      >
+        <XIcon/>
+      </button>
+      <div className="profile-section mini">
+        <div className="profile-left mini">
+          <h2 className="profile-name mini"><b>{selectedMember.nom} {selectedMember.prenom}</b></h2>
+          <p className="profile-status mini">{selectedMember.niveau ? `${selectedMember.niveau} Year Student` : ''}</p>
+          {selectedMember.specialite && (
+            <p className="profile-feild mini">speciality: {selectedMember.specialite?.toUpperCase()}</p>
+          )}
+          <div className="skills-label mini">Skills ✩</div>
+          <div className="skills-list mini" id="list1">
+            {selectedMember.skills && selectedMember.skills.length > 0 ? (
+              selectedMember.skills.map((skill, index) => {
+                const colors = [
+                  { background: "#BBF7D0", text: "#166534" },
+                  { background: "#BFDBFE", text: "#1E40AF" },
+                  { background: "#FECACA", text: "#B91C1C" },
+                  { background: "#FED7AA", text: "#9A3412" },
+                  { background: "#FEF08A", text: "#854D0E" },
+                ];
+                const { background, text } = colors[index % colors.length];
+                return (
+                  <span key={skill} className="skill-badge mini" style={{ backgroundColor: background, color: text }}>{skill}</span>
+                );
+              })
+            ) : (
+              <span className="no-skill-badge mini">No skills added yet</span>
+            )}
+          </div>
+        </div>
+        <div className="profile-right mini">
+          <div className="current-role mini">
+            <p>Current Role</p>
+            <span>{selectedMember.isLeader ? 'Team Leader' : 'Team Member'}</span>
+          </div>
+        </div>
+      </div>
+      <div className="info-cards mini">
+        <div className="info-card mini">
+          <div className="card-title mini">Email</div>
+          <p>{selectedMember.email}</p>
+        </div>
+      </div>
     </div>
+  </div>
+)}
+ </div>
   );
 };
 
