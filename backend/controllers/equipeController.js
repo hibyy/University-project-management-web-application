@@ -45,19 +45,38 @@ exports.createTeamByAdmin = async (req, res) => {
     // Chercher la configuration d'équipe pour ce niveau
     // Si une configuration personnalisée est fournie, l'utiliser
     let minMembers = customMin;
-    let maxMembers = customMax;
-    
-    // Si aucune configuration personnalisée n'est fournie, chercher dans la base de données
-    if (!minMembers || !maxMembers) {
-      const teamConfig = await prisma.equipe.findFirst({
-        where: { niveau: niveau },
-        select: { minMembers: true, maxMembers: true },
-      });
-      
-      // Utiliser les valeurs de la configuration trouvée ou les valeurs par défaut
-      minMembers = minMembers || teamConfig?.minMembers || 2;
-      maxMembers = maxMembers || teamConfig?.maxMembers || 6;
+let maxMembers = customMax;
+
+if (!minMembers || !maxMembers) {
+  // Look for an existing team with the same niveau AND specialite
+  const configSourceTeam = await prisma.equipe.findFirst({
+    where: {
+      niveau,
+      specialite,
+    },
+    orderBy: { id: 'asc' },
+    select: {
+      minMembers: true,
+      maxMembers: true,
+    },
+  });
+
+  if (configSourceTeam) {
+    minMembers = configSourceTeam.minMembers;
+    maxMembers = configSourceTeam.maxMembers;
+  } else {
+    // No existing team config found, use default based on niveau
+    if (String(niveau) === '5') {
+      minMembers = 1;
+      maxMembers = 2;
+    } else {
+      minMembers = 5;
+      maxMembers = 7;
     }
+  }
+}
+
+
 
     if (memberIds.length < minMembers || memberIds.length > maxMembers) {
       return res.status(400).json({

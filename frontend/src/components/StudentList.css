@@ -109,37 +109,11 @@
   display: none;
 }
 
-select {
-  color: #000 !important; /* Ensure text is visible */
-  background-color: #fff !important; /* Ensure background contrasts with text */
-  border: 1px solid #ccc;
-  padding: 5px;
-  border-radius: 4px;
-  font-size: 14px;
-  appearance: none; /* Remove default styling */
-  outline: none;
-  cursor: pointer;
-}
 
-select option {
-  color: #000 !important; /* Ensure dropdown options are visible */
-  background-color: #fff !important; /* Match the dropdown background */
-}
 
-.modal select {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  font-size: 16px;
-  background-color: #f9f9f9;
-  color: #333;
-}
 
-.modal select option {
-  background-color: #fff;
-  color: #333;
-}
+
+
 
 .create-team-btn,
 .assign-team-btn {
@@ -166,41 +140,8 @@ select option {
   background-color: #FF6600; /* Keep disabled state as grey */
 }
 
-/* Style for modal select dropdowns (team leader and team list) */
-.modal-select {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  font-size: 16px;
-  background-color: #f9f9f9;
-  color: #333;
-  font-family: 'Inria Sans', Arial, sans-serif;
-  margin-bottom: 16px;
-  appearance: none;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
 
-.modal-select:focus {
-  border-color: #ff6600;
-  box-shadow: 0 0 0 2px rgba(255, 102, 0, 0.10);
-}
 
-/* Style the dropdown options for .modal-select (the list that appears after clicking) */
-.modal-select option {
-  color: #222 !important;
-  background: #fff !important;
-  font-size: 16px;
-  font-family: 'Inria Sans', Arial, sans-serif;
-}
-
-/* For better visibility and accessibility, add a hover effect for options (supported in some browsers) */
-.modal-select option:hover,
-.modal-select option:focus {
-  background: #ffe5cc !important;
-  color: #cc5200 !important;
-}
 
 /* Custom dropdown styles for modal dropdowns */
 .custom-dropdown {

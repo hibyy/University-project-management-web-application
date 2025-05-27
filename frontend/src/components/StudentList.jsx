@@ -105,8 +105,14 @@ const StudentList = (props) => {
     }
 
     // Correctly access minMembers and maxMembers for the selected niveau
-    const minMembers = minMaxConfig.niveau === String(niveau) ? parseInt(minMaxConfig.minMembers, 10) : 2;
-    const maxMembers = minMaxConfig.niveau === String(niveau) ? parseInt(minMaxConfig.maxMembers, 10) : 6;
+    let minMembers, maxMembers;
+    if (String(niveau) === '5') {
+      minMembers = 1;
+      maxMembers = 2;
+    } else {
+      minMembers = 5;
+      maxMembers = 7;
+    }
 
     console.log('Using minMembers:', minMembers, 'and maxMembers:', maxMembers);
 
@@ -256,22 +262,35 @@ const StudentList = (props) => {
       {isModalOpen && (
         <div className="modal">
           <h3>Create Team</h3>
-          <p>Select a team leader:</p>
-          <select
-            className="modal-select"
-            value={teamLeader || ''}
-            onChange={(e) => setTeamLeader(e.target.value)}
-          >
-            <option value="" disabled>Select leader</option>
-            {selectedStudents.map((studentId) => {
-              const student = students.find((s) => s.id === studentId);
-              return (
-                <option key={studentId} value={studentId}>
-                  {student?.name}
-                </option>
-              );
-            })}
-          </select>
+          {selectedStudents.length === 1 ? (
+            <>
+              <p>Team leader: <b>{(() => {
+                const student = students.find((s) => s.id === selectedStudents[0]);
+                return student ? `${student.prenom} ${student.nom}` : selectedStudents[0];
+              })()}</b></p>
+              {/* Set the only selected student as leader by default */}
+              {teamLeader !== selectedStudents[0] && setTeamLeader(selectedStudents[0])}
+            </>
+          ) : (
+            <>
+              <p>Select a team leader:</p>
+              <select
+                className="modal-select"
+                value={teamLeader || ''}
+                onChange={(e) => setTeamLeader(e.target.value)}
+              >
+                <option value="" disabled>Select leader</option>
+                {selectedStudents.map((studentId) => {
+                  const student = students.find((s) => s.id === studentId);
+                  return (
+                    <option key={studentId} value={studentId}>
+                      {student ? `${student.prenom} ${student.nom}` : studentId}
+                    </option>
+                  );
+                })}
+              </select>
+            </>
+          )}
           <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
             <button className="create-team-btn" onClick={handleCreateTeam}>Confirm</button>
             <button className="assign-team-btn" onClick={() => setIsModalOpen(false)}>Cancel</button>
@@ -291,7 +310,7 @@ const StudentList = (props) => {
             <option value="" disabled>Select team</option>
             {teams.map((team) => (
               <option key={team.id} value={team.id}>
-                {team.name}
+                {`team : ${team.id}`}
               </option>
             ))}
           </select>
