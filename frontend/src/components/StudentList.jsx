@@ -257,38 +257,21 @@ const StudentList = (props) => {
         <div className="modal">
           <h3>Create Team</h3>
           <p>Select a team leader:</p>
-          <div className="custom-dropdown">
-            <div
-              className="custom-dropdown-selected"
-              tabIndex={0}
-              onClick={() => setShowLeaderDropdown((prev) => !prev)}
-              onBlur={() => setShowLeaderDropdown(false)}
-            >
-              {teamLeader
-                ? students.find((s) => s.id === teamLeader)?.name || 'Select leader'
-                : 'Select leader'}
-              <span className="custom-dropdown-arrow">▼</span>
-            </div>
-            {showLeaderDropdown && (
-              <ul className="custom-dropdown-list">
-                {selectedStudents.map((studentId) => {
-                  const student = students.find((s) => s.id === studentId);
-                  return (
-                    <li
-                      key={studentId}
-                      className={teamLeader === studentId ? 'selected' : ''}
-                      onMouseDown={() => {
-                        setTeamLeader(studentId);
-                        setShowLeaderDropdown(false);
-                      }}
-                    >
-                      {student?.name}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+          <select
+            className="modal-select"
+            value={teamLeader || ''}
+            onChange={(e) => setTeamLeader(e.target.value)}
+          >
+            <option value="" disabled>Select leader</option>
+            {selectedStudents.map((studentId) => {
+              const student = students.find((s) => s.id === studentId);
+              return (
+                <option key={studentId} value={studentId}>
+                  {student?.name}
+                </option>
+              );
+            })}
+          </select>
           <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
             <button className="create-team-btn" onClick={handleCreateTeam}>Confirm</button>
             <button className="assign-team-btn" onClick={() => setIsModalOpen(false)}>Cancel</button>
