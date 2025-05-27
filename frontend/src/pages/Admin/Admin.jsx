@@ -9,6 +9,7 @@ import axios from 'axios';
 import StudentList from '../../components/StudentList';
 import TeacherList from '../../components/TeacherList';
 import CompanyList from '../../components/CompanyList';
+import { ArrowCircleIcon } from '../../icons/projectIcons';
 
 export default function Admin() {
   const [user, setUser] = useState(null);
@@ -156,7 +157,9 @@ export default function Admin() {
             userrole="Admin"
             username={user?.nom + ' ' + user?.prenom}
           />
-
+          <div className='admin-welcome'>
+            <h1>Welcome, {user?.prenom} {user?.nom}!</h1>
+          </div>
           <div className="Info-cards-row">
             <InfoCard
               title="Students"
@@ -214,41 +217,63 @@ export default function Admin() {
             </div>
           )}
 
-          <div className="min-max-form cool-ui">
-            <h2>Set Min/Max Members</h2>
-            <form onSubmit={handleMinMaxSubmit}>
-              <div className="form-group">
-                <label htmlFor="niveau">Niveau:</label>
-                <input
-                  id="niveau"
-                  type="text"
-                  value={niveau}
-                  onChange={(e) => setNiveau(e.target.value)}
-                  required
-                />
+          <div style={{ display: 'flex', gap: '32px', alignItems: 'flex-start', marginTop: 24 }}>
+            <div className="min-max-form cool-ui" >
+              <h2>Set Min/Max Members</h2>
+              <form onSubmit={handleMinMaxSubmit}>
+                <div className="form-group">
+                  <label htmlFor="niveau">Niveau:</label>
+                  <input
+                    id="niveau"
+                    type="text"
+                    value={niveau}
+                    onChange={(e) => setNiveau(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="minMembers">Min Members:</label>
+                  <input
+                    id="minMembers"
+                    type="number"
+                    value={minMembers}
+                    onChange={(e) => setMinMembers(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="maxMembers">Max Members:</label>
+                  <input
+                    id="maxMembers"
+                    type="number"
+                    value={maxMembers}
+                    onChange={(e) => setMaxMembers(e.target.value)}
+                    required
+                  />
+                </div>
+                <button className="submit-btn" type="submit">Submit</button>
+              </form>
+            </div>
+            <div className="admin-dashboard-action-cards">
+              <div className="admin-action-card" onClick={() => window.location.href = '/Admin/Projects'}>
+                <div className="admin-action-card-content">
+                  <div>
+                    <div className="admin-action-card-title">Manage projects submitted</div>
+                    <div className="admin-action-card-desc">View, validate, or refuse student project submissions and monitor their progress.</div>
+                  </div>
+                  <ArrowCircleIcon className="admin-action-card-icon" style={{ color: '#ff6600' }} />
+                </div>
               </div>
-              <div className="form-group">
-                <label htmlFor="minMembers">Min Members:</label>
-                <input
-                  id="minMembers"
-                  type="number"
-                  value={minMembers}
-                  onChange={(e) => setMinMembers(e.target.value)}
-                  required
-                />
+              <div className="admin-action-card" onClick={() => window.location.href = '/Admin/Accounts'}>
+                <div className="admin-action-card-content">
+                  <div>
+                    <div className="admin-action-card-title">Consult accounts and manage them</div>
+                    <div className="admin-action-card-desc">Browse, edit, or deactivate user and company accounts in the system.</div>
+                  </div>
+                  <ArrowCircleIcon className="admin-action-card-icon" style={{ color: '#ff6600' }} />
+                </div>
               </div>
-              <div className="form-group">
-                <label htmlFor="maxMembers">Max Members:</label>
-                <input
-                  id="maxMembers"
-                  type="number"
-                  value={maxMembers}
-                  onChange={(e) => setMaxMembers(e.target.value)}
-                  required
-                />
-              </div>
-              <button className="submit-btn" type="submit">Submit</button>
-            </form>
+            </div>
           </div>
         </div>
       </div>

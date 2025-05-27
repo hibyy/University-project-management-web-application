@@ -7,6 +7,7 @@ import Account from '../../components/Account';
 import axios from "axios";
 import SidebarByUser from '../../components/SidebarByUser';
 import { CheckPhoto,EndStepLine,StepLine } from '../../icons/projectIcons';
+import { NoAccounts } from '../../icons/projectIcons'; // Import the NoTeamsIcon
 
 
 export default function Admin() {
@@ -186,16 +187,17 @@ export default function Admin() {
                    <div></div>
                    <div></div>
                  </div></div>
-                ) : error ? (
-                    <div>{error}</div>
-                ) : users.length === 0 ? (
-                    <div>No users found.</div>
+                ) : (users.length === 0 || error) ? (
+                    <div className="no-results">
+                        <NoAccounts />
+                        <h1><b>No Accounts Yet</b></h1>
+                    </div>
                 ) : (
                     users.map((user, index) => (
                         <Account
                             key={index}
                             role={getRole(user.role)}
-                            isActive={true}
+                            isActive={false}
                             name={`${user.nom} ${user.prenom || ''}`}
                             email={user.email}
                         />

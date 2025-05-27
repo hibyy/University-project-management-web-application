@@ -173,7 +173,10 @@ const filteredSujets = sujets
                   </div></div>
                        
                 ) : filteredSujets.length === 0 ? (
-                    <div>No projects found.</div>
+                    <div className="no-results">
+                      <NotFoundPhoto/>
+                      <h1><b>No Project Found</b></h1>
+                    </div>
                 ) : (
                     filteredSujets.map((sujet, index) => (
                         <ProjectItem
