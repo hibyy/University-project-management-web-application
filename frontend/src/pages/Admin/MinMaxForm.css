@@ -1,56 +1,78 @@
 .min-max-form {
-  background-color: #f9f9f9;
-  padding: 20px;
-  border-radius: 24px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-  max-width: 500px;
-  margin: 20px auto;
+  background-color: #fff;
+  padding: 18px;
+  border-radius: 18px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+  width: 300px;
+  font-family: "Inria Sans", serif;
+  font-weight: 500;
+  margin: 20px 0;
 }
 
 .min-max-form h2 {
   text-align: center;
-  color: #333;
-  margin-bottom: 20px;
+  color: #112b3c;
+  margin-bottom: 14px;
+  font-size: 1.10rem;
 }
 
 .min-max-form .form-group {
-  margin-bottom: 15px;
+  margin-bottom: 13px;
 }
 
 .min-max-form label {
   display: block;
-  font-weight: bold;
-  margin-bottom: 5px;
-  color: #555;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #225375;
+  font-size: 0.92rem;
 }
 
 .min-max-form input {
   width: 90%;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  font-size: 16px;
+  height: 32px;
+  line-height: 24px;
+  padding: 0 0.9rem;
+  border: 1.5px solid transparent;
+  border-radius: 7px;
+  outline: none;
+  font-family: "Inria Sans", serif;
+  background-color: #E7E8EB;
+  color: #112b3c;
+  font-size: 0.92rem;
+  transition: .2s ease;
+}
+
+.min-max-form input::placeholder {
+  color: #b0b0b7;
+  font-size: 0.89rem;
+}
+
+.min-max-form input:focus, .min-max-form input:hover {
+  outline: none;
+  border-color: rgba(255, 96, 0, 0.4);
+  box-shadow: 0 0 0 2px rgba(255, 96, 0, 0.08);
 }
 
 .min-max-form .submit-btn {
-  display: block;
-  width: 100%;
-  padding: 10px;
-  background-color: #FFC8A3;
-  color: black;
+  padding: 8px 16px;
   border: none;
-  border-radius: 5px;
-  font-size: 16px;
+  border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.3s;
+  font-size: 13px;
+  background-color: #ff6000;
+  color: #EFEFEF;
+  margin-top: 8px;
 }
 
 .min-max-form .submit-btn:hover {
   background-color: #FFEEE3;
+  color: #ff6000;
 }
 
 .min-max-form .form-message {
   text-align: center;
   color: #d9534f;
-  margin-top: 10px;
+  margin-top: 8px;
+  font-size: 0.92rem;
 }

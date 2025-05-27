@@ -19,6 +19,7 @@ const StudentList = (props) => {
   const [teams, setTeams] = useState([]);
   const [showLeaderDropdown, setShowLeaderDropdown] = useState(false);
   const [showTeamDropdown, setShowTeamDropdown] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -80,8 +81,9 @@ const StudentList = (props) => {
   };
 
   const handleCreateTeam = async () => {
+    setErrorMessage("");
     if (!teamLeader) {
-      alert('Please select a team leader.');
+      setErrorMessage('Please select a team leader.');
       return;
     }
 
@@ -100,7 +102,7 @@ const StudentList = (props) => {
     );
 
     if (!isValid) {
-      alert('All selected students must have the same level and specialty.');
+      setErrorMessage('All selected students must have the same level and specialty.');
       return;
     }
 
@@ -117,7 +119,7 @@ const StudentList = (props) => {
     console.log('Using minMembers:', minMembers, 'and maxMembers:', maxMembers);
 
     if (selectedStudents.length < minMembers || selectedStudents.length > maxMembers) {
-      alert(`Team size must be between ${minMembers} and ${maxMembers} members.`);
+      setErrorMessage(`Team size must be between ${minMembers} and ${maxMembers} members.`);
       return;
     }
 
@@ -149,13 +151,14 @@ const StudentList = (props) => {
       setStudents(updatedResponse.data.students || []);
     } catch (error) {
       console.error('Error creating team:', error);
-      alert('Failed to create team.');
+      setErrorMessage('Failed to create team.');
     }
   };
 
   const handleAssignToTeam = async () => {
+    setErrorMessage("");
     if (!selectedTeam) {
-      alert('Please select a team.');
+      setErrorMessage('Please select a team.');
       return;
     }
 
@@ -179,7 +182,8 @@ const StudentList = (props) => {
       setStudents(updatedResponse.data.students || []);
     } catch (error) {
       console.error('Error assigning student to team:', error);
-      alert('Failed to assign student to team.');
+      const backendMsg = error.response?.data?.message || error.response?.data?.error;
+      setErrorMessage(backendMsg || 'Failed to assign student to team.');
     }
   };
 
@@ -245,7 +249,11 @@ const StudentList = (props) => {
 
       <button
         className="create-team-btn"
-        onClick={() => setIsModalOpen(true)}
+        onClick={() => {
+          setErrorMessage("");
+          setIsAssignModalOpen(false); // Hide assign modal if open
+          setIsModalOpen(true);
+        }}
         disabled={selectedStudents.length === 0}
       >
         Create Team
@@ -253,7 +261,11 @@ const StudentList = (props) => {
 
       <button
         className="assign-team-btn"
-        onClick={() => setIsAssignModalOpen(true)}
+        onClick={() => {
+          setErrorMessage("");
+          setIsModalOpen(false); // Hide create modal if open
+          setIsAssignModalOpen(true);
+        }}
         disabled={selectedStudents.length !== 1} // Only allow if exactly one student is selected
       >
         Assign to Team
@@ -291,10 +303,17 @@ const StudentList = (props) => {
               </select>
             </>
           )}
+         
+
           <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
             <button className="create-team-btn" onClick={handleCreateTeam}>Confirm</button>
-            <button className="assign-team-btn" onClick={() => setIsModalOpen(false)}>Cancel</button>
+            <button className="assign-team-btn" onClick={() => {
+              setErrorMessage("");
+              setIsModalOpen(false);
+            }}>Cancel</button>
           </div>
+          {errorMessage && <div style={{ color: 'red' }}>{errorMessage}</div>}
+
         </div>
       )}
 
@@ -308,16 +327,23 @@ const StudentList = (props) => {
             onChange={(e) => setSelectedTeam(e.target.value)}
           >
             <option value="" disabled>Select team</option>
-            {teams.map((team) => (
-              <option key={team.id} value={team.id}>
-                {`team : ${team.id}`}
-              </option>
-            ))}
+            {teams
+              .filter(team => !filterNiveau || String(team.niveau) === String(filterNiveau))
+              .map((team) => (
+                <option key={team.id} value={team.id}>
+                  {`team : ${team.id}`}
+                </option>
+              ))}
           </select>
           <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
             <button className="assign-team-btn" onClick={handleAssignToTeam}>Assign</button>
-            <button className="create-team-btn" onClick={() => setIsAssignModalOpen(false)}>Cancel</button>
+            <button className="create-team-btn" onClick={() => {
+              setErrorMessage("");
+              setIsAssignModalOpen(false);
+            }}>Cancel</button>
           </div>
+          {errorMessage && <div style={{ color: 'red' }}>{errorMessage}</div>}
+
         </div>
       )}
 
