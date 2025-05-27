@@ -2,6 +2,9 @@ import Header from '../../components/Header';
 import SidebarByUser from '../../components/SidebarByUser';
 import { useEffect,useState } from 'react';
 import axios from 'axios';
+import WelcomeSection from '../../components/WelcomeSection';
+import { dashIcon } from '../../icons/projectIcons';
+
 export default function Student() {
      const [user, setUser] = useState(null);
      
@@ -17,6 +20,7 @@ export default function Student() {
         <div className="adwrapper">
             <Header page="Dashboard" userrole="Student" username={user?.nom + " " + user?.prenom}/>
         </div>
+        
         </div> 
     </div>
     );
