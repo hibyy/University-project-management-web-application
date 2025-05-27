@@ -17,6 +17,8 @@ const StudentList = (props) => {
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [selectedTeam, setSelectedTeam] = useState(null);
   const [teams, setTeams] = useState([]);
+  const [showLeaderDropdown, setShowLeaderDropdown] = useState(false);
+  const [showTeamDropdown, setShowTeamDropdown] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -255,22 +257,42 @@ const StudentList = (props) => {
         <div className="modal">
           <h3>Create Team</h3>
           <p>Select a team leader:</p>
-          <select
-            value={teamLeader || ''}
-            onChange={(e) => setTeamLeader(e.target.value)}
-          >
-            <option value="" disabled>Select leader</option>
-            {selectedStudents.map((studentId) => {
-              const student = students.find((s) => s.id === studentId);
-              return (
-                <option key={studentId} value={studentId}>
-                  {student?.name}
-                </option>
-              );
-            })}
-          </select>
-          <button onClick={handleCreateTeam}>Confirm</button>
-          <button onClick={() => setIsModalOpen(false)}>Cancel</button>
+          <div className="custom-dropdown">
+            <div
+              className="custom-dropdown-selected"
+              tabIndex={0}
+              onClick={() => setShowLeaderDropdown((prev) => !prev)}
+              onBlur={() => setShowLeaderDropdown(false)}
+            >
+              {teamLeader
+                ? students.find((s) => s.id === teamLeader)?.name || 'Select leader'
+                : 'Select leader'}
+              <span className="custom-dropdown-arrow">▼</span>
+            </div>
+            {showLeaderDropdown && (
+              <ul className="custom-dropdown-list">
+                {selectedStudents.map((studentId) => {
+                  const student = students.find((s) => s.id === studentId);
+                  return (
+                    <li
+                      key={studentId}
+                      className={teamLeader === studentId ? 'selected' : ''}
+                      onMouseDown={() => {
+                        setTeamLeader(studentId);
+                        setShowLeaderDropdown(false);
+                      }}
+                    >
+                      {student?.name}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+            <button className="create-team-btn" onClick={handleCreateTeam}>Confirm</button>
+            <button className="assign-team-btn" onClick={() => setIsModalOpen(false)}>Cancel</button>
+          </div>
         </div>
       )}
 
@@ -279,6 +301,7 @@ const StudentList = (props) => {
           <h3>Assign Student to Team</h3>
           <p>Select a team:</p>
           <select
+            className="modal-select"
             value={selectedTeam || ''}
             onChange={(e) => setSelectedTeam(e.target.value)}
           >
@@ -289,8 +312,10 @@ const StudentList = (props) => {
               </option>
             ))}
           </select>
-          <button onClick={handleAssignToTeam}>Assign</button>
-          <button onClick={() => setIsAssignModalOpen(false)}>Cancel</button>
+          <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+            <button className="assign-team-btn" onClick={handleAssignToTeam}>Assign</button>
+            <button className="create-team-btn" onClick={() => setIsAssignModalOpen(false)}>Cancel</button>
+          </div>
         </div>
       )}
 
