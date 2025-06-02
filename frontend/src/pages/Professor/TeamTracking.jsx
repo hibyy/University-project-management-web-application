@@ -379,7 +379,8 @@ export default function TeamTracking() {
                        </div>
                     : 
                       <>
-                  {appointments.length === 0 ? <div className='no-data-yet'><NoScheduleYet/></div>: <div className='schedules-list'>
+                  {appointments.length === 0 ? <div className='no-data-yet'><NoScheduleYet/></div>: 
+                  <><div className='schedules-list'>
                       {appointments.map((appointment, index) => (
                       <ScheduleCard
                         key={index}
@@ -394,8 +395,12 @@ export default function TeamTracking() {
                         status={appointment.status}
                         role="professor"
                       />
+                    
                     ))}
-                    </div>}</>
+                    
+                    </div>
+                    
+                    </>}</>
                 }
                 {showAddSchedule && (
                   <div className="doyouwant" onClick={() => setShowAddSchedule(false)}>

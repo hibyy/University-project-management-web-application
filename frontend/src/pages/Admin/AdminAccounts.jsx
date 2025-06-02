@@ -106,15 +106,12 @@ export default function Admin() {
                     setUsers(response.data); // Set the fetched users in state
                 } else {
                     console.error('Unexpected response status:', response.status);
-                    setError('Failed to fetch users. Please try again later.');
                 }
             } catch (err) {
                 if (err.response?.status === 401) {
                     console.error('Unauthorized access:', err.response.data); // Debugging log for 401 error
-                    setError('Unauthorized access. Please log in again.');
                 } else {
                     console.error('Error fetching users:', err.response?.data || err.message); // Debugging log for other errors
-                    setError('Failed to fetch users. Please try again later.');
                 }
             } finally {
                 setLoadingUsers(false);

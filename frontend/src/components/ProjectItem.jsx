@@ -571,7 +571,7 @@ const handleRefuse = async () => {
                   </ul>
               </div>}
               {(niveau===4 || niveau===5) && <div className="feild">
-                <span>feild</span>
+                <span>Field</span>
                 <ul>
                   <li>{feild}</li>
                 </ul>

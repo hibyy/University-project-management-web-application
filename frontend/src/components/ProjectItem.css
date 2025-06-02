@@ -10,7 +10,6 @@
     cursor: pointer;
 }
 .wrapitemcontainer{
-    height: 36vh;
     width: 25%;
     display: flex;
     justify-content: center;

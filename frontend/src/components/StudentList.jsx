@@ -19,6 +19,7 @@ const StudentList = (props) => {
   const [teams, setTeams] = useState([]);
   const [showLeaderDropdown, setShowLeaderDropdown] = useState(false);
   const [showTeamDropdown, setShowTeamDropdown] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const navigate = useNavigate();
 
@@ -171,7 +172,7 @@ const StudentList = (props) => {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-      alert(response.data.message || 'Student assigned to team successfully!');
+      setSuccessMessage(response.data.message || 'Student assigned to team successfully!');
       setSelectedStudents([]);
       setSelectedTeam(null);
       setIsAssignModalOpen(false);
@@ -309,10 +310,12 @@ const StudentList = (props) => {
             <button className="create-team-btn" onClick={handleCreateTeam}>Confirm</button>
             <button className="assign-team-btn" onClick={() => {
               setErrorMessage("");
+              setSuccessMessage("");
               setIsModalOpen(false);
             }}>Cancel</button>
           </div>
           {errorMessage && <div style={{ color: 'red' }}>{errorMessage}</div>}
+          {successMessage && <div style={{ color: 'green' }}>{successMessage}</div>}
 
         </div>
       )}
@@ -339,10 +342,12 @@ const StudentList = (props) => {
             <button className="assign-team-btn" onClick={handleAssignToTeam}>Assign</button>
             <button className="create-team-btn" onClick={() => {
               setErrorMessage("");
+              setSuccessMessage("");
               setIsAssignModalOpen(false);
             }}>Cancel</button>
           </div>
           {errorMessage && <div style={{ color: 'red' }}>{errorMessage}</div>}
+          {successMessage && <div style={{ color: 'green' }}>{successMessage}</div>}
 
         </div>
       )}

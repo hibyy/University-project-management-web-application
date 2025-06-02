@@ -86,7 +86,7 @@ if (user.role === "etudiant") {
           navigate("/Professor");
           break;
         case "entreprise":
-          navigate("/Company");
+          navigate("/Company/Submission");
           break;
         default:
           navigate("/");
